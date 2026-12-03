@@ -8,6 +8,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import { addPages, plainColours, rowBreaks } from "@/lib/pdfPages";
 import type { DiscountCheck, Order } from "@/types/order.types";
 
 interface OrderInvoiceModalProps {
@@ -203,20 +204,13 @@ export default function OrderInvoiceModal({
           const all = clonedDoc.querySelectorAll<HTMLElement>("*");
           all.forEach((el) => {
             el.style.overflow = "visible";
-            const comp = window.getComputedStyle(el);
-            if (comp.backgroundColor.includes("lab") || comp.backgroundColor.includes("lch")) {
-              el.style.backgroundColor = "#ffffff";
-            }
-            if (comp.color.includes("lab") || comp.color.includes("lch")) {
-              el.style.color = "#111827";
-            }
-            if (comp.borderColor.includes("lab") || comp.borderColor.includes("lch")) {
-              el.style.borderColor = "#e5e7eb";
-            }
           });
+          plainColours(clonedDoc);
         },
       });
 
+      const breaks = rowBreaks(clone);
+      const cloneWidth = clone.offsetWidth;
       document.body.removeChild(container);
 
       const pdf = new jsPDF({
@@ -225,27 +219,8 @@ export default function OrderInvoiceModal({
         format: "a4",
       });
 
-      // A long order runs onto more A4 pages (it used to be squashed onto one).
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 8;
-      const usableW = pageWidth - margin * 2;
-      const usableH = pageHeight - margin * 2;
-      const pxPerMm = canvas.width / usableW;
-      const slicePx = Math.floor(usableH * pxPerMm);
-      for (let y = 0, page = 0; y < canvas.height; y += slicePx, page++) {
-        const h = Math.min(slicePx, canvas.height - y);
-        const part = document.createElement("canvas");
-        part.width = canvas.width;
-        part.height = h;
-        const ctx = part.getContext("2d");
-        if (!ctx) break;
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, part.width, part.height);
-        ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
-        if (page > 0) pdf.addPage();
-        pdf.addImage(part.toDataURL("image/jpeg", 0.95), "JPEG", margin, margin, usableW, h / pxPerMm);
-      }
+      // A long order runs onto more A4 pages, each ending above a row (lib/pdfPages.ts).
+      addPages(pdf, canvas, breaks, cloneWidth);
       pdf.save(`Invoice-${invoiceNo}.pdf`);
 
     } catch (err) {
