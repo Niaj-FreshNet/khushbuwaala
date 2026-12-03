@@ -38,6 +38,7 @@ import { PlainImage } from "@/components/ui/plain-image";
 // A review as the product page shows it: the reviewer may have no account, and the picture of
 // the reviewer has had three different field names over time.
 type ExtendedReview = Omit<IReview, "title" | "user"> & {
+  verified?: boolean | null;
   title?: string;
   imageUrl?: string;
   user?: {
@@ -806,6 +807,8 @@ export default function ProductAccordion({
                   : "Recently";
 
                 const isVerifiedAccount = Boolean(rev.userId || rev.user?.id);
+                // left from the review link of a delivered order
+                const isVerifiedBuyer = Boolean(rev.verified);
 
                 return (
                   <div
@@ -844,6 +847,11 @@ export default function ProductAccordion({
                                 className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200/80"
                               >
                                 <ShieldCheck className="w-2.5 h-2.5" />
+                              </span>
+                            )}
+                            {isVerifiedBuyer && (
+                              <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                                Verified buyer
                               </span>
                             )}
                           </div>
