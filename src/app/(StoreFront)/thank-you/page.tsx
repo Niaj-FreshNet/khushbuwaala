@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import StoreContainer from "@/components/Layout/StoreContainer";
 import { kwPushPurchase } from "@/lib/Analytics/kwEcom";
 import { useApplyDiscountMutation } from "@/redux/store/api/discount/discountApi";
+import { forgetPendingPayment, useOrderPaymentStatus } from "@/lib/paymentStatus";
 import type { DiscountCheck, Order } from "@/types/order.types";
 
 function formatBDT(amount: number) {
@@ -74,6 +75,15 @@ export default function ThankYouPage() {
 
   // Prefer query order > last order > the copy kept for this tab
   const order = liveOrder || keptOrder;
+
+  // Paid online? Asked from the shop's server: the copy kept in the browser was made before the
+  // customer paid, so it always said "unpaid".
+  const isOnlineOrder = /online|dgepay/i.test(String(order?.method ?? "")) || params.get("paid") === "1";
+  const { status: payment } = useOrderPaymentStatus(order?.id ?? queryOrderId, isOnlineOrder || (!order && Boolean(queryOrderId)));
+  const paidOnline = Boolean(payment?.isPaid) || Boolean(order?.isPaid && isOnlineOrder);
+  useEffect(() => {
+    if (payment?.isPaid) forgetPendingPayment();
+  }, [payment?.isPaid]);
 
   const [discountBreakdown, setDiscountBreakdown] = useState<DiscountCheck | null>(null);
   const [applyDiscount] = useApplyDiscountMutation();
@@ -298,11 +308,33 @@ export default function ThankYouPage() {
           <div className="h-16 w-16 bg-blue-50 rounded-full flex items-center justify-center mb-4 text-blue-600">
             <ShoppingBag className="h-8 w-8" />
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Order Information</h1>
-          <p className="text-sm text-gray-500 mt-2">
-            We could not show an order on this device. If you have just ordered, your order is safe: you can
-            look it up any time with your invoice number.
-          </p>
+          {payment?.onlinePayment ? (
+            <>
+              {/* Back from the payment page in another browser or app: the order details are not
+                  on this device, but whether it is paid is. */}
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
+                {payment.isPaid ? "Payment received" : payment.paymentState === "failed" ? "Payment did not go through" : "Confirming your payment"}
+              </h1>
+              <p className="text-sm text-gray-600 mt-2">
+                Order <strong>#{payment.invoice || payment.orderId}</strong> · {formatBDT(payment.amount)}
+              </p>
+              <p className="text-sm text-gray-500 mt-2">
+                {payment.isPaid
+                  ? "Thank you! Your order is confirmed and nothing more is due. We will call you before delivery."
+                  : payment.paymentState === "failed"
+                    ? "Your order is saved. Call us on 01777-152588 and we will help you pay or switch to cash on delivery."
+                    : "This usually takes a minute and this page updates by itself. Please do not pay again."}
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Order Information</h1>
+              <p className="text-sm text-gray-500 mt-2">
+                We could not show an order on this device. If you have just ordered, your order is safe: you can
+                look it up any time with your invoice number.
+              </p>
+            </>
+          )}
           <Button asChild className="mt-6 bg-green-600 hover:bg-green-700 text-white rounded-xl px-6">
             <Link href="/track-order">Track my order</Link>
           </Button>
@@ -330,7 +362,7 @@ export default function ThankYouPage() {
               </div>
               <div>
                 <h1 className="text-base sm:text-lg font-bold leading-tight flex items-center gap-1.5">
-                  Congratulations! Order Confirmed <Sparkles className="h-4 w-4" />
+                  {paidOnline ? "Payment received, order confirmed" : "Congratulations! Order Confirmed"} <Sparkles className="h-4 w-4" />
                 </h1>
                 <p className="text-xs text-green-100 mt-0.5">
                   Order ID: <span className="font-bold text-white tracking-wider">#{safeStr(orderPublicId)}</span>
@@ -432,6 +464,37 @@ export default function ThankYouPage() {
                   <h2 className="text-sm sm:text-base font-bold text-gray-900">Thank you, {customerName}!</h2>
                 </div>
 
+                {isOnlineOrder && (
+                  <div
+                    role="status"
+                    className={cn(
+                      "rounded-xl border px-3 py-2.5 text-xs sm:text-sm leading-relaxed",
+                      paidOnline
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                        : payment?.paymentState === "failed"
+                          ? "border-rose-200 bg-rose-50 text-rose-900"
+                          : "border-amber-200 bg-amber-50 text-amber-900"
+                    )}
+                  >
+                    {paidOnline ? (
+                      <>
+                        <strong>Your online payment of {formatBDT(Number(payment?.amount ?? order?.amount ?? 0))} is received.</strong> Nothing more to
+                        pay. Keep this order number: #{safeStr(orderPublicId)}.
+                      </>
+                    ) : payment?.paymentState === "failed" ? (
+                      <>
+                        <strong>The online payment did not go through.</strong> Your order is saved. Please call us on{" "}
+                        <a href="tel:+8801777152588" className="font-semibold underline">01777-152588</a> and we will help you pay or switch to cash on delivery.
+                      </>
+                    ) : (
+                      <>
+                        <strong>We are confirming your payment with the bank.</strong> This usually takes a minute. Please do not pay again:
+                        this page updates by itself, and we will call you if anything is needed.
+                      </>
+                    )}
+                  </div>
+                )}
+
                 <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                   Your order is received and is currently being processed. You will receive a phone call and delivery updates as soon as your package is dispatched.
                 </p>
@@ -441,7 +504,7 @@ export default function ThankYouPage() {
                     <span className="text-[11px] font-medium text-gray-500 block">Payment Method</span>
                     <span className="text-xs sm:text-sm font-bold text-gray-900 mt-0.5 flex items-center gap-1.5">
                       <CreditCard className="h-3.5 w-3.5 text-blue-600" />
-                      {orderPaymentLabel(order.method)}
+                      {isOnlineOrder ? (paidOnline ? "Paid online" : "Online payment") : orderPaymentLabel(order.method)}
                     </span>
                   </div>
 

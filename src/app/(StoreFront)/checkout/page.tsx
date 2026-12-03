@@ -45,6 +45,7 @@ import { type CartItem, findCartVariant } from "@/types/cart.types";
 import type { ApiEnvelope, DiscountCheck } from "@/types/order.types";
 import type { CreateOrderPayload } from "@/redux/store/api/order/ordersApi";
 import { apiErrorMessage } from "@/lib/apiError";
+import { rememberPendingPayment } from "@/lib/paymentStatus";
 import Link from "next/link";
 import { MdArrowOutward } from "react-icons/md";
 
@@ -764,6 +765,8 @@ export default function CheckoutPage() {
           if (paymentRes.transactionId) {
             localStorage.setItem("lastTransactionId", paymentRes.transactionId);
           }
+          // so the return page knows this order even if the payment page sends nothing back
+          rememberPendingPayment({ orderId, payToken, amount: Number(total || 0) });
         }
 
         clearCart();

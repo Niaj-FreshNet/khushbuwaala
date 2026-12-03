@@ -16,7 +16,6 @@ export async function HomeReviews() {
     >
       <SectionTitle
         title="What our customers say"
-        subtitle="Five-star reviews left on our product pages."
         className="mb-1 sm:mb-2"
       />
       <HomeReviewsCarousel reviews={reviews} />

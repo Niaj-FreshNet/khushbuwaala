@@ -100,7 +100,7 @@ export default function HomeLoading() {
 
       {/* What our customers say: review cards, a little over one on a phone, three on a computer */}
       <section className={`${WIDTH} mt-8 sm:mt-10 lg:mt-12 mb-8 sm:mb-10`}>
-        <TitleSkeleton subtitle className="mb-1 sm:mb-2" />
+        <TitleSkeleton className="mb-1 sm:mb-2" />
         <div className="overflow-hidden">
           <div className="-ml-3 flex">
             {[...Array(3)].map((_, i) => (
