@@ -238,7 +238,7 @@ const InvoiceDocument = forwardRef<HTMLDivElement, Props>(
                           className="rounded-lg border border-gray-200 shrink-0"
                         />
                         <div className="min-w-0">
-                          <div className="font-semibold text-gray-900 truncate">
+                          <div className="font-semibold leading-snug text-gray-900 break-words">
                             {x.name}
                           </div>
                           {x.hasDiscount && (

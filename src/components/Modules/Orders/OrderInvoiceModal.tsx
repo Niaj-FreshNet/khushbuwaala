@@ -219,21 +219,33 @@ export default function OrderInvoiceModal({
 
       document.body.removeChild(container);
 
-      const imgData = canvas.toDataURL("image/jpeg", 0.98);
       const pdf = new jsPDF({
         orientation: "portrait",
         unit: "mm",
         format: "a4",
       });
 
+      // A long order runs onto more A4 pages (it used to be squashed onto one).
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
       const margin = 8;
-      const imgWidth = pageWidth - margin * 2;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      const finalHeight = imgHeight > pageHeight - margin * 2 ? pageHeight - margin * 2 : imgHeight;
-
-      pdf.addImage(imgData, "JPEG", margin, margin, imgWidth, finalHeight);
+      const usableW = pageWidth - margin * 2;
+      const usableH = pageHeight - margin * 2;
+      const pxPerMm = canvas.width / usableW;
+      const slicePx = Math.floor(usableH * pxPerMm);
+      for (let y = 0, page = 0; y < canvas.height; y += slicePx, page++) {
+        const h = Math.min(slicePx, canvas.height - y);
+        const part = document.createElement("canvas");
+        part.width = canvas.width;
+        part.height = h;
+        const ctx = part.getContext("2d");
+        if (!ctx) break;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, part.width, part.height);
+        ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+        if (page > 0) pdf.addPage();
+        pdf.addImage(part.toDataURL("image/jpeg", 0.95), "JPEG", margin, margin, usableW, h / pxPerMm);
+      }
       pdf.save(`Invoice-${invoiceNo}.pdf`);
 
     } catch (err) {
@@ -348,8 +360,8 @@ export default function OrderInvoiceModal({
             </div>
 
             {/* Items Table */}
-            <div className="rounded-lg border border-gray-200 overflow-hidden">
-              <table className="w-full text-xs">
+            <div className="rounded-lg border border-gray-200 overflow-x-auto">
+              <table className="w-full min-w-[520px] text-xs">
                 <thead className="bg-green-700 text-white font-medium text-[11px]">
                   <tr>
                     <th className="py-1.5 px-3 text-left">Item Details</th>
@@ -378,7 +390,7 @@ export default function OrderInvoiceModal({
                             }}
                           />
                           <div className="min-w-0">
-                            <span className="font-semibold text-gray-900 leading-normal block truncate">
+                            <span className="font-semibold text-gray-900 leading-snug block break-words">
                               {item.name}
                             </span>
                             {item.hasDiscount && (
