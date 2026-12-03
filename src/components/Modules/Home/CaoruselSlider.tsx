@@ -135,7 +135,7 @@ export function CarouselSlider({ slides }: { slides: HeroSlide[] }) {
                     type="button"
                     aria-label={`Go to banner ${i + 1}`}
                     onClick={() => goTo(i)}
-                    className="relative grid place-items-center rounded-full min-h-0! h-6 w-6 sm:h-7 sm:w-7 active:scale-95"
+                    className="relative grid place-items-center rounded-full min-h-0! h-6 w-6 sm:h-7 sm:w-7 active:scale-95 after:absolute after:-inset-2 after:content-['']"
                   >
                     <span
                       className={[

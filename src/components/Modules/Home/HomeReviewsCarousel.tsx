@@ -48,7 +48,7 @@ function ReviewCard({ review }: { review: HomeReview }) {
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            className="mt-1 min-h-0! text-sm font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
+            className="relative mt-1 min-h-0! text-sm font-semibold text-emerald-700 hover:text-emerald-800 hover:underline after:absolute after:-inset-x-2 after:-inset-y-3 after:content-['']"
           >
             {open ? "Show less" : "Read more"}
           </button>
@@ -144,7 +144,7 @@ export function HomeReviewsCarousel({ reviews }: { reviews: HomeReview[] }) {
               aria-label={`Go to review ${index + 1}`}
               aria-current={index === active}
               className={cn(
-                "h-2 min-h-0! rounded-full transition-all",
+                "relative h-2 min-h-0! rounded-full transition-all after:absolute after:-inset-x-1 after:-inset-y-4 after:content-['']",
                 index === active ? "w-6 bg-emerald-700" : "w-2 bg-stone-300 hover:bg-stone-400"
               )}
             />
