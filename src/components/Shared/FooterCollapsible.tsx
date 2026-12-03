@@ -2,7 +2,7 @@
 
 import type React from "react"
 import { useState } from "react"
-import Link from "next/link"
+import Link from "@/i18n/client"
 import { Plus, Minus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"

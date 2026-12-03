@@ -66,6 +66,22 @@ async function getLiveCategoryIds(): Promise<Set<string> | null> {
   }
 }
 
+/**
+ * A page that has a Bangla version (/bn/...) gets two entries, each listing both languages, so
+ * search engines pair them. English-only pages (about, policies, blog) keep one entry.
+ */
+function withBangla(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
+  return entries.flatMap((e) => {
+    const path = e.url.slice(BASE_URL.length) || "/";
+    const bn = `${BASE_URL}/bn${path === "/" ? "" : path}`;
+    const alternates = { languages: { en: e.url, bn, "x-default": e.url } };
+    return [
+      { ...e, alternates },
+      { ...e, url: bn, alternates },
+    ];
+  });
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const [products, blogs, liveCategories] = await Promise.all([getProducts(), getBlogSlugs(), getLiveCategoryIds()]);
@@ -116,5 +132,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...Object.keys(NOTE_PAGES).map((id) => `${BASE_URL}/notes/${id}`),
   ].map((url) => ({ url, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 }));
 
-  return [...staticPages, ...collectionPages, ...scentPages, ...productPages, ...blogPages];
+  const bilingual = new Set([BASE_URL, `${BASE_URL}/contact`, `${BASE_URL}/track-order`]);
+  return [
+    ...withBangla(staticPages.filter((e) => bilingual.has(e.url))),
+    ...staticPages.filter((e) => !bilingual.has(e.url)),
+    ...withBangla([...collectionPages, ...scentPages, ...productPages]),
+    ...blogPages,
+  ];
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
+import Link from "@/i18n/client"
 import Autoplay from "embla-carousel-autoplay"
 import { Quote, Star } from "lucide-react"
 import {
@@ -14,18 +14,22 @@ import {
 } from "@/components/ui/carousel"
 import { PlainImage } from "@/components/ui/plain-image"
 import { cn } from "@/lib/utils"
+import { useLocale, useT } from "@/i18n/client"
+import { fill } from "@/i18n/format"
 import type { HomeReview } from "@/lib/homeReviews"
 
 // Longer reviews are cut to a few lines with "Read more", so every card in a row is the same height.
 const LONG_REVIEW = 190
 
-const monthYear = (iso: string) => {
+const monthYear = (iso: string, bangla = false) => {
   const date = new Date(iso)
-  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "Asia/Dhaka" })
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString(bangla ? "bn-BD-u-nu-latn" : "en-GB", { month: "short", year: "numeric", timeZone: "Asia/Dhaka" })
 }
 
 function ReviewCard({ review }: { review: HomeReview }) {
   const [open, setOpen] = React.useState(false)
+  const h = useT().home
+  const bangla = useLocale() === "bn"
   const long = review.comment.length > LONG_REVIEW
   const initial = (review.name.trim().charAt(0) || "C").toUpperCase()
 
@@ -33,7 +37,7 @@ function ReviewCard({ review }: { review: HomeReview }) {
     <figure className="relative flex h-full flex-col rounded-2xl border border-stone-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6">
       <Quote aria-hidden className="absolute right-5 top-5 h-8 w-8 text-emerald-100" strokeWidth={1.5} />
 
-      <div className="flex items-center gap-0.5" role="img" aria-label="5 out of 5 stars">
+      <div className="flex items-center gap-0.5" role="img" aria-label={h.fiveStars}>
         {[0, 1, 2, 3, 4].map((i) => (
           <Star key={i} aria-hidden className="h-4 w-4 fill-amber-400 text-amber-400" />
         ))}
@@ -50,7 +54,7 @@ function ReviewCard({ review }: { review: HomeReview }) {
             aria-expanded={open}
             className="relative mt-1 min-h-0! text-sm font-semibold text-emerald-700 hover:text-emerald-800 hover:underline after:absolute after:-inset-x-2 after:-inset-y-3 after:content-['']"
           >
-            {open ? "Show less" : "Read more"}
+            {open ? h.showLess : h.readMore}
           </button>
         )}
       </blockquote>
@@ -74,15 +78,15 @@ function ReviewCard({ review }: { review: HomeReview }) {
                 </Link>
               </>
             ) : (
-              "Khushbuwaala customer"
+              h.customer
             )}
-            {monthYear(review.createdAt) ? <span> · {monthYear(review.createdAt)}</span> : null}
+            {monthYear(review.createdAt, bangla) ? <span> · {monthYear(review.createdAt, bangla)}</span> : null}
           </p>
         </div>
         {review.imageUrl ? (
           <PlainImage
             src={review.imageUrl}
-            alt={`Photo sent by ${review.name}`}
+            alt={fill(h.photoBy, { name: review.name })}
             className="h-11 w-11 shrink-0 rounded-lg border border-stone-200 object-cover"
           />
         ) : null}
@@ -96,6 +100,7 @@ export function HomeReviewsCarousel({ reviews }: { reviews: HomeReview[] }) {
   // pointer is over it, so nobody loses the review they are reading.
   const autoplay = React.useRef(Autoplay({ delay: 6000, stopOnInteraction: true, stopOnMouseEnter: true }))
   const [api, setApi] = React.useState<CarouselApi | null>(null)
+  const h = useT().home
   const [active, setActive] = React.useState(0)
   const [pages, setPages] = React.useState(0)
 
@@ -141,7 +146,7 @@ export function HomeReviewsCarousel({ reviews }: { reviews: HomeReview[] }) {
               key={index}
               type="button"
               onClick={() => api?.scrollTo(index)}
-              aria-label={`Go to review ${index + 1}`}
+              aria-label={fill(h.goToReview, { n: index + 1 })}
               aria-current={index === active}
               className={cn(
                 "relative h-2 min-h-0! rounded-full transition-all after:absolute after:-inset-x-1 after:-inset-y-4 after:content-['']",

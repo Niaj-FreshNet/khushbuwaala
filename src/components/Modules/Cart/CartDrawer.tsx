@@ -1,9 +1,11 @@
 "use client";
+import { useT } from "@/i18n/client";
+import { plural } from "@/i18n/format";
 
 import { useEffect, useMemo, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useLocaleRouter as useRouter } from "@/i18n/client"
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/client"
 import {
   ShoppingBag,
   Trash2,
@@ -34,6 +36,7 @@ const FREE_SHIPPING_THRESHOLD = 1000;
 
 export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
   const router = useRouter();
+  const c = useT().cart;
   const { cartItems, updateQuantity, removeFromCart, calculateSubtotal } =
     useCart() || {
       cartItems: [],
@@ -308,10 +311,10 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
               </div>
               <div className="text-left">
                 <h3 className="text-sm sm:text-base font-bold text-gray-900 leading-tight">
-                  Shopping Cart
+                  {c.title}
                 </h3>
                 <p className="text-[11px] font-normal text-gray-500">
-                  {totalItems} {totalItems === 1 ? "item" : "items"}
+                  {plural(totalItems, c.itemsOne, c.itemsMany)}
                 </p>
               </div>
             </div>
@@ -327,12 +330,12 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
                   <Truck className="h-3 w-3 text-green-600" />
                   {remainingForFreeShipping === 0 ? (
                     <span className="text-emerald-700 font-bold">
-                      🎉 Free Delivery Unlocked!
+                      {c.freeUnlocked}
                     </span>
                   ) : (
                     <span>
-                      Add <strong>{formatBDT(remainingForFreeShipping)}</strong> for{" "}
-                      <span className="text-emerald-700 font-bold">FREE Delivery</span>
+                      {c.addFor.split("{amount}")[0]}<strong>{formatBDT(remainingForFreeShipping)}</strong>{c.addFor.split("{amount}")[1]}{" "}
+                      <span className="text-emerald-700 font-bold">{c.freeDelivery}</span>
                     </span>
                   )}
                 </span>
@@ -373,7 +376,7 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
                             product?.primaryImage ||
                             "/placeholder.png"
                           }
-                          alt={product?.name || "Product"}
+                          alt={product?.name || c.productAlt}
                           fill
                           sizes="56px"
                           className="object-cover"
@@ -397,14 +400,14 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
                               )
                             }
                             className="text-gray-400 hover:text-rose-500 transition-colors p-0.5 shrink-0"
-                            aria-label="Remove item"
+                            aria-label={c.remove}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
 
                         <p className="text-[11px] text-gray-500 leading-tight mt-0.5">
-                          Size:{" "}
+                          {c.size}{" "}
                           <span className="font-medium text-gray-700">
                             {size}
                           </span>
@@ -427,7 +430,7 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
                                 )
                               }
                               disabled={(item?.quantity || 1) <= 1}
-                              aria-label="Decrease quantity"
+                              aria-label={c.decrease}
                             >
                               <Minus className="h-2.5 w-2.5" />
                             </Button>
@@ -448,7 +451,7 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
                                   item.cartItemId
                                 )
                               }
-                              aria-label="Increase quantity"
+                              aria-label={c.increase}
                             >
                               <Plus className="h-2.5 w-2.5" />
                             </Button>
@@ -469,17 +472,17 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
                   <ShoppingBag className="h-8 w-8 text-emerald-600" />
                 </div>
                 <h3 className="text-base font-bold text-gray-900 mb-1">
-                  Your cart is empty
+                  {c.empty}
                 </h3>
                 <p className="text-xs text-gray-500 mb-5 max-w-xs">
-                  Discover our pure perfume oils and find your personal signature blend.
+                  {c.emptyText}
                 </p>
                 <Button
                   onClick={onClose}
                   asChild
                   className="bg-green-600 hover:bg-green-700 text-white rounded-xl font-bold px-5 h-9 text-xs"
                 >
-                  <Link href="/shop">Start Shopping</Link>
+                  <Link href="/shop">{c.startShopping}</Link>
                 </Button>
               </div>
             )}
@@ -493,27 +496,27 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
                 className="space-y-1 text-xs"
               >
                 <div className="flex justify-between text-gray-600">
-                  <span>Subtotal</span>
+                  <span>{c.subtotal}</span>
                   <span className="font-semibold text-gray-900">
                     {formatBDT(subtotal)}
                   </span>
                 </div>
                 <div className="flex justify-between text-gray-600">
-                  <span>Shipping</span>
+                  <span>{c.shipping}</span>
                   <span className="font-semibold text-gray-900">
                     {subtotal >= FREE_SHIPPING_THRESHOLD ? (
                       <span className="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded text-[11px]">
-                        FREE
+                        {c.free}
                       </span>
                     ) : (
-                      "Calculated at checkout"
+                      c.atCheckout
                     )}
                   </span>
                 </div>
                 <Separator className="my-1" />
                 <div className="flex justify-between items-baseline pt-0.5">
                   <span className="text-xs font-bold text-gray-900">
-                    Estimated Total
+                    {c.estTotal}
                   </span>
                   <span className="text-base font-black text-gray-900">
                     {formatBDT(subtotal)}
@@ -528,7 +531,7 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
                   onClick={handleCheckout}
                   className="w-full h-11 text-xs sm:text-sm font-extrabold tracking-wider rounded-xl bg-green-600 hover:bg-green-700 text-white shadow-md shadow-green-600/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span>Proceed to Checkout</span>
+                  <span>{c.checkout}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
 
@@ -537,17 +540,17 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
                   onClick={redirectToCart}
                   className="w-full h-9 text-xs font-semibold rounded-xl border-gray-200 hover:bg-gray-50 text-gray-700"
                 >
-                  View Full Cart
+                  {c.viewCart}
                 </Button>
               </div>
 
               {/* Trust Badges */}
               <div className="flex items-center justify-around pt-0.5 text-[11px] font-semibold text-gray-500">
                 <span className="flex items-center gap-1">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> Genuine Products
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> {c.genuine}
                 </span>
                 <span className="flex items-center gap-1">
-                  <Truck className="h-3.5 w-3.5 text-green-600" /> Fast Delivery
+                  <Truck className="h-3.5 w-3.5 text-green-600" /> {c.fast}
                 </span>
               </div>
             </div>

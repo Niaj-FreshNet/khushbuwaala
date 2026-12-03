@@ -3,6 +3,8 @@
 // "ARTIFICIAL OUD" is "artificial-oud"). A page whose category has no products shows a friendly
 // note instead of an empty grid and is kept out of search engines until products are added.
 import type { ShopListingConfig } from "@/components/Modules/Shop/ShopListing";
+import type { Locale } from "@/i18n/config";
+import { getDict } from "@/i18n/server";
 
 export const collections = {
   shop: {
@@ -106,3 +108,11 @@ export const collections = {
 } satisfies Record<string, ShopListingConfig>;
 
 export type CollectionKey = keyof typeof collections;
+
+/** A collection page's settings with its words in the page's language (Bangla from the messages). */
+export function collectionFor(key: CollectionKey, locale: Locale): ShopListingConfig {
+  const base: ShopListingConfig = collections[key];
+  if (locale !== "bn") return { ...base, locale };
+  const words = getDict(locale).collections[key];
+  return { ...base, locale, heading: words.heading, intro: words.intro, title: words.title, description: words.description };
+}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/i18n/client"
 import {
   countActiveFilters,
   fetchDiscovery,
@@ -11,6 +11,8 @@ import {
 } from "@/lib/discovery";
 import { siteConfig } from "@/config/site";
 import { ShopView } from "./ShopView";
+import { localizePath, type Locale } from "@/i18n/config";
+import { absoluteUrl, fill, getDict, languageAlternates, ogLocale } from "@/i18n/server";
 
 export type ShopSearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -30,6 +32,8 @@ export type ShopListingConfig = {
   defaultSort?: string;
   /** With fewer products than this the page is shown but not offered to search engines (thin page) */
   minProductsToIndex?: number;
+  /** Language of the page (default English) */
+  locale?: Locale;
 };
 
 const PAGE_SIZE = 24;
@@ -48,26 +52,34 @@ const resolveState = async (config: ShopListingConfig, searchParams: ShopSearchP
 export async function shopMetadata(config: ShopListingConfig, searchParams: ShopSearchParams): Promise<Metadata> {
   const state = await resolveState(config, searchParams);
   const filtered = countActiveFilters(state, config.locked) > 0 || state.q !== "";
-  const pageSuffix = state.page > 1 ? ` – Page ${state.page}` : "";
-  const canonical = `${siteConfig.url}${config.basePath}${state.page > 1 && !filtered ? `?page=${state.page}` : ""}`;
+  const locale = config.locale ?? "en";
+  const t = getDict(locale);
+  const pageSuffix = state.page > 1 ? fill(t.shop.pageSuffix, { n: state.page }) : "";
+  const pageQuery = state.page > 1 && !filtered ? `?page=${state.page}` : "";
+  const canonical = `${absoluteUrl(config.basePath, locale)}${pageQuery}`;
+  // the same page in the other language (page 2 of English = page 2 of Bangla)
+  const languages = Object.fromEntries(
+    Object.entries(languageAlternates(config.basePath, locale).languages ?? {}).map(([k, v]) => [k, `${v}${pageQuery}`])
+  );
   // A collection with nothing in it yet is not worth a search result (same request as the page makes,
   // so it is answered from the cache).
   const result = filtered ? null : await fetchDiscovery(state, PAGE_SIZE);
   const empty = result !== null && result.meta.total < Math.max(1, config.minProductsToIndex ?? 1);
 
   return {
-    title: { absolute: `${config.title}${pageSuffix} | ${siteConfig.name}` },
+    title: { absolute: `${config.title}${pageSuffix} | ${t.common.siteName}` },
     description: config.description,
-    alternates: { canonical },
+    alternates: { canonical, languages },
     // Filtered and searched views are for people, not for the index: they would be thousands of
     // near-identical pages. The plain collection pages (and their pages 2, 3…) are indexed.
     robots: filtered || empty ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
-      title: `${config.title} | ${siteConfig.name}`,
+      title: `${config.title} | ${t.common.siteName}`,
       description: config.description,
       url: canonical,
       siteName: siteConfig.name,
       type: "website",
+      ...ogLocale(locale),
     },
   };
 }
@@ -75,6 +87,9 @@ export async function shopMetadata(config: ShopListingConfig, searchParams: Shop
 export async function ShopListing({ config, searchParams }: { config: ShopListingConfig; searchParams: ShopSearchParams }) {
   const state = await resolveState(config, searchParams);
   const result = await fetchDiscovery(state, PAGE_SIZE);
+  const locale = config.locale ?? "en";
+  const t = getDict(locale);
+  const url = (path: string) => absoluteUrl(path, locale);
   const filtered = countActiveFilters(state, config.locked) > 0 || state.q !== "";
 
   // What the page looks like before the customer touches anything (sort is implied, not in links)
@@ -86,26 +101,27 @@ export async function ShopListing({ config, searchParams }: { config: ShopListin
     "@type": "CollectionPage",
     name: config.heading,
     description: config.description,
-    url: `${siteConfig.url}${config.basePath}`,
+    url: url(config.basePath),
+    inLanguage: locale,
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: result.meta.total,
       itemListElement: result.data.map((p, i) => ({
         "@type": "ListItem",
         position: offset + i + 1,
-        url: `${siteConfig.url}/product/${p.slug}`,
+        url: url(`/product/${p.slug}`),
         name: p.name,
       })),
     },
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+        { "@type": "ListItem", position: 1, name: t.common.home, item: url("/") },
         ...(config.basePath === "/shop"
-          ? [{ "@type": "ListItem", position: 2, name: "Shop", item: `${siteConfig.url}/shop` }]
+          ? [{ "@type": "ListItem", position: 2, name: t.common.shop, item: url("/shop") }]
           : [
-              { "@type": "ListItem", position: 2, name: "Shop", item: `${siteConfig.url}/shop` },
-              { "@type": "ListItem", position: 3, name: config.heading, item: `${siteConfig.url}${config.basePath}` },
+              { "@type": "ListItem", position: 2, name: t.common.shop, item: url("/shop") },
+              { "@type": "ListItem", position: 3, name: config.heading, item: url(config.basePath) },
             ]),
       ],
     },
@@ -120,10 +136,10 @@ export async function ShopListing({ config, searchParams }: { config: ShopListin
       )}
       {/* Plain links so search engines can walk the pages even without JavaScript */}
       {result && !filtered && result.meta.page > 1 && (
-        <link rel="prev" href={shopHref(config.basePath, { ...linkState, page: result.meta.page - 1 }, config.locked)} />
+        <link rel="prev" href={localizePath(shopHref(config.basePath, { ...linkState, page: result.meta.page - 1 }, config.locked), locale)} />
       )}
       {result && !filtered && result.meta.page < result.meta.totalPage && (
-        <link rel="next" href={shopHref(config.basePath, { ...linkState, page: result.meta.page + 1 }, config.locked)} />
+        <link rel="next" href={localizePath(shopHref(config.basePath, { ...linkState, page: result.meta.page + 1 }, config.locked), locale)} />
       )}
 
       <header className="mx-auto w-full max-w-7xl 2xl:max-w-384 3xl:max-w-[1800px] px-3 sm:px-4 lg:px-6 2xl:px-8 pb-3 pt-4 sm:pt-6">
@@ -134,16 +150,15 @@ export async function ShopListing({ config, searchParams }: { config: ShopListin
       {emptyCollection ? (
         <div className="mx-auto w-full max-w-7xl 2xl:max-w-384 3xl:max-w-[1800px] px-3 sm:px-4 lg:px-6 2xl:px-8">
           <div className="rounded-2xl border border-stone-200 px-6 py-12 text-center">
-            <h2 className="text-lg font-semibold text-stone-900">Nothing is listed in this collection right now</h2>
+            <h2 className="text-lg font-semibold text-stone-900">{t.shop.emptyTitle}</h2>
             <p className="mx-auto mt-1 max-w-md text-sm text-stone-600">
-              We are still adding to it. Meanwhile, the full collection has plenty to explore, and you can filter it by
-              the kind of scent you like.
+              {t.shop.emptyText}
             </p>
             <Link
               href="/shop"
               className="mt-4 inline-flex h-10 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white"
             >
-              Browse all perfumes
+              {t.shop.browseAll}
             </Link>
           </div>
         </div>
@@ -153,7 +168,7 @@ export async function ShopListing({ config, searchParams }: { config: ShopListin
           listName={config.heading}
           state={linkState}
           locked={config.locked}
-          result={result && { ...result, data: result.data.map(slimItem) }}
+          result={result && { ...result, data: result.data.map((i) => slimItem(i, locale === "bn")) }}
         />
       )}
     </div>

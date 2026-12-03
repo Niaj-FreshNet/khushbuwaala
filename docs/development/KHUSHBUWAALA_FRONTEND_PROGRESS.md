@@ -1,12 +1,21 @@
 # Khushbuwaala Storefront — Progress
 
-**Last updated:** 2026-11-24 (session 7)
+**Last updated:** 2026-12-04 (Bangla pages)
 **Spec:** `Khusbuwaala_Storefront_Master_Development_Prompt.md` (same folder)
 **Related:** [TASKS](KHUSHBUWAALA_FRONTEND_TASKS.md) · [DECISIONS](KHUSHBUWAALA_FRONTEND_DECISIONS.md) · admin/backend history: `D:\Projects\khushbuwaala\KHUSHBUWAALA_*.md`
 
 ## Overall status
 
 Phase 0 (audit) done. Phase 1 (product discovery, header search, wishlist, SEO foundations) is **live since 2026-11-23 ~15:30 Dhaka** (owner approved the deploy).
+
+## 2026-12-04 — English / বাংলা storefront (SF-030)
+
+- Language switch in the header (desktop and phone drawer); the choice is remembered (cookie `kw_lang`). Bangla pages live under `/bn/...`; every old English address still works unchanged.
+- Translated: header, menus, footer, bottom bar, home, shop and all collection pages, the 30 scent-family and note pages (own Bangla headings and intros in `src/config/scentPages.bn.ts`), product page (profile, notes, reviews, delivery), search, cart, checkout, thank-you, track order, wishlist, sign in / sign up / password / email code, my account, review link page, contact, payment-return page, 404 and error pages, form error messages.
+- Left in English on purpose (canonical points to English): about, manifesto, stores, career, blog, policies, the printable invoice.
+- Bangla pages use Hind Siliguri for Bangla letters (Inter stays for Latin letters and digits).
+- Backend: products carry `bn` (name, description, etc.); search understands Bangla, Banglish and Bangla numerals (উদ, আতর, রোজ, কস্তুরি...). Admin: Bangla section beside the English in the product editor with "Draft Bangla with AI".
+- Status and checks: see the session hand-over note and the parent session's report.
 
 ## Session 7 — 2026-11-24 (owner Sections 15–17: visual QA, same look on every phone, selling first)
 

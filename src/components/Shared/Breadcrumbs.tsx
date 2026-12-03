@@ -1,10 +1,12 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@/i18n/client"
 import { ChevronRight, Home } from "lucide-react";
 import Script from "next/script";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/i18n/client";
+import { localizePath } from "@/i18n/config";
 
 export interface BreadcrumbItem {
   name: string;
@@ -18,6 +20,7 @@ interface BreadcrumbsProps {
 }
 
 export default function Breadcrumbs({ items, className }: BreadcrumbsProps) {
+  const locale = useLocale();
   // Structured data for SEO
   const structuredData = {
     "@context": "https://schema.org",
@@ -26,7 +29,7 @@ export default function Breadcrumbs({ items, className }: BreadcrumbsProps) {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: `https://khushbuwaala.com${item.href}`,
+      item: `https://khushbuwaala.com${localizePath(item.href, locale)}`,
     })),
   };
 
@@ -40,7 +43,7 @@ export default function Breadcrumbs({ items, className }: BreadcrumbsProps) {
       />
 
       <nav
-        aria-label="Breadcrumb navigation"
+        aria-label={locale === "bn" ? "পেজের অবস্থান" : "Breadcrumb navigation"}
         className={cn(
           // ✅ Key: prevent any horizontal overflow
           "w-full max-w-full overflow-x-hidden",

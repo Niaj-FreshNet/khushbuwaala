@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
 import { apiErrorMessage } from '@/lib/apiError';
+import { useT } from '@/i18n/client';
 
 interface FormWrapperProps<T extends FieldValues> {
   children: ReactNode;
@@ -32,15 +33,16 @@ export default function FormWrapper<T extends FieldValues = FieldValues>({
   defaultValues,
   resolver,
   className,
-  submitButtonText = 'Submit',
+  submitButtonText,
   submitButtonClassName,
   showResetButton = true,
-  resetButtonText = 'Reset',
+  resetButtonText,
   resetButtonClassName,
-  errorMessage = 'Failed to submit the form. Please try again.',
+  errorMessage,
   resetOnSuccess = false,
 }: FormWrapperProps<T>) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const f = useT().common;
   const methods = useForm<T>({ defaultValues, resolver });
 
   const handleSubmit = async (data: T) => {
@@ -49,7 +51,7 @@ export default function FormWrapper<T extends FieldValues = FieldValues>({
       const result = await onSubmit(data);
       if (result !== false && resetOnSuccess) methods.reset();
     } catch (error) {
-      toast.error(apiErrorMessage(error, errorMessage));
+      toast.error(apiErrorMessage(error, errorMessage ?? f.formFailed));
       console.error('Form submission failed:', error);
     } finally {
       setIsSubmitting(false);
@@ -83,7 +85,7 @@ export default function FormWrapper<T extends FieldValues = FieldValues>({
                 resetButtonClassName
               )}
             >
-              {resetButtonText}
+              {resetButtonText ?? f.reset}
             </Button>
           )}
 
@@ -99,10 +101,10 @@ export default function FormWrapper<T extends FieldValues = FieldValues>({
             {isSubmitting ? (
               <span className="flex items-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Submitting...
+                {f.submitting}
               </span>
             ) : (
-              submitButtonText
+              submitButtonText ?? f.submit
             )}
           </Button>
         </div>

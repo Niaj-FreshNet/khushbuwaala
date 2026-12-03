@@ -1,6 +1,7 @@
-import Link from "next/link"
+import Link from "@/i18n/client"
 import { fetchDiscovery, parseShopState, slimItem } from "@/lib/discovery"
 import { ProductCarouselClient } from "./ProductCarouselClient"
+import type { Locale } from "@/i18n/config"
 
 // One row of products on the home page, fetched on the server so the products (and their links)
 // are in the page's HTML: visible at once on slow phones and readable by search engines.
@@ -11,17 +12,19 @@ export async function HomeProductRow({
   href,
   linkLabel = "See all",
   limit = 10,
+  locale = "en",
 }: {
   title: string
   query: string
   href: string
   linkLabel?: string
   limit?: number
+  locale?: Locale
 }) {
   const params = Object.fromEntries(new URLSearchParams(query))
   const result = await fetchDiscovery(parseShopState(params), limit)
   // in stock first is already the default order; a row with nothing to show is left out
-  const products = (result?.data ?? []).filter((p) => p.inStock).map(slimItem)
+  const products = (result?.data ?? []).filter((p) => p.inStock).map((p) => slimItem(p, locale === "bn"))
   if (products.length < 2) return null
 
   return (

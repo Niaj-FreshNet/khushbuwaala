@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/i18n/client"
+import { useLocaleRouter as useRouter, useLocale, useT } from "@/i18n/client"
+import { fill, plural } from "@/i18n/format"
 import { ArrowRight, Clock, Loader2, Search, X } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { fetchSuggestions, formatTaka, suggestionHref, type SearchSuggestions } from "@/lib/discovery";
@@ -29,12 +30,6 @@ const STARTING_POINTS: { label: string; href: string }[] = [
 ];
 
 const RECENT_KEY = "kw_recent_searches";
-const FILTER_KIND: Record<SearchSuggestions["filters"][number]["type"], string> = {
-  family: "Scent family",
-  note: "Note",
-  occasion: "Occasion",
-  category: "Collection",
-};
 
 const readRecent = (): string[] => {
   try {
@@ -55,6 +50,9 @@ const priceOf = (p: SearchSuggestions["products"][number]): number => {
 
 export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
   const router = useRouter();
+  const t = useT();
+  const w = t.search;
+  const bangla = useLocale() === "bn";
   const inputRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
   const [result, setResult] = useState<SearchSuggestions | null>(null);
@@ -129,7 +127,7 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
     <Sheet open={visible} onOpenChange={(open) => !open && close()}>
       <SheetContent side="top" className="flex h-[100dvh] flex-col gap-0 border-0 bg-white p-0 sm:h-auto sm:max-h-[85vh]">
         <SheetHeader className="sr-only">
-          <SheetTitle>Search perfumes</SheetTitle>
+          <SheetTitle>{w.title}</SheetTitle>
         </SheetHeader>
 
         <form
@@ -150,8 +148,8 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
               autoComplete="off"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Perfume name, or a scent you like"
-              aria-label="Search perfumes"
+              placeholder={w.placeholder}
+              aria-label={w.title}
               className="h-11 w-full rounded-full border border-stone-300 bg-white pl-10 pr-10 text-base! text-stone-900 placeholder:text-stone-400 focus:border-emerald-700 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {text && (
@@ -161,7 +159,7 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
                   setText("");
                   inputRef.current?.focus();
                 }}
-                aria-label="Clear search"
+                aria-label={t.shop.clearSearch}
                 className="min-h-0! absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-stone-500 hover:bg-stone-100"
               >
                 <X className="h-4 w-4" />
@@ -176,9 +174,9 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
               {recent.length > 0 && (
                 <section>
                   <div className="mb-2 flex items-center justify-between">
-                    <h2 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Your recent searches</h2>
+                    <h2 className="text-xs font-semibold uppercase tracking-wide text-stone-500">{w.recent}</h2>
                     <button type="button" onClick={clearRecent} className="min-h-0! text-xs font-medium text-stone-500 underline underline-offset-2">
-                      Clear
+                      {w.clear}
                     </button>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -198,47 +196,47 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
               )}
 
               <section>
-                <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">Not sure of the name? Start here</h2>
+                <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">{w.startHere}</h2>
                 <div className="flex flex-wrap gap-1.5">
-                  {STARTING_POINTS.map((s) => (
+                  {STARTING_POINTS.map((s, i) => (
                     <Link
                       key={s.href}
                       href={s.href}
                       onClick={close}
                       className="inline-flex h-9 items-center rounded-full bg-stone-100 px-3.5 text-[13px] font-medium text-stone-800 hover:bg-emerald-50 hover:text-emerald-900"
                     >
-                      {s.label}
+                      {w.starts[i] ?? s.label}
                     </Link>
                   ))}
                 </div>
                 <p className="mt-3 text-xs text-stone-500">
-                  You can type in English or Bangla: “oud”, “golap”, “মিষ্টি”, “long lasting”…
+                  {w.typeHint}
                 </p>
               </section>
             </div>
           ) : failed ? (
             <p className="py-8 text-center text-sm text-stone-600">
-              Search is not responding right now.{" "}
+              {w.notResponding}{" "}
               <button type="button" onClick={() => seeAll(query)} className="min-h-0! font-semibold text-emerald-800 underline underline-offset-2">
-                Open the shop with “{query}”
+                {fill(w.openShopWith, { q: query })}
               </button>
             </p>
           ) : !result ? (
             <div className="flex items-center justify-center gap-2 py-10 text-sm text-stone-500">
-              <Loader2 className="h-4 w-4 animate-spin" /> Searching…
+              <Loader2 className="h-4 w-4 animate-spin" /> {w.searching}
             </div>
           ) : result.products.length === 0 && result.filters.length === 0 ? (
             <div className="py-8 text-center">
-              <p className="text-sm font-semibold text-stone-900">Nothing found for “{query}”</p>
+              <p className="text-sm font-semibold text-stone-900">{fill(w.nothingFound, { q: query })}</p>
               <p className="mx-auto mt-1 max-w-xs text-sm text-stone-600">
-                Check the spelling, or try a scent instead of a name: oud, rose, vanilla, musk.
+                {w.nothingHint}
               </p>
             </div>
           ) : (
             <div className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
               {result.filters.length > 0 && (
                 <section className="mb-5">
-                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">Browse by</h2>
+                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">{w.browseBy}</h2>
                   <div className="flex flex-wrap gap-1.5">
                     {result.filters.map((f) => (
                       <Link
@@ -250,9 +248,9 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
                         }}
                         className="inline-flex h-9 items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 text-[13px] font-medium text-emerald-900"
                       >
-                        {f.label}
+                        {(bangla && f.labelBn) || f.label}
                         <span className="text-[11px] font-normal text-emerald-700">
-                          {FILTER_KIND[f.type]} · {f.count}
+                          {w.kinds[f.type]} · {f.count}
                         </span>
                       </Link>
                     ))}
@@ -263,7 +261,7 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
               {result.products.length > 0 && (
                 <section>
                   <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-500">
-                    {result.relaxed ? "Closest matches" : "Perfumes"}
+                    {result.relaxed ? w.closest : w.perfumes}
                   </h2>
                   <ul className="divide-y divide-stone-100">
                     {result.products.map((p) => {
@@ -283,13 +281,14 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-semibold text-stone-900">{p.name}</span>
+                              {bangla && p.nameBn && p.nameBn !== p.name && <span className="block truncate text-xs text-stone-600">{p.nameBn}</span>}
                               <span className="block truncate text-xs text-stone-500">
-                                {[p.category?.label, p.families.slice(0, 3).join(" · ")].filter(Boolean).join(" — ")}
+                                {[bangla ? t.categoryNames[p.category?.id ?? ""] || p.category?.label : p.category?.label, (bangla && p.familiesBn?.length ? p.familiesBn : p.families).slice(0, 3).join(" · ")].filter(Boolean).join(" — ")}
                               </span>
                             </span>
                             <span className="shrink-0 text-right">
-                              <span className="block text-sm font-semibold text-stone-900">from {formatTaka(price)}</span>
-                              {!p.inStock && <span className="block text-[11px] text-stone-500">Out of stock</span>}
+                              <span className="block text-sm font-semibold text-stone-900">{fill(w.from, { price: formatTaka(price) })}</span>
+                              {!p.inStock && <span className="block text-[11px] text-stone-500">{w.outOfStock}</span>}
                             </span>
                           </Link>
                         </li>
@@ -309,7 +308,7 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
               onClick={() => seeAll(query)}
               className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-emerald-700 text-sm font-semibold text-white"
             >
-              See all {result.total} {result.total === 1 ? "result" : "results"}
+              {plural(result.total, w.seeAllOne, w.seeAllMany)}
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>

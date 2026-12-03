@@ -111,3 +111,12 @@ Buy Now is the red gradient (`from-orange-600 via-red-600 to-rose-600`) everywhe
 
 ## SF-029 — Fonts without generated stand-ins (2026-11-24)
 The font order is written out in `globals.css`: Inter, Noto Serif Bengali, then the generated stand-in. The stand-in is the phone's own Arial/Roboto and used to sit in front of the Bengali font, so the Taka sign differed between phones. (`adjustFontFallback: false` was tried first; the production build ignores it.)
+
+## SF-030 — English and Bangla (বাংলা) pages (2026-12-04)
+- **Addresses.** English stays at the old addresses (`/shop`, `/product/x`); Bangla lives under `/bn/...`. `src/proxy.ts` rewrites plain addresses to the `[lang]` folder as `en`, sends `/en/...` to the plain address (308), and sends a visitor who chose Bangla (cookie `kw_lang=bn`) to `/bn/...`. Search robots and prefetches are never redirected by the cookie.
+- **Words.** All interface text lives in `src/i18n/messages/en.ts` and `bn.ts` (same keys; TypeScript checks that bn has every key). Client parts use `useT()`; server parts take a `locale` prop and use `getDict(locale)`. Links use `Link` / `useLocaleRouter` from `@/i18n/client` so a Bangla visitor stays on Bangla pages.
+- **Numbers.** Prices keep English digits (`৳1,250`), as in the cart, invoices and SMS (owner's choice). Dates on Bangla pages use `bn-BD-u-nu-latn` (Bangla month names, English digits). Fixed copy may use Bangla numerals in prose ("৭ দিনের মধ্যে").
+- **Product text.** Bangla product name/description are stored separately in the backend (`bn` on the product) and edited beside the English in the admin, with "Draft Bangla with AI". Where Bangla is missing the page shows the English. Brand names stay in English letters; the Bangla spelling is shown under the name and is searchable.
+- **Search engines.** Every translated page sets `<html lang="bn">`, a Bangla title/description, `og:locale bn_BD`, a canonical to itself and hreflang en/bn/x-default (`languageAlternates()` in `src/i18n/server.ts`). Pages whose body is English only (about, policies, blog, stores, career) point their canonical to the English page. The sitemap lists both languages for translated pages; robots.txt blocks the private pages in both languages.
+- **Owner-written text** (announcement bar, home texts typed in the admin) is shown as written. Only the built-in default texts are translated (`home.known` map).
+- **Tracking is unchanged**: event names and values are the same in both languages, and still go through `kwDataLayerPush`.

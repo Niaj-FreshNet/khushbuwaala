@@ -1,4 +1,5 @@
 "use client"
+import { useT } from "@/i18n/client";
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
@@ -14,6 +15,7 @@ interface DesktopCartTableProps {
 }
 
 export const DesktopCartTable = ({ items }: DesktopCartTableProps) => {
+  const c = useT().cart;
   const { updateQuantity, removeFromCart } = useCart()
   const [updatingId, setUpdatingId] = useState<string | null>(null)
 
@@ -48,10 +50,10 @@ export const DesktopCartTable = ({ items }: DesktopCartTableProps) => {
     <Card className="border-none shadow-none bg-transparent">
       <CardHeader className="bg-gray-50/80 rounded-t-xl py-2 px-4 border-b border-gray-100">
         <div className="grid grid-cols-12 gap-3 text-xs font-semibold text-gray-500 items-center">
-          <div className="col-span-5">Product</div>
-          <div className="col-span-2 text-right">Price</div>
-          <div className="col-span-3 text-center">Quantity</div>
-          <div className="col-span-2 text-right pr-2">Total</div>
+          <div className="col-span-5">{c.product}</div>
+          <div className="col-span-2 text-right">{c.price}</div>
+          <div className="col-span-3 text-center">{c.quantity}</div>
+          <div className="col-span-2 text-right pr-2">{c.total}</div>
         </div>
       </CardHeader>
       <CardContent className="p-0">
@@ -69,7 +71,7 @@ export const DesktopCartTable = ({ items }: DesktopCartTableProps) => {
                   <div className="relative w-14 h-16 sm:w-16 sm:h-20 shrink-0 rounded-lg overflow-hidden bg-gray-100 border border-gray-100">
                     <Image
                       src={item.product?.primaryImage || "/placeholder.png"}
-                      alt={item.product?.name || "Product Image"}
+                      alt={item.product?.name || c.productAlt}
                       fill
                       className="object-cover"
                       sizes="64px"
@@ -80,7 +82,7 @@ export const DesktopCartTable = ({ items }: DesktopCartTableProps) => {
                       {item.product?.name}
                     </h3>
                     <p className="text-gray-500 text-xs mt-0.5">
-                      Size: <span className="font-medium text-gray-700">{item.selectedSize}</span>
+                      {c.size} <span className="font-medium text-gray-700">{item.selectedSize}</span>
                     </p>
                   </div>
                 </div>
@@ -123,7 +125,7 @@ export const DesktopCartTable = ({ items }: DesktopCartTableProps) => {
                     size="icon-sm"
                     onClick={() => handleRemove(item)}
                     className="h-7 w-7 text-rose-500 hover:text-rose-700 hover:bg-rose-50 shrink-0 p-0"
-                    title="Remove item"
+                    title={c.remove}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>

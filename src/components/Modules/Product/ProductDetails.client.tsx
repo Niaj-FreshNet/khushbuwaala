@@ -6,7 +6,7 @@ import { useProductSelectionOptional } from "@/context/ProductSelectionContext";
 import { IProduct, IProductVariant } from "@/types/product.types";
 import { isCartProduct } from "@/types/cart.types";
 import { activeAutoDiscount, offeredVariants, pickStartingVariant, sortVariantsBySize } from "@/lib/productPricing";
-import { useRouter } from "next/navigation";
+import { useLocaleRouter as useRouter } from "@/i18n/client"
 import ProductDetailsUI from "./ProductDetailsUI.server";
 import flyToCart from "./FlyToCart";
 import { kwPushAddToCart, kwPushBeginCheckout, kwCategoryName } from "@/lib/Analytics/kwEcom";

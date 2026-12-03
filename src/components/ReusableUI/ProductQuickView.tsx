@@ -2,8 +2,9 @@
 
 import * as React from "react"
 import Image from "next/image"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
+import Link from "@/i18n/client"
+import { useLocaleRouter as useRouter, useT } from "@/i18n/client"
+import { fill } from "@/i18n/format"
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Heart, Minus, Plus, ShoppingCart, Zap } from "lucide-react"
 
 import type { ListDiscount, ProductCardProduct } from "@/types/product.types"
@@ -46,6 +47,8 @@ function priceAfter(price: number, discount: ListDiscount | null): number {
  */
 export function ProductQuickView({ product, trigger, open, onOpenChange }: ProductQuickViewProps) {
   const router = useRouter()
+  const t = useT()
+  const c = t.card
   const cart = useCart()
   const wishlist = useWishlist()
 
@@ -159,7 +162,7 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
                   <button
                     type="button"
                     onClick={() => step(-1)}
-                    aria-label="Previous picture"
+                    aria-label={c.prevPicture}
                     className="absolute left-2 top-1/2 grid h-9 w-9 min-h-0! -translate-y-1/2 place-items-center rounded-full bg-white/90 text-stone-800 shadow-sm transition hover:bg-white active:scale-95"
                   >
                     <ChevronLeft className="h-5 w-5" />
@@ -167,7 +170,7 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
                   <button
                     type="button"
                     onClick={() => step(1)}
-                    aria-label="Next picture"
+                    aria-label={c.nextPicture}
                     className="absolute right-2 top-1/2 grid h-9 w-9 min-h-0! -translate-y-1/2 place-items-center rounded-full bg-white/90 text-stone-800 shadow-sm transition hover:bg-white active:scale-95"
                   >
                     <ChevronRight className="h-5 w-5" />
@@ -179,7 +182,7 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
                         key={src}
                         type="button"
                         onClick={() => setImageIndex(index)}
-                        aria-label={`Show picture ${index + 1}`}
+                        aria-label={fill(c.showPicture, { n: index + 1 })}
                         aria-pressed={index === imageIndex}
                         className={cn(
                           "relative h-11 w-11 min-h-0! overflow-hidden rounded-lg border-2 bg-white shadow-sm transition",
@@ -215,7 +218,7 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
                   {product.name}
                 </DialogTitle>
                 <DialogDescription className="sr-only">
-                  Choose a size and quantity for {product.name}, then add it to your cart or buy now.
+                  {fill(c.qvDescription, { name: product.name })}
                 </DialogDescription>
               </div>
 
@@ -225,7 +228,7 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
                   <>
                     <span className="text-sm text-stone-500 line-through">{formatPrice(regularPrice)}</span>
                     <span className="rounded-md bg-green-50 px-1.5 py-0.5 text-xs font-semibold text-green-700">
-                      Save {formatPrice(saving)}
+                      {fill(t.product.save, { n: Math.round(saving).toLocaleString("en-US") })}
                     </span>
                   </>
                 )}
@@ -234,7 +237,7 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
 
               {sizes.length > 1 && (
                 <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">Size</p>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">{c.size}</p>
                   <div className="grid grid-cols-4 gap-2">
                     {sizes.map((variant) => {
                       const active = variant.id === selected?.id
@@ -266,13 +269,13 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
 
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">Quantity</p>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">{t.product.quantity}</p>
                   <div className="inline-flex items-center rounded-xl border border-stone-200">
                     <button
                       type="button"
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                       disabled={quantity <= 1}
-                      aria-label="Decrease quantity"
+                      aria-label={t.product.decrease}
                       className="grid h-10 w-10 min-h-0! place-items-center rounded-l-xl text-stone-700 transition hover:bg-stone-50 disabled:opacity-40"
                     >
                       <Minus className="h-4 w-4" />
@@ -284,7 +287,7 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
                       type="button"
                       onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
                       disabled={quantity >= MAX_QUANTITY}
-                      aria-label="Increase quantity"
+                      aria-label={t.product.increase}
                       className="grid h-10 w-10 min-h-0! place-items-center rounded-r-xl text-stone-700 transition hover:bg-stone-50 disabled:opacity-40"
                     >
                       <Plus className="h-4 w-4" />
@@ -292,14 +295,14 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Total</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">{t.product.total}</p>
                   <p className="mt-2 text-lg font-bold text-stone-900">{formatPrice(price * quantity)}</p>
                 </div>
               </div>
 
               {product.accords && product.accords.length > 0 && (
                 <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">Smells like</p>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">{c.smellsLike}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {product.accords.slice(0, 6).map((accord) => (
                       <span key={accord} className="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs text-stone-700">
@@ -315,7 +318,7 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
                 onClick={close}
                 className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
               >
-                See full details
+                {c.fullDetails}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -326,7 +329,7 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
                 <button
                   type="button"
                   onClick={() => (isWishlisted ? wishlist.removeFromWishlist?.(product.id) : wishlist.addToWishlist?.(product))}
-                  aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+                  aria-label={fill(isWishlisted ? t.product.wishlistRemove : t.product.wishlistAdd, { name: product.name })}
                   aria-pressed={isWishlisted}
                   className={cn(
                     "grid h-12 w-12 min-h-0! shrink-0 place-items-center rounded-xl border transition active:scale-95",
@@ -346,7 +349,7 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
                   )}
                 >
                   {justAdded ? <Check className="h-5 w-5 shrink-0" /> : <ShoppingCart className="h-5 w-5 shrink-0" />}
-                  <span className="truncate">{justAdded ? "Added" : "Add to Cart"}</span>
+                  <span className="truncate">{justAdded ? c.added : c.addToCart}</span>
                 </button>
 
                 <button
@@ -356,7 +359,7 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
                   className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 bg-linear-to-r from-orange-600 via-red-600 to-rose-600 px-3 text-sm font-bold text-white transition hover:from-orange-700 hover:via-red-700 hover:to-rose-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   <Zap className="h-4 w-4 shrink-0 fill-current" />
-                  <span className="truncate">Buy Now</span>
+                  <span className="truncate">{c.buyNow}</span>
                 </button>
               </div>
             </div>

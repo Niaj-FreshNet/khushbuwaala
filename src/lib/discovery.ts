@@ -3,7 +3,8 @@ import { apiFetch } from "@/lib/apiFetch";
 // The address bar is the single source of truth for what the shop shows, so a filtered view can be
 // shared, bookmarked, indexed and restored with the back button.
 
-export type FacetOption = { id: string; label: string; hint?: string; count: number; selected: boolean };
+// labelBn / hintBn: the same words in Bangla (for /bn pages)
+export type FacetOption = { id: string; label: string; hint?: string; labelBn?: string; hintBn?: string; count: number; selected: boolean };
 
 export const FACET_GROUPS = [
   "category",
@@ -56,6 +57,11 @@ export type DiscoveryItem = {
   families: string[];
   longevity: string | null;
   projection: string | null;
+  // Bangla: the name as staff wrote it in the admin, and the facts above in Bangla
+  nameBn?: string | null;
+  familiesBn?: string[];
+  longevityBn?: string | null;
+  projectionBn?: string | null;
 };
 
 export type DiscoveryMeta = {
@@ -174,8 +180,10 @@ export type SearchSuggestions = {
     category: { id: string; label: string } | null;
     families: string[];
     inStock: boolean;
+    nameBn?: string | null;
+    familiesBn?: string[];
   }[];
-  filters: { type: "family" | "note" | "occasion" | "category"; id: string; label: string; count: number }[];
+  filters: { type: "family" | "note" | "occasion" | "category"; id: string; label: string; labelBn?: string; count: number }[];
   total: number;
   relaxed: boolean;
 };
@@ -215,8 +223,9 @@ export const formatTaka = (n: number): string => `৳${Math.round(n).toLocaleStr
  * The part of a product a card needs. Listings send the whole record (every size, both prices,
  * timestamps…) and whatever is handed to a card is written into the page twice, so trimming here
  * cuts the HTML of a listing page by more than half on phones.
+ * `bangla`: keep the Bangla words too (use `items.map((i) => slimItem(i, locale === "bn"))`).
  */
-export function slimItem(item: DiscoveryItem): DiscoveryItem {
+export function slimItem(item: DiscoveryItem, bangla = false): DiscoveryItem {
   return {
     id: item.id,
     name: item.name,
@@ -244,5 +253,10 @@ export function slimItem(item: DiscoveryItem): DiscoveryItem {
     families: item.families,
     longevity: item.longevity,
     projection: item.projection,
+    // Bangla words only on Bangla pages (keeps English pages as small as before)
+    ...(bangla && item.nameBn ? { nameBn: item.nameBn } : {}),
+    ...(bangla && item.familiesBn?.length ? { familiesBn: item.familiesBn } : {}),
+    ...(bangla && item.longevityBn ? { longevityBn: item.longevityBn } : {}),
+    ...(bangla && item.projectionBn ? { projectionBn: item.projectionBn } : {}),
   };
 }

@@ -4,6 +4,8 @@
 // (src/modules/Discovery/taxonomy.ts). A page whose list has fewer than MIN_PRODUCTS perfumes is
 // shown to visitors but not offered to search engines.
 import type { ShopListingConfig } from "@/components/Modules/Shop/ShopListing";
+import type { Locale } from "@/i18n/config";
+import { FAMILY_PAGES_BN, NOTE_PAGES_BN } from "./scentPages.bn";
 
 export const MIN_PRODUCTS_TO_INDEX = 4;
 
@@ -195,29 +197,33 @@ export const NOTE_PAGES: Record<string, ScentCopy> = {
   },
 };
 
-export const familyPageConfig = (id: string): ShopListingConfig | null => {
+export const familyPageConfig = (id: string, locale: Locale = "en"): ShopListingConfig | null => {
   const copy = FAMILY_PAGES[id];
   if (!copy) return null;
+  const bn = locale === "bn" ? FAMILY_PAGES_BN[id] : undefined;
   return {
     basePath: `/scents/${id}`,
-    heading: copy.heading,
-    intro: copy.intro,
-    title: `${copy.heading}: Perfume Oils & Attars in Bangladesh`,
-    description: copy.description,
+    locale,
+    heading: bn?.heading ?? copy.heading,
+    intro: bn?.intro ?? copy.intro,
+    title: bn ? `${bn.title} বাংলাদেশে` : `${copy.heading}: Perfume Oils & Attars in Bangladesh`,
+    description: bn?.description ?? copy.description,
     locked: { families: [id] },
     minProductsToIndex: MIN_PRODUCTS_TO_INDEX,
   };
 };
 
-export const notePageConfig = (id: string): ShopListingConfig | null => {
+export const notePageConfig = (id: string, locale: Locale = "en"): ShopListingConfig | null => {
   const copy = NOTE_PAGES[id];
   if (!copy) return null;
+  const bn = locale === "bn" ? NOTE_PAGES_BN[id] : undefined;
   return {
     basePath: `/notes/${id}`,
-    heading: copy.heading,
-    intro: copy.intro,
-    title: `${copy.heading} in Bangladesh`,
-    description: copy.description,
+    locale,
+    heading: bn?.heading ?? copy.heading,
+    intro: bn?.intro ?? copy.intro,
+    title: bn?.title ?? `${copy.heading} in Bangladesh`,
+    description: bn?.description ?? copy.description,
     locked: { notes: [id] },
     minProductsToIndex: MIN_PRODUCTS_TO_INDEX,
   };

@@ -12,6 +12,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { IProduct } from "@/types/product.types";
 import { useProductSelectionOptional } from "@/context/ProductSelectionContext";
 import { sortVariantsBySize } from "@/lib/productPricing";
+import { useT } from "@/i18n/client";
+import { fill } from "@/i18n/format";
 
 type GalleryVariant = { id?: string; size?: number | string; price?: number; isDefault?: boolean; images?: string[] };
 
@@ -37,6 +39,7 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
   }, [product.primaryImage, product.otherImages, variants]);
 
   const [activeIdx, setActiveIdx] = useState(0);
+  const g = useT().product.gallery;
 
   // The picture follows the chosen size: a size with its own picture shows that picture (the
   // default size too); a size without one shows the main picture. The page itself opens on the
@@ -117,13 +120,13 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
           onMouseMove={handleMouseMove}
           onMouseEnter={() => setIsHovering(true)}
           onMouseLeave={() => setIsHovering(false)}
-          aria-label="Open product image lightbox"
+          aria-label={g.open}
         >
           {/* Main Product Image */}
           <div className="relative w-full h-full">
             <Image
               src={images[activeIdx]}
-              alt={`${product.name} - Premium perfume bottle`}
+              alt={fill(g.alt, { name: product.name })}
               fill
               fetchPriority="high"
               onLoad={(e) => {
@@ -159,8 +162,8 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
                   e.stopPropagation();
                   toggleRotation();
                 }}
-                aria-label="Toggle 360° view"
-                title="360° View"
+                aria-label={g.toggle360}
+                title={g.view360}
                 type="button"
               >
                 <Shuffle size={16} className={isRotating ? "animate-spin" : ""} />
@@ -178,7 +181,7 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
           {/* Zoom Instruction */}
           {zoomActive && (
             <div className="hidden sm:block absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-gray-900/90 text-white px-3 py-1 rounded-full text-xs font-medium shadow-md">
-              Move mouse to zoom
+              {g.zoomHint}
             </div>
           )}
         </div>
@@ -199,12 +202,12 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
                 setActiveIdx(idx);
                 setIsRotating(false);
               }}
-              aria-label={`Show image ${idx + 1}`}
+              aria-label={fill(g.show, { n: idx + 1 })}
               type="button"
             >
               <Image
                 src={src}
-                alt={`${product.name} thumbnail ${idx + 1}`}
+                alt={fill(g.thumbAlt, { name: product.name, n: idx + 1 })}
                 width={64}
                 height={64}
                 className="object-cover w-full h-full"
@@ -227,7 +230,7 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
             <button
               className="absolute top-4 right-4 z-10 p-2 bg-black/60 rounded-full text-white hover:bg-black/80 transition-colors"
               onClick={() => setLightbox(false)}
-              aria-label="Close lightbox"
+              aria-label={g.close}
               type="button"
             >
               <X size={24} />
@@ -243,7 +246,7 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
                   className="absolute left-4 top-1/2 -translate-y-1/2 z-10 p-3 bg-black/60 rounded-full text-white hover:bg-black/80 transition-colors disabled:opacity-50"
                   disabled={activeIdx === 0}
                   onClick={prevImage}
-                  aria-label="Previous image"
+                  aria-label={g.prev}
                   type="button"
                 >
                   <ChevronLeft size={32} />
@@ -252,7 +255,7 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
                   className="absolute right-4 top-1/2 -translate-y-1/2 z-10 p-3 bg-black/60 rounded-full text-white hover:bg-black/80 transition-colors disabled:opacity-50"
                   disabled={activeIdx === images.length - 1}
                   onClick={nextImage}
-                  aria-label="Next image"
+                  aria-label={g.next}
                   type="button"
                 >
                   <ChevronRight size={32} />
@@ -263,7 +266,7 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
             <div className="relative max-w-4xl max-h-[90vh] w-full h-full flex items-center justify-center">
               <Image
                 src={images[activeIdx]}
-                alt={`${product.name} - Full size view`}
+                alt={fill(g.fullAlt, { name: product.name })}
                 width={900}
                 height={900}
                 className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"

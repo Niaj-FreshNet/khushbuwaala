@@ -1,4 +1,6 @@
 "use client"
+import { useT } from "@/i18n/client";
+import { fill } from "@/i18n/format";
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -13,6 +15,7 @@ interface CartItemCardProps {
 }
 
 export const CartItemCard = ({ item }: CartItemCardProps) => {
+  const c = useT().cart
   const { updateQuantity, removeFromCart } = useCart()
   const [isUpdating, setIsUpdating] = useState(false)
 
@@ -61,14 +64,14 @@ export const CartItemCard = ({ item }: CartItemCardProps) => {
                   {item.product?.name}
                 </h3>
                 <p className="text-gray-500 text-xs md:text-sm">
-                  Size: <span className="font-medium">{item.selectedSize}</span>
+                  {c.size} <span className="font-medium">{item.selectedSize}</span>
                 </p>
               </div>
               <Button
                 variant="ghost"
                 size="icon-sm"
                 onClick={handleRemove}
-                aria-label={`Remove ${item.product?.name ?? "item"} from cart`}
+                aria-label={fill(c.removeNamed, { name: item.product?.name ?? "" })}
                 className="h-10 w-10 text-red-500 hover:text-red-700 hover:bg-red-50 ml-2"
               >
                 <Trash2 className="w-4 h-4" />
@@ -84,7 +87,7 @@ export const CartItemCard = ({ item }: CartItemCardProps) => {
                     size="icon-sm"
                     onClick={() => handleQuantityChange(-1)}
                     disabled={item.quantity === 1 || isUpdating}
-                    aria-label="Decrease quantity"
+                    aria-label={c.decrease}
                     className="h-10! w-10 min-h-0! py-0 rounded-r-none border-r"
                   >
                     <Minus className="w-4 h-4" />
@@ -97,7 +100,7 @@ export const CartItemCard = ({ item }: CartItemCardProps) => {
                     size="icon-sm"
                     onClick={() => handleQuantityChange(1)}
                     disabled={isUpdating}
-                    aria-label="Increase quantity"
+                    aria-label={c.increase}
                     className="h-10! w-10 min-h-0! py-0 rounded-l-none border-l"
                   >
                     <Plus className="w-4 h-4" />
@@ -107,7 +110,7 @@ export const CartItemCard = ({ item }: CartItemCardProps) => {
 
               <div className="text-right">
                 <p className="text-xs text-gray-500">
-                  ৳{Math.round(Number(item?.selectedPrice || 0)).toLocaleString("en-US")} each
+                  {fill(c.each, { price: `৳${Math.round(Number(item?.selectedPrice || 0)).toLocaleString("en-US")}` })}
                 </p>
                 <p className="font-semibold text-gray-900">
                   ৳{Math.round(Number(subtotalPrice || 0)).toLocaleString("en-US")}

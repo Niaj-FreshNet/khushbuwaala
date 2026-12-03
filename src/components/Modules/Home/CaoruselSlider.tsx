@@ -1,7 +1,7 @@
 "use client"
 
 import { getImageProps } from "next/image"
-import Link from "next/link"
+import Link from "@/i18n/client"
 import * as React from "react"
 import Autoplay from "embla-carousel-autoplay"
 import {
@@ -13,6 +13,8 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel"
 import { ArrowRight } from "lucide-react"
+import { useT } from "@/i18n/client"
+import { fill } from "@/i18n/format"
 
 import { heroBoxShape, type HeroSlide } from "@/lib/storefrontSettings"
 
@@ -29,6 +31,7 @@ export function CarouselSlider({ slides }: { slides: HeroSlide[] }) {
   const single = slides.length < 2
 
   const [api, setApi] = React.useState<CarouselApi | null>(null)
+  const h = useT().home
   const [active, setActive] = React.useState(0)
   const [snapCount, setSnapCount] = React.useState(slides.length)
 
@@ -50,7 +53,7 @@ export function CarouselSlider({ slides }: { slides: HeroSlide[] }) {
   const goTo = (index: number) => api?.scrollTo(index)
 
   return (
-    <section className="w-full overflow-hidden relative mt-1 sm:mt-2 mb-2 sm:mb-4" aria-label="Offers and collections">
+    <section className="w-full overflow-hidden relative mt-1 sm:mt-2 mb-2 sm:mb-4" aria-label={h.bannersLabel}>
       <Carousel
         setApi={setApi}
         plugins={single ? [] : [plugin.current]}
@@ -133,7 +136,7 @@ export function CarouselSlider({ slides }: { slides: HeroSlide[] }) {
                   <button
                     key={i}
                     type="button"
-                    aria-label={`Go to banner ${i + 1}`}
+                    aria-label={fill(h.goToBanner, { n: i + 1 })}
                     onClick={() => goTo(i)}
                     className="relative grid place-items-center rounded-full min-h-0! h-6 w-6 sm:h-7 sm:w-7 active:scale-95 after:absolute after:-inset-2 after:content-['']"
                   >

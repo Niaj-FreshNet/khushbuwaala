@@ -36,6 +36,8 @@ export interface IProductVariant {
 export interface IProduct {
   id: string;
   name: string;
+  /** Bangla spelling of the name (shown under the English name on Bangla pages). */
+  nameBn?: string | null;
   slug: string;
   description: string;
   primaryImage: string;
@@ -115,11 +117,23 @@ export interface IReview {
 }
 
 // Response Interfaces
+/** Bangla text of a product, written in the admin (any field may be empty: show the English). */
+export interface ProductBangla {
+  name: string | null;
+  description: string | null;
+  metaTitle: string | null;
+  metaDescription: string | null;
+  aliases?: string[];
+}
+
 export interface IProductResponse {
   id: string;
   name: string;
   slug: string;
   description: string;
+  bn?: ProductBangla | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
   primaryImage: string;
   otherImages: string[];
   videoUrl?: string;
@@ -212,6 +226,10 @@ export type ListDiscount = {
 export type ProductCardProduct = {
   id: string;
   name: string;
+  /** Bangla spelling of the name (shown under the English name on Bangla pages) */
+  nameBn?: string | null;
+  /** Scent families in Bangla (shop lists) */
+  familiesBn?: string[];
   slug: string;
   description?: string;
   primaryImage: string;

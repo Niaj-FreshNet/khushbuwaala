@@ -1,14 +1,16 @@
 "use client"
 
 import type React from "react"
-import Link from "next/link"
+import Link from "@/i18n/client"
 import { Home, Mail, Phone, Users, MapPin } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import FooterCollapsible from "./FooterCollapsible"
 import SocialIcons from "../Icons/SocialIcons/SocialIcons"
 import Image from "next/image"
-import { usePathname } from "next/navigation"
+import { usePlainPathname as usePathname } from "@/i18n/client"
 import { cn } from "@/lib/utils"
+import { useT } from "@/i18n/client"
+import { fill } from "@/i18n/format"
 
 // SEO: Enhanced Structured Data for Footer (Server-side)
 
@@ -28,19 +30,20 @@ interface FooterSection {
 
 export const Footer = () => {
   const pathname = usePathname()
+  const f = useT().footer
   const isCheckoutPage = pathname?.startsWith("/checkout")
 
   const footerSections: FooterSection[] = [
     {
       id: "companyInfo",
-      title: "Get in Touch",
+      title: f.getInTouch,
       underlineWidth: "w-12",
       links: [
         {
-          label: "Visit Our Office",
+          label: f.visitOffice,
           href: "/contact",
           icon: <Home className="h-3.5 w-3.5" />,
-          description: "Find our physical location",
+          description: f.visitOfficeDesc,
         },
         {
           label: "khushbuwaala@gmail.com",
@@ -55,13 +58,13 @@ export const Footer = () => {
           external: true,
         },
         {
-          label: "Customer Support",
+          label: f.support,
           href: "/contact#",
           icon: <Users className="h-3.5 w-3.5" />,
           badge: "24/7",
         },
         {
-          label: "Store Locator",
+          label: f.stores,
           href: "/stores",
           icon: <MapPin className="h-3.5 w-3.5" />,
         },
@@ -69,36 +72,36 @@ export const Footer = () => {
     },
     {
       id: "quickLinks",
-      title: "Company",
+      title: f.company,
       underlineWidth: "w-10",
       links: [
-        { label: "About Us", href: "/about" },
-        { label: "Blog & Fragrance Tips", href: "/blog" },
-        { label: "Our Story & Values", href: "/manifesto" },
-        { label: "Careers", href: "/career" },
+        { label: f.about, href: "/about" },
+        { label: f.blog, href: "/blog" },
+        { label: f.story, href: "/manifesto" },
+        { label: f.careers, href: "/career" },
       ],
     },
     {
       id: "policies",
-      title: "Policies",
+      title: f.policies,
       underlineWidth: "w-10",
       links: [
-        { label: "Privacy Policy", href: "/privacy-policy" },
-        { label: "Return & Refund", href: "/refund-policy" },
-        { label: "Shipping Info", href: "/shipping-policy" },
-        { label: "Exchange Policy", href: "/exchange-policy" },
-        { label: "Terms of Service", href: "/terms-conditions" },
+        { label: f.privacy, href: "/privacy-policy" },
+        { label: f.refund, href: "/refund-policy" },
+        { label: f.shipping, href: "/shipping-policy" },
+        { label: f.exchange, href: "/exchange-policy" },
+        { label: f.terms, href: "/terms-conditions" },
       ],
     },
     {
       id: "account",
-      title: "Your Account",
+      title: f.account,
       underlineWidth: "w-12",
       links: [
-        { label: "Track Your Order", href: "/track-order" },
-        { label: "My Wishlist", href: "/wishlist" },
-        { label: "Shopping Cart", href: "/cart" },
-        { label: "Order History", href: "/my-account#purchase-history" },
+        { label: f.track, href: "/track-order" },
+        { label: f.wishlist, href: "/wishlist" },
+        { label: f.cart, href: "/cart" },
+        { label: f.orders, href: "/my-account#purchase-history" },
       ],
     },
   ]
@@ -120,14 +123,14 @@ export const Footer = () => {
             <Link href="/" className="inline-block shrink-0">
               <Image
                 src="/images/khushbuwaala.webp"
-                alt="Khushbuwaala - Premium Perfumes"
+                alt={f.logoAlt}
                 className="h-7 sm:h-9 w-auto object-contain transition-transform duration-200 hover:scale-105"
                 width={110}
                 height={36}
               />
             </Link>
             <p className="text-xs sm:text-sm text-gray-500 max-w-md leading-relaxed">
-              We Bring the Legacy of Great Attars and Exquisite Perfumes.
+              {f.tagline}
             </p>
           </div>
 
@@ -151,7 +154,7 @@ export const Footer = () => {
                     />
                   </div>
 
-                  <nav aria-label={`${section.title} navigation`}>
+                  <nav aria-label={fill(f.navLabel, { title: section.title })}>
                     <ul className="space-y-1">
                       {section.links.map((link) => (
                         <li key={link.href}>
@@ -206,7 +209,7 @@ export const Footer = () => {
           <div className="pt-3 sm:pt-3.5 border-t border-gray-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
             {/* Follow Us */}
             <div className="flex items-center justify-center md:justify-start gap-2.5 shrink-0">
-              <span className="text-[11px] sm:text-xs font-semibold text-gray-700">Follow:</span>
+              <span className="text-[11px] sm:text-xs font-semibold text-gray-700">{f.follow}</span>
               <SocialIcons />
             </div>
 
@@ -215,7 +218,7 @@ export const Footer = () => {
               <div className="w-full max-w-lg md:max-w-xl lg:max-w-3xl">
                 <Image
                   src="/images/pay-with.jpeg"
-                  alt="Supported Payment Gateways"
+                  alt={f.payAlt}
                   width={680}
                   height={45}
                   className="w-full h-auto object-contain"
@@ -237,7 +240,7 @@ export const Footer = () => {
         role="contentinfo"
       >
         <div className="mx-auto w-full max-w-7xl 2xl:max-w-384 3xl:max-w-[1800px] px-3 sm:px-4 lg:px-6 2xl:px-8 text-center text-[11px] sm:text-xs">
-          © {new Date().getFullYear()} Khushbuwaala Perfumes. All rights reserved.
+          {fill(f.copyright, { year: new Date().getFullYear() })}
         </div>
       </div>
     </>

@@ -1,7 +1,9 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import Link from "next/link"
+import Link, { useT } from "@/i18n/client"
+import { fill } from "@/i18n/format"
+import { LanguageSwitch } from "./LanguageSwitch"
 import Image from "next/image"
 import {
   Search,
@@ -63,29 +65,25 @@ interface NavbarProps {
   noticeInterval?: number
 }
 
-const defaultNotices = [
-  "Free shipping on orders over ৳1000",
-  "Premium Quality, Authentic Products",
-  "Cash on Delivery Available",
-]
-
 // Only collections that have products. /niche-perfumes and /accessories still exist for later
 // (they show a friendly note and are hidden from Google); add them back here when stocked.
 const categories = [
-  { label: "Inspired Perfume Oil", href: "/inspired-perfume-oil" },
-  { label: "Oriental & Arabian Attar", href: "/oriental-attar" },
-  { label: "Oud Collection", href: "/artificial-oud" },
-  { label: "Natural Attar", href: "/organic-attar" },
-  { label: "Brand Perfumes", href: "/brand-perfumes" },
-  { label: "Gift Sets", href: "/gifts-and-packages" },
-]
+  { key: "inspired-perfume-oil", href: "/inspired-perfume-oil" },
+  { key: "oriental-attar", href: "/oriental-attar" },
+  { key: "artificial-oud", href: "/artificial-oud" },
+  { key: "organic-attar", href: "/organic-attar" },
+  { key: "brand-perfumes", href: "/brand-perfumes" },
+  { key: "gifts-and-packages", href: "/gifts-and-packages" },
+] as const
 
-export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: NavbarProps) {
+export function Navbar({ notices: ownerNotices, noticeInterval = 4000 }: NavbarProps) {
+  const t = useT()
+  const notices = ownerNotices ?? t.nav.defaultNotices
   const { user } = useAuth()
   const [currentNoticeIndex, setCurrentNoticeIndex] = useState(0)
 
   const accountHref = user ? "/my-account" : "/login"
-  const accountTitle = user ? "My Account" : "Login"
+  const accountTitle = user ? t.nav.myAccount : t.nav.login
   const AccountIcon = user ? User : User
 
   useEffect(() => {
@@ -143,12 +141,12 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
             >
               {/* Mobile / Tablet (< lg) */}
               <div className="lg:hidden grid grid-cols-[1fr_auto_1fr] items-center gap-2 h-12 sm:h-13">
-                <div className="flex items-center">
+                <div className="flex items-center gap-1">
                   <Button
                     variant="ghost"
                     size="icon"
                     className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-xl hover:text-emerald-700 transition-colors"
-                    aria-label="Open navigation menu"
+                    aria-label={t.nav.openMenu}
                     onClick={handlers.toggleDrawer}
                   >
                     <Menu
@@ -156,14 +154,15 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                         }`}
                     />
                   </Button>
+                  <LanguageSwitch />
                 </div>
 
                 <div className="flex justify-center">
                   <Link
                     href="/"
                     className="inline-flex items-center transition-transform hover:scale-105"
-                    title="Khushbuwaala - Premium Perfumes and Attars"
-                    aria-label="Khushbuwaala homepage"
+                    title={t.nav.logoTitle}
+                    aria-label={t.nav.homeLink}
                   >
                     <Image
                       src="/images/khushbuwaala.webp"
@@ -182,7 +181,7 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                     size="icon"
                     onClick={handlers.openSearch}
                     className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl hover:bg-gray-100 text-gray-700"
-                    aria-label="Search perfumes"
+                    aria-label={t.nav.search}
                   >
                     <Search className="h-4.5 w-4.5" />
                   </Button>
@@ -196,7 +195,7 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                       "relative h-9 w-9 sm:h-10 sm:w-10 rounded-xl hover:bg-gray-100 text-gray-700",
                       cartBump && "animate-bounce ring-2 ring-emerald-600 bg-emerald-50 text-emerald-700"
                     )}
-                    aria-label={`Shopping cart (${counts.cart} items)`}
+                    aria-label={fill(t.nav.cartCount, { n: counts.cart })}
                   >
                     <ShoppingCart className="h-4.5 w-4.5" />
                     <Badge className="absolute -top-1 -right-1 bg-red-500 text-white h-5 min-w-5 text-[11px] font-semibold flex items-center justify-center p-0.5 rounded-full border border-white">
@@ -213,7 +212,7 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                   <Link
                     href="/"
                     className="inline-flex items-center transition-transform hover:scale-105"
-                    title="Khushbuwaala - Premium Perfumes"
+                    title={t.nav.logoTitle}
                   >
                     <Image
                       src="/images/khushbuwaala.webp"
@@ -228,14 +227,14 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                 {/* Center: Navigation */}
                 <div className="flex-1 flex justify-center min-w-0">
                   <ul
-                    className="flex items-center justify-center gap-0.5 xl:gap-1.5 text-gray-800 font-semibold text-xs xl:text-sm whitespace-nowrap"
+                    className="flex items-center justify-center gap-0.5 xl:gap-1.5 text-gray-800 font-semibold text-xs xl:text-sm whitespace-nowrap uppercase"
                   >
                     <li>
                       <Link
                         href="/"
                         className="px-2.5 xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
                       >
-                        HOME
+                        {t.nav.home}
                       </Link>
                     </li>
 
@@ -244,7 +243,7 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                         href="/new-arrivals"
                         className="px-2.5 xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
                       >
-                        NEW IN
+                        {t.nav.newIn}
                       </Link>
                     </li>
 
@@ -253,7 +252,7 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                         href="/shop"
                         className="px-2.5 xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
                       >
-                        SHOP
+                        {t.nav.shop}
                       </Link>
                     </li>
 
@@ -265,7 +264,7 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                         aria-haspopup="true"
                         aria-expanded="false"
                       >
-                        CATEGORIES
+                        {t.nav.categories}
                         <ChevronDown className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:rotate-180 group-focus-within:rotate-180 text-gray-500 group-hover:text-emerald-700" />
                       </button>
 
@@ -278,7 +277,7 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                               href={item.href}
                               className="group/item flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium text-gray-700 transition-all duration-150 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:bg-emerald-50 focus-visible:text-emerald-800 focus-visible:outline-none"
                             >
-                              <span>{item.label}</span>
+                              <span>{t.collections[item.key].menu}</span>
                               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 opacity-0 -translate-x-1 transition-all duration-150 group-hover/item:opacity-100 group-hover/item:translate-x-0" />
                             </Link>
                           ))}
@@ -291,7 +290,7 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                         href="/womens-perfume"
                         className="px-2.5 xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
                       >
-                        FOR WOMEN
+                        {t.nav.forWomen}
                       </Link>
                     </li>
 
@@ -300,7 +299,7 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                         href="/gifts-and-packages"
                         className="px-2.5 xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
                       >
-                        COMBO
+                        {t.nav.combo}
                       </Link>
                     </li>
 
@@ -309,7 +308,7 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                         href="/contact"
                         className="px-2.5 xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
                       >
-                        CONTACT
+                        {t.nav.contact}
                       </Link>
                     </li>
                   </ul>
@@ -317,13 +316,14 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
 
                 {/* Right: Actions */}
                 <div className="flex items-center gap-1 xl:gap-2 shrink-0">
+                  <LanguageSwitch className="mr-1" />
                   <Button
                     variant="ghost"
                     size="icon"
                     onClick={handlers.openSearch}
                     className="h-9 w-9 rounded-lg hover:bg-gray-100 hover:text-emerald-700 text-gray-700"
-                    aria-label="Search perfumes"
-                    title="Search"
+                    aria-label={t.nav.search}
+                    title={t.nav.searchShort}
                   >
                     <Search className="h-4 w-4 xl:h-4.5 xl:w-4.5" />
                   </Button>
@@ -333,8 +333,8 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                       variant="ghost"
                       size="icon"
                       className="h-9 w-9 rounded-lg hover:bg-gray-100 hover:text-emerald-700 text-gray-700"
-                      aria-label="Track order"
-                      title="Track Order"
+                      aria-label={t.nav.trackOrder}
+                      title={t.nav.trackOrder}
                     >
                       <Navigation className="h-4 w-4 xl:h-4.5 xl:w-4.5" />
                     </Button>
@@ -345,8 +345,8 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                       variant="ghost"
                       size="icon"
                       className="relative h-9 w-9 rounded-lg hover:bg-gray-100 hover:text-emerald-700 text-gray-700"
-                      aria-label={`Wishlist (${counts.wishlist} items)`}
-                      title="Wishlist"
+                      aria-label={fill(t.nav.wishlistCount, { n: counts.wishlist })}
+                      title={t.nav.wishlist}
                     >
                       <Heart className="h-4 w-4 xl:h-4.5 xl:w-4.5" />
                       {counts.wishlist > 0 && (
@@ -366,8 +366,8 @@ export function Navbar({ notices = defaultNotices, noticeInterval = 4000 }: Navb
                       "relative h-9 w-9 rounded-lg hover:bg-gray-100 hover:text-emerald-700 text-gray-700",
                       cartBump && "animate-bounce ring-2 ring-emerald-600 bg-emerald-50 text-emerald-700"
                     )}
-                    aria-label={`Shopping cart (${counts.cart} items)`}
-                    title="Cart"
+                    aria-label={fill(t.nav.cartCount, { n: counts.cart })}
+                    title={t.nav.cart}
                   >
                     <ShoppingCart className="h-4 w-4 xl:h-4.5 xl:w-4.5" />
                     <Badge className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[11px] font-semibold h-4.5 min-w-4.5 flex items-center justify-center p-0 rounded-full border border-white">

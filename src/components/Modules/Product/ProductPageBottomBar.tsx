@@ -5,7 +5,7 @@ import { Loader2, ShoppingCart, Zap } from "lucide-react";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useProductSelectionOptional } from "@/context/ProductSelectionContext";
 import { IDiscount, IProduct, IProductVariant } from "@/types/product.types";
-import { useRouter } from "next/navigation";
+import { useLocaleRouter as useRouter, useT } from "@/i18n/client"
 import flyToCart from "./FlyToCart";
 import { kwPushAddToCart, kwPushBeginCheckout, kwCategoryName } from "@/lib/Analytics/kwEcom";
 import Image from "next/image";
@@ -24,6 +24,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
     const [fallbackQuantity, setFallbackQuantity] = useState<number>(1);
 
     const [isAdding, setIsAdding] = useState(false);
+    const p = useT().product;
     const [isBuying, setIsBuying] = useState(false);
     const [isPending, startTransition] = useTransition();
 
@@ -248,7 +249,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
     return (
         <aside
             id="sticky-cart"
-            aria-label="Quick order sticky bar"
+            aria-label={p.stickyBar}
             className={cn(
                 "fixed inset-x-0 bottom-0 z-50 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
                 isVisible
@@ -304,7 +305,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                     <div className="flex items-center gap-4">
                         <div className="text-right mr-1">
                             <div className="text-[11px] text-gray-500 font-medium leading-none">
-                                Total Price
+                                {p.totalPrice}
                             </div>
                             <div className="text-xl font-extrabold text-gray-900 leading-tight">
                                 ৳{totalDiscounted.toLocaleString("en-US")}
@@ -331,7 +332,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                                 ) : (
                                     <ShoppingCart className="w-4 h-4" />
                                 )}
-                                {isAdding ? "Adding..." : "Add to Cart"}
+                                {isAdding ? p.adding : p.addToCart}
                             </span>
                         </button>
 
@@ -350,7 +351,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                                 ) : (
                                     <Zap className="w-4 h-4 fill-current" />
                                 )}
-                                {isBuying || isPending ? "Processing..." : "Buy Now"}
+                                {isBuying || isPending ? p.processing : p.buyNow}
                             </span>
                         </button>
                     </div>
@@ -428,7 +429,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                             ) : (
                                 <ShoppingCart className="w-3.5 h-3.5" />
                             )}
-                            <span>{isAdding ? "Adding..." : "Add to Cart"}</span>
+                            <span>{isAdding ? p.adding : p.addToCart}</span>
                         </button>
 
                         <button
@@ -443,7 +444,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                             ) : (
                                 <Zap className="w-3.5 h-3.5 fill-current" />
                             )}
-                            <span>{isBuying || isPending ? "Wait..." : "Buy Now"}</span>
+                            <span>{isBuying || isPending ? p.wait : p.buyNow}</span>
                         </button>
                     </div>
                 </div>

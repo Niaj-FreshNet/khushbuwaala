@@ -1,0 +1,150 @@
+import { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getProductBySlug } from "@/lib/Functions/ServerFn";
+import ProductDetailPage from "./_components/ProductDetailPage";
+import { siteConfig } from "@/config/site";
+import { htmlToText, toSummary } from "@/lib/text";
+import type { IProductResponse } from "@/types/product.types";
+import { apiFetch } from "@/lib/apiFetch";
+import { asLocale, type Locale } from "@/i18n/config";
+import { getDict, languageAlternates, ogLocale, absoluteUrl } from "@/i18n/server";
+import { localizeProduct } from "@/i18n/product";
+import { fill } from "@/i18n/format";
+
+interface Props {
+  params: Promise<{ slug: string; lang: string }>;
+}
+
+// Fields the admin can fill in for search engines; older products do not have them.
+type SeoFields = { metaTitle?: string | null; metaDescription?: string | null; reviewCount?: number; averageRating?: number };
+
+const titleCase = (text: string) => text.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_m, sep: string, ch: string) => sep + ch.toUpperCase());
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug, lang } = await params;
+  const locale = asLocale(lang);
+  const t = getDict(locale);
+  const found = await getProductBySlug(slug);
+
+  if (!found) {
+    return {
+      title: t.product.notFoundTitle,
+      description: t.product.notFoundText,
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const product = localizeProduct(found, locale);
+  const seo = product as IProductResponse & SeoFields;
+  const categoryId = (product.category?.categoryName ?? "").toLowerCase().trim().replace(/\s+/g, "-");
+  const category = t.categoryNames[categoryId] || (product.category?.categoryName ? titleCase(product.category.categoryName) : t.product.perfume);
+  const title = seo.metaTitle?.trim() || fill(t.product.metaTitle, { name: product.name, category });
+  const description =
+    seo.metaDescription?.trim() ||
+    toSummary(product.description) ||
+    fill(t.product.metaDescription, { name: product.name });
+  const url = absoluteUrl(`/product/${slug}`, locale);
+  const image = product.primaryImage;
+
+  return {
+    // absolute: the site name is added once here, not again by the layout template
+    title: { absolute: `${title} | ${locale === "bn" ? "খুশবুওয়ালা" : siteConfig.name}` },
+    description,
+    alternates: languageAlternates(`/product/${slug}`, locale),
+    openGraph: {
+      type: "website",
+      title: product.name,
+      description,
+      url,
+      siteName: siteConfig.name,
+      ...ogLocale(locale),
+      images: image ? [{ url: image, alt: product.name }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: product.name,
+      description,
+      images: image ? [image] : undefined,
+    },
+    robots: { index: true, follow: true },
+  };
+}
+
+/** schema.org Product data for Google (rich results, Shopping). Only facts the page shows. */
+function productStructuredData(product: IProductResponse, slug: string, locale: Locale) {
+  const seo = product as IProductResponse & SeoFields;
+  const prices = (product.variants ?? []).map((v) => Number(v.price)).filter((p) => Number.isFinite(p) && p > 0);
+  const url = absoluteUrl(`/product/${slug}`, locale);
+  const reviewCount = Number(seo.reviewCount) || 0;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    inLanguage: locale === "bn" ? "bn" : "en",
+    description: htmlToText(product.description).slice(0, 5000),
+    image: [product.primaryImage, ...(product.otherImages ?? [])].filter(Boolean),
+    sku: product.id,
+    url,
+    ...(product.brand?.trim() ? { brand: { "@type": "Brand", name: product.brand.trim() } } : {}),
+    ...(product.category?.categoryName ? { category: titleCase(product.category.categoryName) } : {}),
+    ...(prices.length
+      ? {
+          offers: {
+            "@type": "AggregateOffer",
+            url,
+            priceCurrency: "BDT",
+            lowPrice: Math.min(...prices),
+            highPrice: Math.max(...prices),
+            offerCount: prices.length,
+            availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+            itemCondition: "https://schema.org/NewCondition",
+            seller: { "@type": "Organization", name: siteConfig.name },
+          },
+        }
+      : {}),
+    // a rating is only sent when real, published reviews exist
+    ...(reviewCount > 0 && Number(seo.averageRating) > 0
+      ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Number(seo.averageRating).toFixed(1), reviewCount } }
+      : {}),
+  };
+}
+
+export default async function ProductPage({ params }: Props) {
+  const { slug, lang } = await params;
+  const locale = asLocale(lang);
+  const found = await getProductBySlug(slug);
+
+  if (!found) return notFound();
+  const product = localizeProduct(found, locale);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productStructuredData(product, slug, locale)).replace(/</g, "\\u003c"),
+        }}
+      />
+      <ProductDetailPage product={product} locale={locale} />
+    </>
+  );
+}
+
+// A price or stock change in the admin shows here within 5 minutes (it used to take up to an hour).
+export const revalidate = 300;
+
+// English product pages are built ahead of time, so a visitor arriving from an ad gets a ready page.
+// Bangla pages and products added later are built on their first visit (then kept like the others).
+export async function generateStaticParams({ params }: { params: { lang?: string } }) {
+  if (params?.lang === "bn") return [];
+  try {
+    const res = await apiFetch(`${process.env.NEXT_PUBLIC_API_URL}/discover/sitemap`, { next: { revalidate: 300 } });
+    if (!res.ok) return [];
+    const body = await res.json();
+    const products: { slug: string }[] = body?.data?.products ?? [];
+    return products.map((p) => ({ slug: p.slug }));
+  } catch {
+    return [];
+  }
+}

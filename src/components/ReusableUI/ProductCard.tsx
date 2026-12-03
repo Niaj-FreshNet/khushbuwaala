@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/client"
 import { useState, useMemo, useRef, useTransition, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useLocaleRouter as useRouter, useLocale, useT } from "@/i18n/client"
+import { fill } from "@/i18n/format"
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Heart, Eye, Zap, ShoppingCart } from "lucide-react";
@@ -69,6 +70,9 @@ export function ProductCard({
   const cart = useCart();
   const wishlist = useWishlist();
   const router = useRouter();
+  const t = useT();
+  const c = t.card;
+  const bangla = useLocale() === "bn";
   const [, startTransition] = useTransition();
 
   const [imageError, setImageError] = useState(false);
@@ -129,13 +133,14 @@ export function ProductCard({
   const showSizeHint = Boolean(selectedVariant) && (product.variants?.length ?? 0) > 1;
 
   const accords = useMemo(() => {
-    const families = product.families;
+    // Bangla pages: the scent families in Bangla when the API sent them
+    const families = bangla && product.familiesBn?.length ? product.familiesBn : product.families;
     const list: (string | { name?: string })[] =
       Array.isArray(families) && families.length ? families : product.accords ?? product.fragrances ?? [];
     return list
       .map((item) => (typeof item === "string" ? item : item?.name))
       .filter((name): name is string => Boolean(name));
-  }, [product]);
+  }, [product, bangla]);
 
   const isWishlisted = wishlist?.isInWishlist?.(productId) ?? false;
 
@@ -173,7 +178,7 @@ export function ProductCard({
       }
     } catch (err) {
       console.error("Cart error:", err);
-      toast.error("Unable to add to cart");
+      toast.error(c.addFailed);
     } finally {
       setTimeout(() => setIsAddingToCart(false), 600);
     }
@@ -211,12 +216,12 @@ export function ProductCard({
         });
       } catch (err) {
         console.error("Buy now failed:", err);
-        toast.error("Failed to redirect to checkout");
+        toast.error(c.checkoutFailed);
       } finally {
         setIsBuyingNow(false);
       }
     },
-    [cart, product, selectedSizeLabel, discountedPrice, productId, router, isBuyingNow, isAddingToCart]
+    [cart, product, selectedSizeLabel, discountedPrice, productId, router, isBuyingNow, isAddingToCart, c.checkoutFailed]
   );
 
   const handleToggleWishlist = (e: React.MouseEvent) => {
@@ -234,7 +239,7 @@ export function ProductCard({
   const productLink = `/product/${productSlug}`;
 
   return (
-    <Link href={productLink} aria-label={`View ${product.name}`} className="block w-full select-none group">
+    <Link href={productLink} aria-label={fill(c.view, { name: product.name })} className="block w-full select-none group">
       <Card
         onMouseEnter={() => setWantAlt(true)}
         onTouchStart={onTouchStartCard}
@@ -267,7 +272,7 @@ export function ProductCard({
           {wantAlt && product.otherImages && product.otherImages.length > 0 && !imageError && (
             <Image
               src={product.otherImages[0]}
-              alt={`${product.name} alternate view`}
+              alt={fill(c.altView, { name: product.name })}
               fill
               sizes="(max-width:640px) 50vw, (max-width:1200px) 33vw, 20vw"
               className={cn(
@@ -285,7 +290,7 @@ export function ProductCard({
             <button
               type="button"
               onClick={handleToggleWishlist}
-              aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+              aria-label={fill(isWishlisted ? t.product.wishlistRemove : t.product.wishlistAdd, { name: product.name })}
               aria-pressed={isWishlisted}
               className={cn(
                 "min-h-0! w-8 h-8 aspect-square rounded-full border shadow-xs transition-all duration-200 active:scale-90 p-0 flex items-center justify-center shrink-0 cursor-pointer",
@@ -311,7 +316,7 @@ export function ProductCard({
                   e.stopPropagation();
                   onQuickView();
                 }}
-                aria-label={`Quick view ${product.name}`}
+                aria-label={fill(c.quickView, { name: product.name })}
                 className="hidden sm:flex w-7 h-7 sm:w-7.5 sm:h-7.5 aspect-square rounded-full backdrop-blur-md bg-white/40 hover:bg-white/70 border border-white/60 text-gray-800 hover:text-emerald-700 shadow-xs shadow-black/5 transition-all duration-200 active:scale-90 p-0 items-center justify-center shrink-0 cursor-pointer"
               >
                 <Eye className="w-3.5 h-3.5 shrink-0 drop-shadow-xs" />
@@ -386,7 +391,7 @@ export function ProductCard({
             ) : (
               <span className="flex items-center justify-center gap-1">
                 <Zap className="hidden min-[400px]:block h-3.5 w-3.5 shrink-0 fill-current" />
-                Buy Now
+                {c.buyNow}
               </span>
             )}
           </Button>
@@ -401,8 +406,8 @@ export function ProductCard({
             )}
             onClick={handleAddToCart}
             disabled={isAddingToCart || isBuyingNow}
-            title="Add to Cart"
-            aria-label={`Add ${product.name} to cart`}
+            title={c.addToCart}
+            aria-label={fill(c.addNamed, { name: product.name })}
           >
             {isAddingToCart ? (
               <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-emerald-700" />

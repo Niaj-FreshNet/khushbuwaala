@@ -20,6 +20,9 @@ import { IProduct, IProductVariant, IDiscount } from "@/types/product.types";
 import { MdWhatsapp } from "react-icons/md";
 import { toast } from "sonner";
 import { RiShareForwardFill } from "react-icons/ri";
+import { useLocale, useT } from "@/i18n/client";
+import { fill } from "@/i18n/format";
+import { nameBnFor } from "@/i18n/product";
 
 type Props = {
   product: Partial<IProduct>;
@@ -64,6 +67,13 @@ export default function ProductDetailsUI({
   isPending,
 }: Props) {
   const [copied, setCopied] = useState(false);
+  const t = useT();
+  const p = t.product;
+  const locale = useLocale();
+  const nameBn = nameBnFor(product.name || "", product.nameBn, locale);
+  const offText = discount
+    ? fill(p.off, { v: discount.type === "percentage" ? `${Math.round(discount.value)}%` : `৳${discount.value.toLocaleString("en-US")}` })
+    : "";
   const [currentUrl, setCurrentUrl] = useState("");
 
   // Populate URL safely on client mount to prevent SSR hydration mismatch
@@ -79,13 +89,13 @@ export default function ProductDetailsUI({
     const totalPrice = effectivePrice * quantity;
 
     const message = [
-      `Assalamu Alaikum Khushbuwaala. I'm interested in:`,
-      `*Product:* ${product.name || ""}`,
-      `*Size:* ${selectedSizeLabel}`,
-      `*Quantity:* ${quantity}`,
-      `*Price:* ৳${effectivePrice.toLocaleString("en-US")} (Total: ৳${totalPrice.toLocaleString("en-US")})`,
-      shareUrl ? `🔗 *Link:* ${shareUrl}` : "",
-      `Please let me know how to proceed with the delivery.`,
+      p.waGreeting,
+      fill(p.waProduct, { v: product.name || "" }),
+      fill(p.waSize, { v: selectedSizeLabel }),
+      fill(p.waQty, { v: quantity }),
+      fill(p.waPrice, { price: effectivePrice.toLocaleString("en-US"), total: totalPrice.toLocaleString("en-US") }),
+      shareUrl ? fill(p.waLink, { v: shareUrl }) : "",
+      p.waClosing,
     ]
       .filter(Boolean)
       .join("\n");
@@ -100,8 +110,8 @@ export default function ProductDetailsUI({
 
   const handleShareClick = async (platform: "native" | "facebook" | "instagram" | "whatsapp") => {
     const url = currentUrl || (typeof window !== "undefined" ? window.location.href : "");
-    const title = product?.name || "Khushbuwaala Perfumes";
-    const shareText = `Check out ${title}: ${url}`;
+    const title = product?.name || t.common.siteName;
+    const shareText = `${fill(p.checkOut, { name: title })}: ${url}`;
 
     // 1. Direct device/mobile sharing
     if (platform === "native") {
@@ -109,7 +119,7 @@ export default function ProductDetailsUI({
         try {
           await navigator.share({
             title,
-            text: `Check out ${title}`,
+            text: fill(p.checkOut, { name: title }),
             url,
           });
           return;
@@ -151,10 +161,10 @@ export default function ProductDetailsUI({
       const url = currentUrl || window.location.href;
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      toast.success("Link copied to clipboard!", { duration: 1000 }); // Toast dismisses after 1s
+      toast.success(p.linkCopied, { duration: 1000 }); // Toast dismisses after 1s
       setTimeout(() => setCopied(false), 1200); // Button reverts back after 1.2s
     } catch {
-      toast.error("Failed to copy link", { duration: 1500 });
+      toast.error(p.copyFailed, { duration: 1500 });
     }
   };
 
@@ -167,9 +177,7 @@ export default function ProductDetailsUI({
           {discount && (
             <Badge className="bg-green-600 bg-linear-to-r from-green-600 to-emerald-500 text-white px-3 py-1 sm:px-4 shadow-xs sm:shadow-sm">
               <Tag className="w-3 h-3 mr-2" />
-              {discount.type === "percentage"
-                ? `${Math.round(discount.value)}% OFF`
-                : `৳${discount.value} OFF`}
+              {offText}
             </Badge>
           )}
         </div>
@@ -179,6 +187,7 @@ export default function ProductDetailsUI({
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight tracking-tight">
             {product.name}
           </h1>
+          {nameBn && <p lang="bn" className="text-base sm:text-lg font-semibold text-gray-600 leading-snug">{nameBn}</p>}
           <div className="w-20 h-0.5 sm:h-1 bg-emerald-600 rounded-full"></div>
         </div>
 
@@ -202,19 +211,19 @@ export default function ProductDetailsUI({
               <div className="text-right shrink-0">
                 {/* Mobile: Compact Pill Badge */}
                 <div className="sm:hidden text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-lg">
-                  Save ৳{(currentPrice - discountedPrice).toLocaleString("en-US")}
+                  {fill(p.save, { n: (currentPrice - discountedPrice).toLocaleString("en-US") })}
                   <span className="text-emerald-600/80 font-medium ml-1">
-                    ({discount.type === "percentage" ? `${Math.round(discount.value)}% OFF` : `৳${discount.value.toLocaleString("en-US")}`})
+                    ({discount.type === "percentage" ? offText : `৳${discount.value.toLocaleString("en-US")}`})
                   </span>
                 </div>
 
                 {/* Desktop: Full Original Two-Line Text */}
                 <div className="hidden sm:block">
                   <div className="text-md font-bold text-green-600 leading-tight">
-                    You save ৳{(currentPrice - discountedPrice).toLocaleString("en-US")}
+                    {fill(p.youSave, { n: (currentPrice - discountedPrice).toLocaleString("en-US") })}
                   </div>
                   <div className="text-xs text-green-700 leading-tight mt-0.5">
-                    That&apos;s {discount.type === "percentage" ? `${Math.round(discount.value)}%` : `৳${discount.value.toLocaleString("en-US")}`} off!
+                    {fill(p.thatsOff, { v: discount.type === "percentage" ? `${Math.round(discount.value)}%` : `৳${discount.value.toLocaleString("en-US")}` })}
                   </div>
                 </div>
               </div>
@@ -228,7 +237,7 @@ export default function ProductDetailsUI({
         {(() => {
           const description =
             product.description?.toString() ||
-            "Experience luxury with this premium fragrance.";
+            p.defaultDescription;
 
           const normalized = description.replace(/\r\n/g, "\n").trim();
           const PREVIEW_LINES = 3;
@@ -265,7 +274,7 @@ export default function ProductDetailsUI({
                           type="button"
                           className="inline-flex items-center ml-1 text-sm sm:text-base text-emerald-700 hover:text-emerald-900 font-semibold hover:underline active:scale-[0.98] align-baseline"
                         >
-                          Read more
+                          {p.readMore}
                         </button>
                       </>
                     )}
@@ -280,7 +289,7 @@ export default function ProductDetailsUI({
       {/* Size Selection */}
       <div className="space-y-1 sm:space-y-2 p-1.5 sm:p-2 bg-white rounded-2xl border-gray-200">
         <div className="flex items-center gap-3">
-          <h3 className="text-sm sm:text-md font-bold text-gray-900">Choose Size</h3>
+          <h3 className="text-sm sm:text-md font-bold text-gray-900">{p.chooseSize}</h3>
         </div>
 
         <div className="grid grid-cols-4 gap-2 sm:gap-4">
@@ -346,7 +355,7 @@ export default function ProductDetailsUI({
         <div className="flex items-center justify-between gap-3">
           <div className="leading-tight">
             <h3 className="text-sm sm:text-base font-bold text-gray-900">
-              Quantity
+              {p.quantity}
             </h3>
           </div>
 
@@ -356,7 +365,7 @@ export default function ProductDetailsUI({
               onClick={onQtyDec}
               disabled={quantity <= 1}
               type="button"
-              aria-label="Decrease quantity"
+              aria-label={p.decrease}
               className="w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center hover:bg-gray-100 active:bg-gray-200 disabled:opacity-40 cursor-pointer"
             >
               <Minus className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -372,7 +381,7 @@ export default function ProductDetailsUI({
               onClick={onQtyInc}
               disabled={quantity >= 100}
               type="button"
-              aria-label="Increase quantity"
+              aria-label={p.increase}
               className="w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center hover:bg-gray-100 active:bg-gray-200 disabled:opacity-40 cursor-pointer"
             >
               <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -382,7 +391,7 @@ export default function ProductDetailsUI({
           {/* Total Price */}
           <div className="text-right shrink-0 leading-tight">
             <div className="text-[11px] sm:text-sm text-gray-500 font-medium">
-              Total
+              {p.total}
             </div>
             <div className="text-lg sm:text-xl font-bold text-gray-900">
               ৳{(discountedPrice * quantity).toLocaleString("en-US")}
@@ -406,12 +415,12 @@ export default function ProductDetailsUI({
           {isAddingToCart ? (
             <div className="flex items-center gap-2">
               <div className="animate-spin h-4 w-4 border-b-2 border-white rounded-full" />
-              <span>Adding...</span>
+              <span>{p.adding}</span>
             </div>
           ) : (
             <div className="flex items-center gap-2">
               <ShoppingCart className="w-5 h-5" />
-              <span>Add to Cart</span>
+              <span>{p.addToCart}</span>
             </div>
           )}
         </Button>
@@ -429,12 +438,12 @@ export default function ProductDetailsUI({
           {isBuyingNow ? (
             <div className="flex items-center gap-2">
               <div className="animate-spin h-4 w-4 border-b-2 border-white rounded-full" />
-              <span>Processing...</span>
+              <span>{p.processing}</span>
             </div>
           ) : (
             <div className="flex items-center gap-2">
               <Zap className="w-5 h-5" />
-              <span>Buy Now</span>
+              <span>{p.buyNow}</span>
             </div>
           )}
         </Button>
@@ -449,7 +458,7 @@ export default function ProductDetailsUI({
         >
           <div className="flex items-center justify-center gap-1.5 sm:gap-2">
             <MdWhatsapp className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-            <span className="text-xs sm:text-sm tracking-tight truncate">Order on WhatsApp</span>
+            <span className="text-xs sm:text-sm tracking-tight truncate">{p.orderWhatsapp}</span>
           </div>
         </Button>
 
@@ -460,7 +469,7 @@ export default function ProductDetailsUI({
         >
           <div className="flex items-center justify-center gap-1.5 sm:gap-2">
             <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-            <span className="text-xs sm:text-sm tracking-tight truncate">Call for Order</span>
+            <span className="text-xs sm:text-sm tracking-tight truncate">{p.callOrder}</span>
           </div>
         </Button>
       </div>
@@ -492,7 +501,7 @@ export default function ProductDetailsUI({
       <div className="pt-2 sm:pt-2.5 pb-1 flex items-center justify-between gap-2 border-t border-gray-100 flex-wrap">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-600">
           <Share2 className="w-3.5 h-3.5 text-gray-500" />
-          <span>Share Product:</span>
+          <span>{p.shareProduct}</span>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -513,7 +522,7 @@ export default function ProductDetailsUI({
                 handleCopyLink();
               }
             }}
-            aria-label="Share via device"
+            aria-label={p.shareDevice}
             className="w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 hover:text-gray-900 flex items-center justify-center transition-colors duration-200 cursor-pointer active:scale-95"
           >
             <RiShareForwardFill className="w-5 h-5" />
@@ -523,7 +532,7 @@ export default function ProductDetailsUI({
           <button
             type="button"
             onClick={() => handleShareClick("facebook")}
-            aria-label="Share on Facebook"
+            aria-label={p.shareFacebook}
             className="w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-full bg-[#1877F2]/10 hover:bg-[#1877F2] text-[#1877F2] hover:text-white flex items-center justify-center transition-colors duration-200 cursor-pointer active:scale-95"
           >
             <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -535,7 +544,7 @@ export default function ProductDetailsUI({
           <button
             type="button"
             onClick={() => handleShareClick("instagram")}
-            aria-label="Share on Instagram"
+            aria-label={p.shareInstagram}
             className="w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-full bg-pink-500/10 hover:bg-linear-to-tr hover:from-amber-500 hover:via-rose-500 hover:to-purple-600 text-pink-600 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-95"
           >
             <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -547,7 +556,7 @@ export default function ProductDetailsUI({
           <button
             type="button"
             onClick={() => handleShareClick("whatsapp")}
-            aria-label="Share via WhatsApp"
+            aria-label={p.shareWhatsapp}
             className="w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-full bg-[#25D366]/10 hover:bg-[#25D366] text-[#25D366] hover:text-white flex items-center justify-center transition-colors duration-200 cursor-pointer active:scale-95"
           >
             <MdWhatsapp className="w-4 h-4" />
@@ -557,7 +566,7 @@ export default function ProductDetailsUI({
           <button
             type="button"
             onClick={handleCopyLink}
-            aria-label="Copy product link"
+            aria-label={p.copyLinkAria}
             className={cn(
               "h-7.5 sm:h-8 px-2.5 rounded-full border text-xs font-medium flex items-center gap-1.5 transition-all duration-200 active:scale-95 cursor-pointer",
               copied
@@ -568,12 +577,12 @@ export default function ProductDetailsUI({
             {copied ? (
               <>
                 <Check className="w-3 h-3 text-emerald-600" />
-                <span>Copied</span>
+                <span>{p.copied}</span>
               </>
             ) : (
               <>
                 <Copy className="w-3 h-3 text-gray-500" />
-                <span>Copy Link</span>
+                <span>{p.copyLink}</span>
               </>
             )}
           </button>

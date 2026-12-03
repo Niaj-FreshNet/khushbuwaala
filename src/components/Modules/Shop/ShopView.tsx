@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/i18n/client"
+import { useLocaleRouter as useRouter, useLocale, useT } from "@/i18n/client"
+import { fill, plural } from "@/i18n/format"
+import { facetLabel } from "@/i18n/facets"
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ProductCard } from "@/components/ReusableUI/ProductCard";
@@ -36,6 +38,9 @@ type Props = {
 
 export function ShopView({ basePath, listName, state, locked = {}, result }: Props) {
   const router = useRouter();
+  const t = useT();
+  const s = t.shop;
+  const locale = useLocale();
   const [pending, startTransition] = useTransition();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [quickView, setQuickView] = useState<DiscoveryItem | null>(null);
@@ -126,7 +131,8 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
     for (const group of FACET_GROUPS) {
       for (const id of state[group]) {
         if ((locked[group] ?? []).includes(id)) continue;
-        const label = result.facets[group]?.find((o) => o.id === id)?.label ?? id;
+        const option = result.facets[group]?.find((o) => o.id === id);
+        const label = option ? facetLabel(option, group, locale, t) : id;
         chips.push({ key: `${group}:${id}`, label, remove: () => toggle(group, id) });
       }
     }
@@ -136,14 +142,16 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
       state.minPrice !== undefined && state.maxPrice !== undefined
         ? `${formatTaka(state.minPrice)} – ${formatTaka(state.maxPrice)}`
         : state.maxPrice !== undefined
-          ? `Under ${formatTaka(state.maxPrice)}`
-          : `Over ${formatTaka(state.minPrice ?? 0)}`;
+          ? fill(s.under, { price: formatTaka(state.maxPrice) })
+          : fill(s.over, { price: formatTaka(state.minPrice ?? 0) });
     chips.push({ key: "price", label, remove: () => change({ minPrice: undefined, maxPrice: undefined }) });
   }
-  if (state.inStock) chips.push({ key: "stock", label: "In stock", remove: () => change({ inStock: false }) });
-  if (state.onSale) chips.push({ key: "sale", label: "On offer", remove: () => change({ onSale: false }) });
+  if (state.inStock) chips.push({ key: "stock", label: s.inStock, remove: () => change({ inStock: false }) });
+  if (state.onSale) chips.push({ key: "sale", label: s.onOffer, remove: () => change({ onSale: false }) });
 
   const total = result?.meta.total ?? 0;
+  // "{n} perfumes" with the number in bold
+  const countParts = plural(total, s.countOne, s.countMany).split(String(total));
   const sortValue = state.sort || (state.q ? "relevance" : "popular");
 
   const panel = result ? (
@@ -164,7 +172,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
             aria-haspopup="dialog"
           >
             <SlidersHorizontal className="h-4 w-4" />
-            Filters
+            {s.filters}
             {activeCount > 0 && (
               <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-700 px-1 text-[11px] font-bold text-white">
                 {activeCount}
@@ -180,15 +188,15 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
               enterKeyHint="search"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Try “oud”, “sweet”, “rose”, “গোলাপ”…"
-              aria-label="Search perfumes by name, scent or note"
+              placeholder={s.searchPlaceholder}
+              aria-label={s.searchAria}
               className="h-10 w-full rounded-full border border-stone-300 bg-white pl-9 pr-9 text-base! text-stone-900 placeholder:text-stone-400 focus:border-emerald-700 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {searchText && (
               <button
                 type="button"
                 onClick={() => setSearchText("")}
-                aria-label="Clear search"
+                aria-label={s.clearSearch}
                 className="min-h-0! absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-stone-500 hover:bg-stone-100"
               >
                 <X className="h-4 w-4" />
@@ -197,17 +205,17 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
           </div>
 
           <label className="hidden shrink-0 items-center gap-2 text-sm text-stone-600 sm:flex">
-            <span className="hidden md:inline">Sort</span>
+            <span className="hidden md:inline">{s.sort}</span>
             <select
               value={sortValue}
               onChange={(e) => change({ sort: e.target.value })}
-              aria-label="Sort products"
+              aria-label={t.shop.sortAria}
               className="h-10 rounded-full border border-stone-300 bg-white px-3 text-sm! font-medium text-stone-900 focus:border-emerald-700 focus:outline-none"
             >
-              {state.q && <option value="relevance">Best match</option>}
+              {state.q && <option value="relevance">{t.shop.bestMatch}</option>}
               {SORT_OPTIONS.map((o) => (
                 <option key={o.id} value={o.id}>
-                  {o.label}
+                  {s.sortOptions[o.id]}
                 </option>
               ))}
             </select>
@@ -219,29 +227,29 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
           <p className="text-[13px] text-stone-600" aria-live="polite">
             {result ? (
               <>
-                <span className="font-semibold text-stone-900">{total}</span> {total === 1 ? "perfume" : "perfumes"}
+                {countParts[0]}<span className="font-semibold text-stone-900">{total}</span>{countParts[1]}
                 {state.q && (
                   <>
                     {" "}
-                    for “<span className="font-medium text-stone-900">{state.q}</span>”
+                    {s.forQuery} “<span className="font-medium text-stone-900">{state.q}</span>”
                   </>
                 )}
-                {pending && <span className="ml-2 text-stone-400">Updating…</span>}
+                {pending && <span className="ml-2 text-stone-400">{s.updating}</span>}
               </>
             ) : (
-              "Could not load perfumes"
+              s.couldNotLoad
             )}
           </p>
           <select
             value={sortValue}
             onChange={(e) => change({ sort: e.target.value })}
-            aria-label="Sort products"
+            aria-label={t.shop.sortAria}
             className="h-8 max-w-[52%] rounded-full border border-stone-300 bg-white px-2.5 text-[13px]! font-medium text-stone-900 focus:outline-none sm:hidden"
           >
-            {state.q && <option value="relevance">Best match</option>}
+            {state.q && <option value="relevance">{t.shop.bestMatch}</option>}
             {SORT_OPTIONS.map((o) => (
               <option key={o.id} value={o.id}>
-                {o.label}
+                {s.sortOptions[o.id]}
               </option>
             ))}
           </select>
@@ -254,7 +262,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
                 key={chip.key}
                 type="button"
                 onClick={chip.remove}
-                aria-label={`Remove filter ${chip.label}`}
+                aria-label={fill(s.removeFilter, { label: chip.label })}
                 className="min-h-0! inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-emerald-50 pl-3 pr-2 text-[13px] font-medium text-emerald-900"
               >
                 {chip.label}
@@ -266,7 +274,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
               onClick={clearAll}
               className="min-h-0! h-8 shrink-0 px-2 text-[13px] font-semibold text-stone-700 underline underline-offset-2"
             >
-              Clear all
+              {t.shop.clearAll}
             </button>
           </div>
         )}
@@ -275,7 +283,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
       <div className="mt-3 flex gap-6 lg:mt-0">
         {/* Desktop filters */}
         {panel && (
-          <aside className="hidden w-64 shrink-0 lg:block" aria-label="Filters">
+          <aside className="hidden w-64 shrink-0 lg:block" aria-label={t.shop.filters}>
             <div className="sticky top-[calc(var(--kw-nav-offset,4rem)+1rem)] max-h-[calc(100vh-6rem)] transition-[top] duration-500 ease-out overflow-y-auto rounded-2xl border border-stone-200 bg-white px-4 py-1">
               {panel}
             </div>
@@ -285,25 +293,25 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
         <div className="min-w-0 flex-1">
           {!result ? (
             <div className="rounded-2xl border border-stone-200 bg-white px-6 py-14 text-center">
-              <h2 className="text-lg font-semibold text-stone-900">We could not load the perfumes just now</h2>
+              <h2 className="text-lg font-semibold text-stone-900">{s.loadFailedTitle}</h2>
               <p className="mx-auto mt-1 max-w-sm text-sm text-stone-600">
-                Please check your connection and try again. If it keeps happening, message us and we will help you order.
+                {s.loadFailedText}
               </p>
               <button
                 type="button"
                 onClick={() => router.refresh()}
                 className="mt-4 inline-flex h-10 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white"
               >
-                Try again
+                {s.tryAgain}
               </button>
             </div>
           ) : items.length === 0 ? (
             <div className="rounded-2xl border border-stone-200 bg-white px-6 py-12 text-center">
-              <h2 className="text-lg font-semibold text-stone-900">Nothing matches all of that together</h2>
+              <h2 className="text-lg font-semibold text-stone-900">{s.noMatchTitle}</h2>
               <p className="mx-auto mt-1 max-w-md text-sm text-stone-600">
                 {chips.length > 0
-                  ? "Try removing one of your choices. Tap any of them to take it off:"
-                  : "Check the spelling, or search by a scent you like such as oud, rose, vanilla or musk."}
+                  ? s.noMatchChips
+                  : s.noMatchText}
               </p>
               {chips.length > 0 && (
                 <div className="mt-3 flex flex-wrap justify-center gap-1.5">
@@ -326,13 +334,13 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
                   onClick={clearAll}
                   className="inline-flex h-10 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white"
                 >
-                  See all perfumes
+                  {s.seeAll}
                 </button>
                 <a
                   href={`https://wa.me/${siteConfig.contact.whatsapp}`}
                   className="inline-flex h-10 items-center rounded-full border border-stone-300 px-5 text-sm font-semibold text-stone-800"
                 >
-                  Ask us on WhatsApp
+                  {s.askWhatsapp}
                 </a>
               </div>
             </div>
@@ -340,7 +348,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
             <>
               {result.meta.relaxed && (
                 <p className="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
-                  We could not find an exact match for “{state.q}”, so here are the closest perfumes.
+                  {fill(s.relaxed, { q: state.q })}
                 </p>
               )}
               <ul
@@ -365,7 +373,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
               </ul>
 
               {result.meta.totalPage > 1 && (
-                <nav className="mt-8 flex flex-wrap items-center justify-center gap-1.5" aria-label="Pages">
+                <nav className="mt-8 flex flex-wrap items-center justify-center gap-1.5" aria-label={s.pages}>
                   {pageList(result.meta.page, result.meta.totalPage).map((p, i) =>
                     p === null ? (
                       <span key={`gap-${i}`} className="px-1 text-stone-400">
@@ -381,7 +389,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
                           goToPage(p);
                         }}
                         aria-current={p === result.meta.page ? "page" : undefined}
-                        aria-label={`Page ${p}`}
+                        aria-label={fill(s.page, { n: p })}
                         className={cn(
                           "inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-sm font-semibold",
                           p === result.meta.page ? "bg-emerald-700 text-white" : "border border-stone-200 bg-white text-stone-800 hover:border-emerald-600"
@@ -402,7 +410,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent side="bottom" className="flex h-[88dvh] flex-col gap-0 rounded-t-3xl border-0 bg-white p-0">
           <SheetHeader className="shrink-0 border-b border-stone-100 px-4 py-3">
-            <SheetTitle className="text-base font-bold text-stone-900">Find your scent</SheetTitle>
+            <SheetTitle className="text-base font-bold text-stone-900">{s.sheetTitle}</SheetTitle>
           </SheetHeader>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">{panel}</div>
           <div className="flex shrink-0 gap-2 border-t border-stone-100 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -412,14 +420,14 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
               disabled={activeCount === 0 && !state.q}
               className="h-11 flex-1 rounded-full border border-stone-300 text-sm font-semibold text-stone-800 disabled:opacity-40"
             >
-              Clear all
+              {t.shop.clearAll}
             </button>
             <button
               type="button"
               onClick={() => setSheetOpen(false)}
               className="h-11 flex-[2] rounded-full bg-emerald-700 text-sm font-semibold text-white"
             >
-              {pending ? "Updating…" : `Show ${total} ${total === 1 ? "perfume" : "perfumes"}`}
+              {pending ? s.updating : fill(s.show, { count: plural(total, s.countOne, s.countMany) })}
             </button>
           </div>
         </SheetContent>

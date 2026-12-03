@@ -1,4 +1,6 @@
-import Link from "next/link"
+import Link from "@/i18n/client"
+import type { Locale } from "@/i18n/config"
+import { getDict } from "@/i18n/server"
 
 // "Where do I start?" for visitors who do not know a perfume's name (most people arriving from an
 // ad). Every chip is an ordinary shop link, so it always shows what is really in the collection.
@@ -38,20 +40,25 @@ const GROUPS: { title: string; items: { label: string; href: string }[] }[] = [
   },
 ]
 
-export function HomeDiscovery() {
+export function HomeDiscovery({ locale = "en" }: { locale?: Locale }) {
+  const t = getDict(locale).home
+  // links from GROUPS, words in the page's language (same order)
+  const groups = GROUPS.map((g, gi) => ({
+    title: t.discoveryGroups[gi]?.title ?? g.title,
+    items: g.items.map((item, ii) => ({ ...item, label: t.discoveryGroups[gi]?.items[ii] ?? item.label })),
+  }))
   return (
     <section aria-labelledby="discover-heading" className="mx-auto w-full max-w-7xl 2xl:max-w-384 3xl:max-w-[1800px] px-3 sm:px-4 lg:px-6 2xl:px-8 mb-8 sm:mb-10">
       <div className="rounded-3xl border border-stone-200 bg-stone-50/70 px-4 py-5 sm:px-8 sm:py-7">
         <h2 id="discover-heading" className="text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">
-          Not sure which perfume? Start with what you like.
+          {t.discoveryTitle}
         </h2>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-stone-600">
-          You do not need to know names or notes. Pick anything below and we will show the perfumes that fit. You can
-          combine choices afterwards.
+          {t.discoveryText}
         </p>
 
         <div className="mt-4 grid gap-4 md:grid-cols-3 md:gap-6">
-          {GROUPS.map((group) => (
+          {groups.map((group) => (
             <div key={group.title}>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">{group.title}</h3>
               <ul className="mt-2 flex flex-wrap gap-1.5">

@@ -1,0 +1,148 @@
+'use client';
+
+import { useState } from 'react';
+import { useSearchParams } from "next/navigation"
+import { useLocaleRouter as useRouter } from "@/i18n/client"
+import { useDispatch } from 'react-redux';
+import Link, { useT } from "@/i18n/client"
+import { useForm, FormProvider } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { jwtDecode } from 'jwt-decode';
+import { toast } from 'sonner';
+import { Eye, EyeOff, Loader2, ArrowRight } from 'lucide-react';
+import Cookies from 'js-cookie';
+
+import { loginSchema } from '@/schemas/auth.schema';
+import { TUser } from '@/types/auth.types';
+import AuthLayout from '@/components/Layout/AuthLayout/AuthLayout';
+import FormInput from '@/components/ReusableUI/FormInput';
+import { useLogInMutation } from '@/redux/store/api/auth/authApi';
+import { apiErrorMessage } from '@/lib/apiError';
+import { setUser } from '@/redux/store/features/auth/authSlice';
+
+export default function LoginForm() {
+    const searchParams = useSearchParams();
+    const [showPassword, setShowPassword] = useState(false);
+    const [logIn, { isLoading }] = useLogInMutation();
+    const router = useRouter();
+    const a = useT().auth;
+    const dispatch = useDispatch();
+
+    const redirect = searchParams.get('redirect');
+
+    const methods = useForm<{ email: string; password: string }>({
+        resolver: zodResolver(loginSchema),
+        defaultValues: {
+            email: '',
+            password: '',
+        },
+    });
+
+    const handleSubmit = async (data: { email: string; password: string }) => {
+        try {
+            const res = await logIn(data).unwrap();
+            const accessToken = res?.data?.accessToken;
+
+            if (!accessToken) {
+                throw new Error('Token missing');
+            }
+
+            const decoded = jwtDecode<TUser>(accessToken);
+
+            localStorage.setItem('accessToken', accessToken);
+            Cookies.set('accessToken', accessToken);
+
+            dispatch(setUser({ user: decoded, accessToken }));
+
+
+            router.refresh();
+            router.push(redirect || '/my-account');
+        } catch (error) {
+            toast.error(apiErrorMessage(error, a.loginFailed));
+        }
+    };
+
+    return (
+        <AuthLayout title={a.welcome}>
+            <div className="w-full max-w-md mx-auto">
+                <FormProvider {...methods}>
+                    <form
+                        onSubmit={methods.handleSubmit(handleSubmit)}
+                        className="space-y-4"
+                        noValidate
+                    >
+                        {/* Email Field */}
+                        <FormInput
+                            name="email"
+                            label={a.yourEmail}
+                            type="email"
+                            placeholder="your@email.com"
+                            required
+                        />
+
+                        {/* Password Field */}
+                        <div>
+                            <div className="relative">
+                                <FormInput
+                                    name="password"
+                                    label={a.password}
+                                    type={showPassword ? 'text' : 'password'}
+                                    placeholder={a.enterPassword}
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    tabIndex={-1}
+                                    className="absolute right-3.5 top-6.5 sm:top-8.5 text-stone-400 hover:text-stone-200 transition-colors p-1"
+                                    aria-label={showPassword ? a.hide : a.show}
+                                >
+                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </div>
+
+                            <div className="flex justify-end mt-1.5">
+                                <Link
+                                    href="/forgot-password"
+                                    className="text-xs font-medium text-orange-600 hover:text-orange-700 hover:underline transition-colors"
+                                >
+                                    {a.forgot}
+                                </Link>
+                            </div>
+                        </div>
+
+                        {/* Submit Button */}
+                        <button
+                            type="submit"
+                            disabled={isLoading}
+                            className="w-full mt-4 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-base font-semibold text-white bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] transition-all  disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                            {isLoading ? (
+                                <>
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                    <span>{a.signingIn}</span>
+                                </>
+                            ) : (
+                                <>
+                                    <span>{a.signIn}</span>
+                                    <ArrowRight className="w-4 h-4" />
+                                </>
+                            )}
+                        </button>
+                    </form>
+                </FormProvider>
+
+                {/* Footer */}
+                <p className="text-center mt-6 text-sm text-stone-400">
+                    {a.noAccount}{' '}
+                    <Link
+                        href="/sign-up"
+                        className="text-gray-900 hover:text-black font-semibold hover:underline transition-colors"
+                    >
+                        {a.createAccount}
+                    </Link>
+                </p>
+            </div>
+        </AuthLayout>
+    );
+}

@@ -1,8 +1,8 @@
 "use client"
 
 import type React from "react"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
+import Link from "@/i18n/client"
+import { usePlainPathname as usePathname, useT } from "@/i18n/client"
 import { Home, ShoppingBag, Heart, MessageCircle, User } from "lucide-react"
 import { cn } from "@/lib/utils"
 import SearchDrawer from "../Modules/Search/SearchDrawer"
@@ -55,6 +55,7 @@ function useHideOnScroll() {
 
 export default function BottomBar() {
   const pathname = usePathname()
+  const b = useT().bottomBar
   const isMobileDevice = useIsMobileUA()
   const isVisible = useHideOnScroll()
   const { user } = useAuth()
@@ -89,19 +90,19 @@ export default function BottomBar() {
 
   // Determine path, icon, and label based on authentication status
   const profilePath = user ? "/my-account" : "/login"
-  const profileLabel = user ? "Profile" : "Login"
+  const profileLabel = user ? b.profile : b.login
   const profileIcon = user ? <User className="h-5 w-5" /> : <User className="h-5 w-5" />
 
   const navItems: NavItem[] = [
-      { key: "home", label: "Home", path: "/", ariaLabel: "Go to homepage", icon: <Home className="h-5 w-5" /> },
-      { key: "shop", label: "Shop", path: "/shop", ariaLabel: "Go to shop page", icon: <ShoppingBag className="h-5 w-5" /> },
-      { key: "wishlist", label: "Wishlist", path: "/wishlist", ariaLabel: "View wishlist", icon: <Heart className="h-5 w-5" /> },
-      { key: "support", label: "Support", ariaLabel: "Chat with us on Messenger", icon: <MessageCircle className="h-5 w-5" />, onClick: handleMessengerClick },
+      { key: "home", label: b.home, path: "/", ariaLabel: b.homeAria, icon: <Home className="h-5 w-5" /> },
+      { key: "shop", label: b.shop, path: "/shop", ariaLabel: b.shopAria, icon: <ShoppingBag className="h-5 w-5" /> },
+      { key: "wishlist", label: b.wishlist, path: "/wishlist", ariaLabel: b.wishlistAria, icon: <Heart className="h-5 w-5" /> },
+      { key: "support", label: b.support, ariaLabel: b.supportAria, icon: <MessageCircle className="h-5 w-5" />, onClick: handleMessengerClick },
       {
         key: "profile",
         label: profileLabel,
         path: profilePath,
-        ariaLabel: user ? "View profile" : "Log in to your account",
+        ariaLabel: user ? b.profileAria : b.loginAria,
         icon: profileIcon,
       },
   ]
@@ -118,7 +119,7 @@ export default function BottomBar() {
           "transition-transform duration-200 ease-out motion-reduce:transition-none",
           isVisible ? "translate-y-0" : "translate-y-full"
         )}
-        aria-label="Mobile bottom navigation"
+        aria-label={b.label}
       >
         {/* The bar is exactly as tall as its content, so sliding it down hides all of it
             (a strip of the active tab used to stay on screen) */}

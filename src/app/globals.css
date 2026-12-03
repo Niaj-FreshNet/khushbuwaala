@@ -879,3 +879,15 @@
     font-size: 1.25rem;
   }
 }
+
+/* Bangla pages (/bn/...): Bangla letters come from Hind Siliguri, a clear modern Bangla text face;
+   English words and digits stay in Inter, so prices look the same in both languages.
+   The names are written out for the same reason as --font-sans above. */
+html[lang="bn"] body,
+html[lang="bn"] .font-sans {
+  font-family: "Inter", "Hind Siliguri", "Noto Serif Bengali", "Inter Fallback", system-ui, sans-serif;
+}
+/* Bangla letters have marks above and below the line: give running text a little more room. */
+html[lang="bn"] body {
+  line-height: 1.6;
+}

@@ -3,6 +3,8 @@
 import { Heart } from "lucide-react";
 import { useWishlist } from "@/context/WishlistContext";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/client";
+import { fill } from "@/i18n/format";
 
 type Props = {
   product: { id: string; name: string; slug: string; primaryImage: string; minPrice?: number; brand?: string | null };
@@ -14,12 +16,13 @@ type Props = {
 export default function WishlistButton({ product, categoryName, className }: Props) {
   const wishlist = useWishlist();
   const saved = wishlist.isInWishlist(product.id);
+  const t = useT();
 
   return (
     <button
       type="button"
       aria-pressed={saved}
-      aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+      aria-label={fill(saved ? t.product.wishlistRemove : t.product.wishlistAdd, { name: product.name })}
       onClick={() => (saved ? wishlist.removeFromWishlist(product.id) : wishlist.addToWishlist({ ...product, category: { label: categoryName } }))}
       className={cn(
         "min-h-0! flex h-11 w-11 items-center justify-center rounded-full border bg-white/90 shadow-sm transition-transform active:scale-90",

@@ -1,13 +1,16 @@
 import Image from "next/image"
-import Link from "next/link"
+import Link from "@/i18n/client"
 import { ArrowRight } from "lucide-react"
 import { cn } from "@/lib/utils"
+import type { Locale } from "@/i18n/config"
+import { getDict, fill } from "@/i18n/server"
 
 interface CategoryCardProps {
   CategoryName: string
   CategoryImage: string
   CategoryLink: string
   description: string
+  locale?: Locale
 }
 
 export function CategoryCard({
@@ -15,7 +18,9 @@ export function CategoryCard({
   CategoryImage,
   CategoryLink,
   description,
+  locale = "en",
 }: CategoryCardProps) {
+  const t = getDict(locale).home
   return (
     <article
       className={cn(
@@ -49,8 +54,8 @@ export function CategoryCard({
             "focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2",
             "focus-visible:ring-offset-white"
           )}
-          aria-label={`Explore ${CategoryName} category`}
-          title={`Shop ${CategoryName}`}
+          aria-label={fill(t.exploreCategory, { name: CategoryName })}
+          title={fill(t.shopCategory, { name: CategoryName })}
         />
 
         {/* Darkening Overlay */}
@@ -112,7 +117,7 @@ export function CategoryCard({
                   "transition-transform duration-300 hover:scale-105"
                 )}
               >
-                Shop Now
+                {t.shopNow}
                 <ArrowRight className="h-3.5 w-3.5" />
               </div>
             </div>

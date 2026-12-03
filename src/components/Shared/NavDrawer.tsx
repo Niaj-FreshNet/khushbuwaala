@@ -2,8 +2,9 @@
 
 import type React from "react"
 import { useState } from "react"
-import Link from "next/link"
-import { useRouter, usePathname } from "next/navigation"
+import Link, { useT } from "@/i18n/client"
+import { LanguageSwitch } from "./LanguageSwitch"
+import { useLocaleRouter as useRouter, usePlainPathname as usePathname } from "@/i18n/client"
 import Image from "next/image"
 
 import { Button } from "@/components/ui/button"
@@ -49,6 +50,8 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
   const router = useRouter()
   const pathname = usePathname()
   const { user } = useAuth()
+  const t = useT()
+  const c = t.collections
 
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null)
   const [trackQuery, setTrackQuery] = useState("")
@@ -98,78 +101,78 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
   const menuItems: MenuItem[] = [
     {
       key: "home",
-      label: "Home",
+      label: t.nav.home,
       href: "/",
       icon: <Home className="h-5 w-5" />,
-      description: "Discover premium fragrances",
+      description: t.drawer.homeDesc,
     },
     {
       key: "categories",
-      label: "Categories",
+      label: t.nav.categories,
       icon: <Star className="h-5 w-5" />,
       children: [
         {
           key: "natural-attar",
-          label: "Natural Attar",
+          label: c["organic-attar"].menu,
           href: "/organic-attar",
-          description: "Traditional attars such as ruh khus",
+          description: c["organic-attar"].menuDesc,
         },
         {
           key: "artificial-oud",
-          label: "Oud Collection",
+          label: c["artificial-oud"].menu,
           href: "/artificial-oud",
-          description: "Blended oud oils",
+          description: c["artificial-oud"].menuDesc,
         },
         {
           key: "oriental-attar",
-          label: "Oriental & Arabian Attar",
+          label: c["oriental-attar"].menu,
           href: "/oriental-attar",
-          description: "Traditional Middle Eastern Attar",
+          description: c["oriental-attar"].menuDesc,
         },
         {
           key: "inspired-perfume-oil",
-          label: "Inspired Perfume Oils",
+          label: c["inspired-perfume-oil"].menu,
           href: "/inspired-perfume-oil",
-          description: "Designer-inspired fragrances",
+          description: c["inspired-perfume-oil"].menuDesc,
         },
         {
           key: "brand-perfumes",
-          label: "Brand Perfumes",
+          label: c["brand-perfumes"].menu,
           href: "/brand-perfumes",
-          description: "Popular Brand Perfumes",
+          description: c["brand-perfumes"].menuDesc,
         },
         // /niche-perfumes and /accessories are kept out of the menu until they have products
       ],
     },
     {
       key: "new-arrivals",
-      label: "New Arrivals",
+      label: t.drawer.newArrivals,
       href: "/new-arrivals",
       icon: <Sparkles className="h-5 w-5" />,
-      badge: "New",
-      description: "Latest perfume collections",
+      badge: t.drawer.badgeNew,
+      description: t.drawer.newArrivalsDesc,
     },
     {
       key: "womens-perfume",
-      label: "For Women",
+      label: t.nav.forWomen,
       href: "/womens-perfume",
       icon: <Heart className="h-5 w-5" />,
-      description: "Feminine fragrances",
+      description: t.drawer.forWomenDesc,
     },
     {
       key: "gifts-packages",
-      label: "Gifts & Packages",
+      label: t.drawer.gifts,
       href: "/gifts-and-packages",
       icon: <Gift className="h-5 w-5" />,
-      badge: "Popular",
-      description: "Perfect gift sets",
+      badge: t.drawer.badgePopular,
+      description: t.drawer.giftsDesc,
     },
     {
       key: "shop",
-      label: "All Collections",
+      label: t.drawer.allCollections,
       href: "/shop",
       icon: <Package className="h-5 w-5" />,
-      description: "Browse complete catalog",
+      description: t.drawer.allCollectionsDesc,
     },
   ]
 
@@ -206,7 +209,7 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
                 type="text"
                 value={trackQuery}
                 onChange={(e) => setTrackQuery(e.target.value)}
-                placeholder="Order ID / Phone no..."
+                placeholder={t.drawer.trackPlaceholder}
                 className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-red-400 focus:bg-white transition-all"
               />
             </div>
@@ -215,14 +218,14 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
               size="sm"
               className="h-9! min-h-0! py-0 px-3 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-md shadow-xs shrink-0"
             >
-              Track Order
+              {t.drawer.trackButton}
             </Button>
           </form>
         </div>
 
         {/* 2. Main Navigation Menus */}
         <ScrollArea className="min-h-0 flex-1 px-3 py-1 bg-white">
-          <nav aria-label="Mobile navigation menu">
+          <nav aria-label={t.drawer.menuLabel}>
             <ul className="space-y-2">
               {menuItems.map((item) => (
                 <li key={item.key}>
@@ -347,8 +350,9 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
           </nav>
         </ScrollArea>
 
-        {/* 3. Bottom Section: Account, About, Contact & Messenger */}
+        {/* 3. Bottom Section: Language, Account, About, Contact & Messenger */}
         <div className="p-3 border-t bg-gray-50/90 space-y-0">
+          <LanguageSwitch variant="row" className="mb-2" />
           {/* Account / Login Toggle */}
           {user ? (
             <Button
@@ -359,7 +363,7 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
               <div className="p-1.5 rounded-lg bg-white border border-gray-200 mr-2.5 text-red-600">
                 <User className="h-4 w-4" />
               </div>
-              <span className="font-semibold text-xs">My Account</span>
+              <span className="font-semibold text-xs">{t.drawer.myAccount}</span>
             </Button>
           ) : (
             <Button
@@ -370,7 +374,7 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
               <div className="p-1.5 rounded-lg bg-white border border-gray-200 mr-2.5 text-emerald-700">
                 <LogIn className="h-4 w-4" />
               </div>
-              <span className="font-semibold text-xs">Log In / Register</span>
+              <span className="font-semibold text-xs">{t.drawer.loginRegister}</span>
             </Button>
           )}
 
@@ -383,7 +387,7 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
             <div className="p-1.5 rounded-lg bg-white border border-gray-200 mr-2.5 text-gray-600">
               <RiBloggerFill className="h-4 w-4" />
             </div>
-            <span className="font-semibold text-xs">Blogs</span>
+            <span className="font-semibold text-xs">{t.drawer.blogs}</span>
           </Button>
 
           {/* About Us */}
@@ -395,7 +399,7 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
             <div className="p-1.5 rounded-lg bg-white border border-gray-200 mr-2.5 text-gray-600">
               <Info className="h-4 w-4" />
             </div>
-            <span className="font-semibold text-xs">About Us</span>
+            <span className="font-semibold text-xs">{t.drawer.about}</span>
           </Button>
 
           {/* Contact Us + Messenger Button Row */}
@@ -408,13 +412,14 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
               <div className="p-1.5 rounded-lg bg-white border border-gray-200 mr-2.5 text-gray-600">
                 <PhoneCall className="h-4 w-4" />
               </div>
-              <span className="font-semibold text-xs">Contact Us</span>
+              <span className="font-semibold text-xs">{t.drawer.contact}</span>
             </Button>
 
             {/* Messenger Icon Button */}
             <button
               onClick={handleMessengerClick}
-              title="Chat on Messenger"
+              title={t.drawer.messenger}
+              aria-label={t.drawer.messenger}
               className="h-10 w-10 shrink-0 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-xl border border-blue-200 flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 shadow-xs"
             >
               {/* Messenger Lightning / SVG */}
@@ -428,7 +433,7 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
           </div>
 
           <div className="pt-2 text-center text-[11px] text-gray-400">
-            © {new Date().getFullYear()} Khushbuwaala. All rights reserved.
+            © {new Date().getFullYear()} Khushbuwaala. {t.drawer.rights}
           </div>
         </div>
       </SheetContent>

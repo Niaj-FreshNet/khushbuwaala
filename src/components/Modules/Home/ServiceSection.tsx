@@ -2,28 +2,30 @@
 
 import { Package, LifeBuoy, RefreshCcw, Lock } from "lucide-react"
 import { SectionTitle } from "./SectionTitle"
+import { useT } from "@/i18n/client"
 
 export function ServicesSection() {
+  const h = useT().home
 
   const services = [
     {
-      title: "Delivery across Bangladesh",
-      description: "Free delivery on orders of ৳1,000 or more.",
+      title: h.services[0][0],
+      description: h.services[0][1],
       icon: <Package className="h-5 w-5 sm:h-6 sm:w-6" />,
     },
     {
-      title: "Help choosing",
-      description: "Not sure which one? Message or call us and we will suggest a scent.",
+      title: h.services[1][0],
+      description: h.services[1][1],
       icon: <LifeBuoy className="h-5 w-5 sm:h-6 sm:w-6" />,
     },
     {
-      title: "Easy Exchange",
-      description: "Hassle-free exchange within 7 days (terms apply).",
+      title: h.services[2][0],
+      description: h.services[2][1],
       icon: <RefreshCcw className="h-5 w-5 sm:h-6 sm:w-6" />,
     },
     {
-      title: "Cash on delivery",
-      description: "Pay when the parcel arrives, or pay online at checkout.",
+      title: h.services[3][0],
+      description: h.services[3][1],
       icon: <Lock className="h-5 w-5 sm:h-6 sm:w-6" />,
     },
   ]
@@ -34,7 +36,7 @@ export function ServicesSection() {
       aria-labelledby="services-heading"
     >
       <SectionTitle
-        title="Why Choose Khushbuwaala"
+        title={h.whyTitle}
         className="mt-6 sm:mt-8 lg:mt-10 mb-2 sm:mb-4"
       />
 

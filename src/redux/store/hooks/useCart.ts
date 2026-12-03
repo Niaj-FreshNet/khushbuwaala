@@ -19,7 +19,7 @@ import {
 } from '../features/cart/cartSlice'
 import type { CartProduct } from '@/types/cart.types'
 import { useAddToCartMutation, useUpdateCartItemMutation, useRemoveCartItemMutation } from '@/redux/store/api/cart/cartApi'
-import { useRouter } from 'next/navigation'
+import { useLocaleRouter as useRouter } from "@/i18n/client"
 import { kwTrackRemoveFromCart } from '@/lib/Analytics/kwEcom'
 // import { toast } from 'sonner'
 

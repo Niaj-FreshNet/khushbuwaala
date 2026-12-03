@@ -34,6 +34,9 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { apiErrorMessage } from "@/lib/apiError";
 import { PlainImage } from "@/components/ui/plain-image";
+import { useLocale, useT } from "@/i18n/client";
+import { fill } from "@/i18n/format";
+import type { Messages } from "@/i18n/messages/en";
 
 // A review as the product page shows it: the reviewer may have no account, and the picture of
 // the reviewer has had three different field names over time.
@@ -81,35 +84,46 @@ type StrengthInfo = { label: string; hint: string; percent: number };
 
 const normCode = (val?: string) => (val || "").trim().toUpperCase().replace(/[^A-Z]+/g, "_");
 
-const getLongevityDetails = (val?: string): StrengthInfo | null => {
+type ProductWords = Messages["product"];
+
+const getLongevityDetails = (val: string | undefined, p: ProductWords): StrengthInfo | null => {
   switch (normCode(val)) {
     case "ETERNAL":
-      return { label: "Very long-lasting", hint: "Still there the next morning", percent: 100 };
+      return { ...p.longevity.ETERNAL, percent: 100 };
     case "LONG_LASTING":
-      return { label: "Long-lasting", hint: "Stays most of the day", percent: 80 };
+      return { ...p.longevity.LONG_LASTING, percent: 80 };
     case "MODERATE":
-      return { label: "Moderate", hint: "Lasts through part of the day", percent: 55 };
+      return { ...p.longevity.MODERATE, percent: 55 };
     case "WEAK":
     case "VERY_WEAK":
-      return { label: "Light", hint: "Fades in a few hours", percent: 30 };
+      return { ...p.longevity.WEAK, percent: 30 };
     default:
       return null;
   }
 };
 
-const getProjectionDetails = (val?: string): StrengthInfo | null => {
+const getProjectionDetails = (val: string | undefined, p: ProductWords): StrengthInfo | null => {
   switch (normCode(val)) {
     case "NUCLEAR":
     case "STRONG":
-      return { label: "Strong", hint: "Fills the room, gets noticed", percent: 90 };
+      return { ...p.projection.STRONG, percent: 90 };
     case "MODERATE":
-      return { label: "Moderate", hint: "Noticed at arm’s length", percent: 60 };
+      return { ...p.projection.MODERATE, percent: 60 };
     case "INTIMATE":
     case "CLOSE":
-      return { label: "Close to skin", hint: "Only people near you notice", percent: 30 };
+      return { ...p.projection.CLOSE, percent: 30 };
     default:
       return null;
   }
+};
+
+// "male" / "Female" / "unisex" from the admin, in the page's language
+const genderLabel = (gender: string | undefined, t: Messages): string => {
+  const g = (gender || "unisex").trim().toLowerCase();
+  if (g === "male" || g === "men") return t.common.male;
+  if (g === "female" || g === "women") return t.common.female;
+  if (g === "unisex") return t.common.unisex;
+  return g.replace(/^./, (c) => c.toUpperCase());
 };
 
 const getInitialBgColor = (name: string) => {
@@ -217,6 +231,10 @@ export default function ProductAccordion({
   initialOpenSection = "description",
 }: ProductAccordionProps) {
   const [openSection, setOpenSection] = useState<string>(initialOpenSection);
+  const t = useT();
+  const p = t.product;
+  const r = p.reviews;
+  const locale = useLocale();
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [hoverRating, setHoverRating] = useState<number>(0);
   const [reviewImage, setReviewImage] = useState<string>("");
@@ -255,16 +273,16 @@ export default function ProductAccordion({
       : 0;
 
   const RATING_CONFIG: Record<number, { label: string; className: string }> = {
-    1: { label: "Poor", className: "text-rose-700 bg-rose-50 border-rose-200/60" },
-    2: { label: "Fair", className: "text-orange-700 bg-orange-50 border-orange-200/60" },
-    3: { label: "Good", className: "text-amber-700 bg-amber-50 border-amber-200/60" },
-    4: { label: "Very Good", className: "text-blue-700 bg-blue-50 border-blue-200/60" },
-    5: { label: "Excellent", className: "text-emerald-700 bg-emerald-50 border-emerald-200/60" },
+    1: { label: r.ratings[0], className: "text-rose-700 bg-rose-50 border-rose-200/60" },
+    2: { label: r.ratings[1], className: "text-orange-700 bg-orange-50 border-orange-200/60" },
+    3: { label: r.ratings[2], className: "text-amber-700 bg-amber-50 border-amber-200/60" },
+    4: { label: r.ratings[3], className: "text-blue-700 bg-blue-50 border-blue-200/60" },
+    5: { label: r.ratings[4], className: "text-emerald-700 bg-emerald-50 border-emerald-200/60" },
   };
 
   const handleImageSelect = (file: File) => {
     if (!file.type.startsWith("image/")) {
-      toast.error("Please upload an image file (PNG, JPG, WebP)");
+      toast.error(r.imageOnly);
       return;
     }
 
@@ -310,12 +328,12 @@ export default function ProductAccordion({
 
     const reviewerName = user?.name || newReview.name.trim();
     if (!reviewerName) {
-      toast.error("Your name is required to submit a review.");
+      toast.error(r.nameRequired);
       return;
     }
 
     if (!newReview.comment.trim()) {
-      toast.error("Feedback message is required.");
+      toast.error(r.feedbackRequired);
       return;
     }
 
@@ -333,21 +351,21 @@ export default function ProductAccordion({
 
       setNewReview({ rating: 5, name: "", email: "", comment: "" });
       setReviewImage("");
-      toast.success("Thank you! Review submitted successfully.");
+      toast.success(r.thanks);
       await refetch();
     } catch (err) {
-      toast.error(apiErrorMessage(err, "Failed to submit review."));
+      toast.error(apiErrorMessage(err, r.failed));
     } finally {
       setSubmitting(false);
     }
   };
 
-  const longevityInfo = getLongevityDetails(product.longevity);
-  const projectionInfo = getProjectionDetails(product.projection);
+  const longevityInfo = getLongevityDetails(product.longevity, p);
+  const projectionInfo = getProjectionDetails(product.projection, p);
   const noteLayers = [
-    { title: "Top notes", when: "first minutes", notes: product.perfumeNotes?.top },
-    { title: "Heart notes", when: "after it settles", notes: product.perfumeNotes?.middle },
-    { title: "Base notes", when: "what stays", notes: product.perfumeNotes?.base },
+    { title: p.notes.top, when: p.notes.topWhen, notes: product.perfumeNotes?.top },
+    { title: p.notes.heart, when: p.notes.heartWhen, notes: product.perfumeNotes?.middle },
+    { title: p.notes.base, when: p.notes.baseWhen, notes: product.perfumeNotes?.base },
   ]
     .map((l) => ({ ...l, notes: (Array.isArray(l.notes) ? l.notes : []).map((n) => String(n).trim()).filter((n) => n && n.toUpperCase() !== "N/A") }))
     .filter((l) => l.notes.length > 0);
@@ -364,9 +382,9 @@ export default function ProductAccordion({
       {/* Quick Navigation Top Tabs */}
       <div className="p-1 rounded-2xl bg-gray-100/80 flex gap-1.5 border border-gray-200/60 overflow-x-auto no-scrollbar">
         {[
-          { id: "description", label: "Details" },
-          { id: "reviews", label: `Reviews (${reviews.length})` },
-          { id: "shipping", label: "Delivery & Returns" },
+          { id: "description", label: p.tabs.details },
+          { id: "reviews", label: fill(p.tabs.reviews, { n: reviews.length }) },
+          { id: "shipping", label: p.tabs.delivery },
         ].map((sec) => (
           <button
             key={sec.id}
@@ -386,7 +404,7 @@ export default function ProductAccordion({
 
       {/* 1. Description & Specifications */}
       <AccordionItem
-        title="Description & Fragrance Profile"
+        title={p.descTitle}
         icon={Sparkles}
         isOpen={openSection === "description"}
         onToggle={() => toggleSection("description")}
@@ -396,7 +414,7 @@ export default function ProductAccordion({
           {/* Main Description */}
           <div className="text-sm leading-relaxed text-gray-700 whitespace-pre-line bg-gray-50/60 p-3.5 rounded-xl border border-gray-100">
             {product.description?.toString() ||
-              `Experience ${product.name || "this exquisite fragrance"}, meticulously blended with high-grade perfume oils for optimal depth, richness, and longevity.`}
+              fill(p.fallbackDesc, { name: product.name || p.fallbackName })}
           </div>
 
           {/* Performance & Projection Indicators */}
@@ -407,7 +425,7 @@ export default function ProductAccordion({
             <div className="p-3 rounded-xl bg-emerald-50/40 border border-emerald-100/90 flex flex-col justify-between">
               <div>
                 <span className="text-xs font-bold text-emerald-900 uppercase tracking-wide flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-emerald-600" /> How long it lasts
+                  <Clock className="w-3.5 h-3.5 text-emerald-600" /> {p.lasts}
                 </span>
                 <div className="text-sm font-bold text-gray-900 mt-1.5">{longevityInfo.label}</div>
                 <div className="text-xs text-gray-600 mt-0.5">{longevityInfo.hint}</div>
@@ -426,7 +444,7 @@ export default function ProductAccordion({
             <div className="p-3 rounded-xl bg-blue-50/40 border border-blue-100/90 flex flex-col justify-between">
               <div>
                 <span className="text-xs font-bold text-blue-900 uppercase tracking-wide flex items-center gap-1.5">
-                  <Wind className="w-3.5 h-3.5 text-blue-600" /> How far it reaches
+                  <Wind className="w-3.5 h-3.5 text-blue-600" /> {p.reaches}
                 </span>
                 <div className="text-sm font-bold text-gray-900 mt-1.5">{projectionInfo.label}</div>
                 <div className="text-xs text-gray-600 mt-0.5">{projectionInfo.hint}</div>
@@ -446,7 +464,7 @@ export default function ProductAccordion({
           {accordsList.length > 0 && (
             <div className="space-y-1.5">
               <span className="text-xs font-bold text-gray-800 uppercase tracking-wide flex items-center gap-1.5">
-                Main Accords
+                {p.accords}
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {accordsList.map((acc, idx) => (
@@ -464,7 +482,7 @@ export default function ProductAccordion({
           {/* Perfume Notes */}
           {noteLayers.length > 0 && (
             <div className="rounded-xl p-3 bg-gray-50/80 border border-gray-200/80 text-xs sm:text-sm space-y-1.5">
-              <span className="font-bold text-gray-900 block">Fragrance notes</span>
+              <span className="font-bold text-gray-900 block">{p.fragranceNotes}</span>
               {noteLayers.map((layer) => (
                 <div key={layer.title} className="text-gray-700 flex flex-col sm:flex-row sm:gap-2">
                   <span className="font-semibold text-gray-900 min-w-[150px]">
@@ -479,7 +497,7 @@ export default function ProductAccordion({
           {/* Quick Specs Grid */}
           <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-3 gap-2 pt-0.5">
             <div className="p-2.5 rounded-xl bg-gray-50/80 border border-gray-100">
-              <span className="text-[11px] uppercase font-bold text-gray-500 block tracking-wide">Brand</span>
+              <span className="text-[11px] uppercase font-bold text-gray-500 block tracking-wide">{p.brand}</span>
               <span className="text-xs sm:text-sm font-semibold text-gray-900 block mt-0.5 truncate">
                 {(product.brand || "Khushbuwaala")
                   .toLowerCase()
@@ -489,7 +507,7 @@ export default function ProductAccordion({
 
             {product.origin && product.origin.trim().toUpperCase() !== "N/A" && (
             <div className="p-2.5 rounded-xl bg-gray-50/80 border border-gray-100">
-              <span className="text-[11px] uppercase font-bold text-gray-500 block tracking-wide">Origin</span>
+              <span className="text-[11px] uppercase font-bold text-gray-500 block tracking-wide">{p.origin}</span>
               <span className="text-xs sm:text-sm font-semibold text-gray-900 block mt-0.5 truncate">
                 {product.origin}
               </span>
@@ -497,9 +515,9 @@ export default function ProductAccordion({
             )}
 
             <div className="p-2.5 rounded-xl bg-gray-50/80 border border-gray-100">
-              <span className="text-[11px] uppercase font-bold text-gray-500 block tracking-wide">Gender</span>
+              <span className="text-[11px] uppercase font-bold text-gray-500 block tracking-wide">{p.gender}</span>
               <span className="text-xs sm:text-sm font-semibold text-gray-900 capitalize block mt-0.5 truncate">
-                {(product.gender || "Unisex").toLowerCase().replace(/^./, (char) => char.toUpperCase())}
+                {genderLabel(product.gender, t)}
               </span>
             </div>
 
@@ -529,7 +547,7 @@ export default function ProductAccordion({
 
       {/* 2. Customer Reviews Section */}
       <AccordionItem
-        title="Customer Reviews"
+        title={r.title}
         icon={Star}
         badge={reviews.length > 0 ? `${reviews.length}` : undefined}
         isOpen={openSection === "reviews"}
@@ -567,10 +585,10 @@ export default function ProductAccordion({
                   })}
                 </div>
                 <p className="text-[11px] font-bold text-gray-900 leading-tight mt-0.5">
-                  {reviews.length > 0 ? `${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}` : "No reviews yet"}
+                  {reviews.length > 0 ? fill(reviews.length === 1 ? r.one : r.many, { n: reviews.length }) : r.none}
                 </p>
                 <p className="text-[11px] text-gray-500 leading-tight">
-                  {reviews.length > 0 ? "From customers of this perfume" : "Be the first to share how it wears"}
+                  {reviews.length > 0 ? r.fromCustomers : r.beFirst}
                 </p>
               </div>
             </div>
@@ -605,7 +623,7 @@ export default function ProductAccordion({
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <Label className="text-xs sm:text-sm font-semibold text-gray-900">Your Rating *</Label>
+                <Label className="text-xs sm:text-sm font-semibold text-gray-900">{r.yourRating}</Label>
                 <div className="flex gap-1">
                   {[1, 2, 3, 4, 5].map((star) => {
                     const isFilled = star <= (hoverRating || newReview.rating);
@@ -654,27 +672,27 @@ export default function ProductAccordion({
                   {user.name?.charAt(0).toUpperCase() || "U"}
                 </div>
                 <span>
-                  Posting verified review as <strong className="text-gray-900">{user.name || "Customer"}</strong>
+                  {r.postingAs} <strong className="text-gray-900">{user.name || r.customer}</strong>
                 </span>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div className="space-y-1">
                   <Label htmlFor="review-name" className="text-xs font-medium text-gray-700">
-                    Your Name <span className="text-rose-500">*</span>
+                    {r.yourName} <span className="text-rose-500">*</span>
                   </Label>
                   <Input
                     id="review-name"
                     required
                     value={newReview.name}
                     onChange={(e) => setNewReview({ ...newReview, name: e.target.value })}
-                    placeholder="Full Name"
+                    placeholder={r.fullName}
                     className="text-xs sm:text-sm h-8 bg-white"
                   />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="review-email" className="text-xs font-medium text-gray-700">
-                    Email <span className="text-gray-500 font-normal">(Optional)</span>
+                    {r.email} <span className="text-gray-500 font-normal">{t.common.optional}</span>
                   </Label>
                   <Input
                     id="review-email"
@@ -690,14 +708,14 @@ export default function ProductAccordion({
 
             <div className="space-y-1">
               <Label htmlFor="review-feedback" className="text-xs font-medium text-gray-700">
-                Your Feedback <span className="text-rose-500">*</span>
+                {r.feedback} <span className="text-rose-500">*</span>
               </Label>
               <Textarea
                 id="review-feedback"
                 required
                 value={newReview.comment}
                 onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
-                placeholder="How was the scent profile, longevity, and packaging?"
+                placeholder={r.feedbackPlaceholder}
                 className="text-xs sm:text-sm min-h-[70px] bg-white resize-none"
                 rows={3}
               />
@@ -705,7 +723,7 @@ export default function ProductAccordion({
 
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-gray-700">
-                Attach Photo <span className="text-gray-500 font-normal">(Optional)</span>
+                {r.attachPhoto} <span className="text-gray-500 font-normal">{t.common.optional}</span>
               </Label>
               <div className="flex items-center gap-3">
                 <input
@@ -724,7 +742,7 @@ export default function ProductAccordion({
                   <div className="relative group inline-block">
                     <PlainImage
                       src={reviewImage}
-                      alt="Review preview"
+                      alt={r.previewAlt}
                       className="w-12 h-12 rounded-lg object-cover border border-gray-200"
                     />
                     <button
@@ -744,7 +762,7 @@ export default function ProductAccordion({
                     className="h-8 text-xs gap-1.5 bg-white border-dashed border-gray-300 hover:border-gray-400"
                   >
                     <Camera className="w-3.5 h-3.5 text-gray-500" />
-                    Add Photo
+                    {r.addPhoto}
                   </Button>
                 )}
               </div>
@@ -756,10 +774,10 @@ export default function ProductAccordion({
               className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm h-8 px-4 rounded-xl font-medium gap-2"
             >
               {submitting ? (
-                "Submitting..."
+                r.submitting
               ) : (
                 <>
-                  <Send className="w-3.5 h-3.5" /> Submit Review
+                  <Send className="w-3.5 h-3.5" /> {r.submit}
                 </>
               )}
             </Button>
@@ -768,11 +786,11 @@ export default function ProductAccordion({
           {/* Customer Reviews List */}
           <div className="space-y-1.5">
             {loadingReviews ? (
-              <p className="text-center py-5 text-xs sm:text-sm text-gray-500">Loading reviews...</p>
+              <p className="text-center py-5 text-xs sm:text-sm text-gray-500">{r.loading}</p>
             ) : reviews.length === 0 ? (
               <div className="p-5 text-center rounded-xl bg-gray-50 border border-dashed border-gray-200">
                 <p className="text-xs sm:text-sm text-gray-500 font-medium">
-                  No reviews yet. Be the first to share your thoughts on this scent!
+                  {r.noneLong}
                 </p>
               </div>
             ) : (
@@ -789,7 +807,7 @@ export default function ProductAccordion({
                   ? titleCandidate!
                   : isUserValid
                     ? userNameCandidate!
-                    : "Anonymous";
+                    : r.anonymous;
 
                 const rawImageUrl = rev.user?.imageUrl || rev.user?.image || rev.user?.avatar;
                 const hasRealCustomAvatar =
@@ -799,12 +817,12 @@ export default function ProductAccordion({
                 const badgeColorClass = getInitialBgColor(displayName);
 
                 const formattedDate = rev.createdAt
-                  ? new Date(rev.createdAt).toLocaleDateString("en-US", {
+                  ? new Date(rev.createdAt).toLocaleDateString(locale === "bn" ? "bn-BD-u-nu-latn" : "en-US", {
                     day: "numeric",
                     month: "short",
                     year: "numeric",
                   })
-                  : "Recently";
+                  : r.recently;
 
                 const isVerifiedAccount = Boolean(rev.userId || rev.user?.id);
                 // left from the review link of a delivered order
@@ -843,7 +861,7 @@ export default function ProductAccordion({
                             </h5>
                             {isVerifiedAccount && (
                               <span
-                                title="Verified Account"
+                                title={r.verifiedAccount}
                                 className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200/80"
                               >
                                 <ShieldCheck className="w-2.5 h-2.5" />
@@ -851,7 +869,7 @@ export default function ProductAccordion({
                             )}
                             {isVerifiedBuyer && (
                               <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
-                                Verified buyer
+                                {r.verifiedBuyer}
                               </span>
                             )}
                           </div>
@@ -887,7 +905,7 @@ export default function ProductAccordion({
                             >
                               <PlainImage
                                 src={rev.imageUrl}
-                                alt="Review attachment"
+                                alt={r.attachmentAlt}
                                 className="h-16 w-16 sm:h-20 sm:w-20 object-cover transition-transform duration-200 group-hover:scale-105 cursor-zoom-in"
                               />
                             </button>
@@ -905,7 +923,7 @@ export default function ProductAccordion({
 
       {/* 3. Delivery & Return Policy */}
       <AccordionItem
-        title="Delivery & Return Policy"
+        title={p.delivery.title}
         icon={Truck}
         isOpen={openSection === "shipping"}
         onToggle={() => toggleSection("shipping")}
@@ -917,8 +935,8 @@ export default function ProductAccordion({
                 <Banknote className="w-3.5 h-3.5" />
               </div>
               <div>
-                <p className="text-xs sm:text-sm font-bold text-gray-900">Cash on Delivery</p>
-                <p className="text-[11px] text-gray-600">Pay conveniently upon parcel arrival</p>
+                <p className="text-xs sm:text-sm font-bold text-gray-900">{p.delivery.cod}</p>
+                <p className="text-[11px] text-gray-600">{p.delivery.codText}</p>
               </div>
             </div>
 
@@ -927,8 +945,8 @@ export default function ProductAccordion({
                 <Eye className="w-3.5 h-3.5" />
               </div>
               <div>
-                <p className="text-xs sm:text-sm font-bold text-gray-900">Open-Box Inspection</p>
-                <p className="text-[11px] text-gray-600">Inspect parcel in front of the delivery agent</p>
+                <p className="text-xs sm:text-sm font-bold text-gray-900">{p.delivery.openBox}</p>
+                <p className="text-[11px] text-gray-600">{p.delivery.openBoxText}</p>
               </div>
             </div>
           </div>
@@ -936,14 +954,14 @@ export default function ProductAccordion({
           <div className="p-3 rounded-xl bg-gray-50/80 border border-gray-100">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
               <div className="border-b sm:border-b-0 sm:border-r border-gray-200/70 pb-2.5 sm:pb-0 sm:pr-3">
-                <span className="font-bold text-gray-900 block">Inside Dhaka</span>
-                <span className="text-emerald-700 font-bold block mt-0.5">৳60 Delivery Fee</span>
-                <span className="text-[11px] text-gray-500 block mt-0.5">Estimated time: 24–48 Hours</span>
+                <span className="font-bold text-gray-900 block">{p.delivery.insideDhaka}</span>
+                <span className="text-emerald-700 font-bold block mt-0.5">{fill(p.delivery.fee, { n: 60 })}</span>
+                <span className="text-[11px] text-gray-500 block mt-0.5">{p.delivery.etaInside}</span>
               </div>
               <div>
-                <span className="font-bold text-gray-900 block">Outside Dhaka</span>
-                <span className="text-emerald-700 font-bold block mt-0.5">৳120 Delivery Fee</span>
-                <span className="text-[11px] text-gray-500 block mt-0.5">Estimated time: 2–4 Business Days</span>
+                <span className="font-bold text-gray-900 block">{p.delivery.outsideDhaka}</span>
+                <span className="text-emerald-700 font-bold block mt-0.5">{fill(p.delivery.fee, { n: 120 })}</span>
+                <span className="text-[11px] text-gray-500 block mt-0.5">{p.delivery.etaOutside}</span>
               </div>
             </div>
           </div>
@@ -951,10 +969,10 @@ export default function ProductAccordion({
           <div className="p-3 rounded-xl border border-gray-100 bg-white space-y-1 text-xs sm:text-sm">
             <div className="flex items-center gap-1.5 font-bold text-gray-900">
               <RotateCcw className="w-3.5 h-3.5 text-emerald-600" />
-              7-Day Hassle-Free Replacement
+              {p.delivery.replacement}
             </div>
             <p className="text-xs text-gray-600 leading-relaxed">
-              If your perfume arrives broken, leaked, or incorrect, notify us within 7 days for an immediate exchange or full refund. An unboxing video is recommended for instant resolution.
+              {p.delivery.replacementText}
             </p>
           </div>
         </div>
@@ -984,7 +1002,7 @@ export default function ProductAccordion({
               exit={{ scale: 0.9, opacity: 0 }}
               transition={{ duration: 0.2 }}
               src={previewImage}
-              alt="Full view attachment"
+              alt={r.fullViewAlt}
               onClick={(e) => e.stopPropagation()}
               className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl cursor-default"
             />

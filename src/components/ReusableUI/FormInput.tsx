@@ -3,6 +3,7 @@
 import { ChangeEvent, useId } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/client';
 import { LucideAlertCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -98,7 +99,10 @@ export default function FormInput({
 
   const fieldError = errors[name];
   const hasError = Boolean(fieldError);
-  const errorMsg = typeof fieldError?.message === 'string' ? fieldError.message : undefined;
+  const validation = useT().validation;
+  const rawMsg = typeof fieldError?.message === 'string' ? fieldError.message : undefined;
+  // the form rules are written in English; show them in the page's language
+  const errorMsg = rawMsg && (validation[rawMsg] ?? rawMsg);
 
   return (
     <FormField

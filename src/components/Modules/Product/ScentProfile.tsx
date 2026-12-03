@@ -1,5 +1,7 @@
-import Link from "next/link";
+import Link from "@/i18n/client"
 import { FAMILY_PAGES, NOTE_PAGES } from "@/config/scentPages";
+import type { Locale } from "@/i18n/config";
+import { getDict, fill } from "@/i18n/server";
 
 // a family or note with its own page links there (search engines can follow it); others open the filtered shop
 const familyHref = (id: string) => (FAMILY_PAGES[id] ? `/scents/${id}` : `/shop?families=${id}`);
@@ -10,7 +12,8 @@ const noteHref = (id: string) => (NOTE_PAGES[id] ? `/notes/${id}` : `/shop?notes
 // Data comes from the API's `profile` (built from what the admin typed; nothing is invented), so
 // a product with little data simply shows less, and one with none shows nothing.
 
-type Entry = { id: string; label: string; hint?: string };
+// labelBn / hintBn: the same words in Bangla, sent by the API for Bangla pages.
+type Entry = { id: string; label: string; hint?: string; labelBn?: string; hintBn?: string };
 
 export type ProductProfile = {
   families?: Entry[];
@@ -35,8 +38,12 @@ function Row({ title, children }: { title: string; children: React.ReactNode }) 
   );
 }
 
-export default function ScentProfile({ profile, name }: { profile?: ProductProfile | null; name: string }) {
+export default function ScentProfile({ profile, name, locale = "en" }: { profile?: ProductProfile | null; name: string; locale?: Locale }) {
   if (!profile) return null;
+  const t = getDict(locale).product.profile;
+  const bn = locale === "bn";
+  const label = (e: Entry) => (bn && e.labelBn) || e.label;
+  const hint = (e: Entry) => (bn ? e.hintBn || (e.labelBn ? undefined : e.hint) : e.hint);
   const main = profile.mainFamilies?.length ? profile.mainFamilies : (profile.families ?? []).slice(0, 3);
   const notes = (profile.notes ?? []).slice(0, 8);
   const occasions = [...(profile.occasions ?? []).map((o) => ({ ...o, key: "occasions" })), ...(profile.times ?? []).map((o) => ({ ...o, key: "times" }))].slice(0, 6);
@@ -47,20 +54,20 @@ export default function ScentProfile({ profile, name }: { profile?: ProductProfi
   return (
     <section aria-labelledby="scent-profile-heading" className="rounded-2xl border border-stone-200 bg-stone-50/60 px-4 py-3 sm:px-5">
       <h2 id="scent-profile-heading" className="text-lg font-bold text-stone-900 sm:text-xl">
-        {name} at a glance
+        {fill(t.heading, { name })}
       </h2>
-      <p className="text-[13px] text-stone-600">Tap anything to see more perfumes like it.</p>
+      <p className="text-[13px] text-stone-600">{t.hint}</p>
 
       <dl className="mt-1 divide-y divide-stone-200/70">
         {main.length > 0 && (
-          <Row title="Smells">
+          <Row title={t.smells}>
             <ul className="space-y-1.5">
               {main.map((f) => (
                 <li key={f.id} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <Link href={familyHref(f.id)} className={chip}>
-                    {f.label}
+                    {label(f)}
                   </Link>
-                  {f.hint && <span className="text-[13px] text-stone-600">{f.hint}</span>}
+                  {hint(f) && <span className="text-[13px] text-stone-600">{hint(f)}</span>}
                 </li>
               ))}
             </ul>
@@ -68,11 +75,11 @@ export default function ScentProfile({ profile, name }: { profile?: ProductProfi
         )}
 
         {notes.length > 0 && (
-          <Row title="You can pick out">
+          <Row title={t.pickOut}>
             <div className="flex flex-wrap gap-1.5">
               {notes.map((n) => (
                 <Link key={n.id} href={noteHref(n.id)} className={chip}>
-                  {n.label}
+                  {label(n)}
                 </Link>
               ))}
             </div>
@@ -80,35 +87,35 @@ export default function ScentProfile({ profile, name }: { profile?: ProductProfi
         )}
 
         {hasStrength && (
-          <Row title="Strength">
+          <Row title={t.strength}>
             <ul className="space-y-1 text-sm text-stone-800">
               {profile.longevity && (
                 <li>
                   <Link href={`/shop?longevity=${profile.longevity.id}`} className="font-semibold underline decoration-stone-300 underline-offset-2 hover:decoration-emerald-600">
-                    {profile.longevity.label}
+                    {label(profile.longevity)}
                   </Link>
-                  {profile.longevity.hint && <span className="text-stone-600"> — {profile.longevity.hint.toLowerCase()}</span>}
+                  {hint(profile.longevity) && <span className="text-stone-600"> — {hint(profile.longevity)!.toLowerCase()}</span>}
                 </li>
               )}
               {profile.projection && (
                 <li>
                   <Link href={`/shop?projection=${profile.projection.id}`} className="font-semibold underline decoration-stone-300 underline-offset-2 hover:decoration-emerald-600">
-                    {profile.projection.label === "Moderate" ? "Moderate reach" : profile.projection.label}
+                    {bn ? label(profile.projection) : profile.projection.label === "Moderate" ? t.moderateReach : profile.projection.label}
                   </Link>
-                  {profile.projection.hint && <span className="text-stone-600"> — {profile.projection.hint.toLowerCase()}</span>}
+                  {hint(profile.projection) && <span className="text-stone-600"> — {hint(profile.projection)!.toLowerCase()}</span>}
                 </li>
               )}
             </ul>
-            <p className="mt-1.5 text-xs text-stone-500">How long any perfume lasts depends on your skin, the weather and how much you apply.</p>
+            <p className="mt-1.5 text-xs text-stone-500">{t.strengthNote}</p>
           </Row>
         )}
 
         {occasions.length > 0 && (
-          <Row title="Good for">
+          <Row title={t.goodFor}>
             <div className="flex flex-wrap gap-1.5">
               {occasions.map((o) => (
                 <Link key={`${o.key}:${o.id}`} href={`/shop?${o.key}=${o.id}`} className={chip}>
-                  {o.label}
+                  {label(o)}
                 </Link>
               ))}
             </div>
