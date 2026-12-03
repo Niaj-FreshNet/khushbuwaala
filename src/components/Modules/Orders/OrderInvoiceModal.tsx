@@ -236,7 +236,6 @@ export default function OrderInvoiceModal({
       pdf.addImage(imgData, "JPEG", margin, margin, imgWidth, finalHeight);
       pdf.save(`Invoice-${invoiceNo}.pdf`);
 
-      toast.success("Invoice PDF downloaded");
     } catch (err) {
       console.error("PDF generation failed:", err);
       toast.error("Failed to generate PDF");

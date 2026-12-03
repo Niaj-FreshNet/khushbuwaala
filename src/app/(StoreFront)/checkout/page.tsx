@@ -742,7 +742,6 @@ export default function CheckoutPage() {
         clearCart();
         pendingOrderRef.current = null;
         setSubmitStep("done");
-        toast.success("Order placed successfully!");
         router.push(`/thank-you?order=${encodeURIComponent(orderId)}`);
         return;
       }

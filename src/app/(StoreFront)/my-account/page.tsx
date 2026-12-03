@@ -254,7 +254,6 @@ export default function ProfileClient() {
             dispatch(logout());
             dispatch(baseApi.util.resetApiState());
 
-            toast.success("Logged out successfully!", { duration: 1500 });
 
             router.replace("/login");
             router.refresh();
@@ -298,7 +297,6 @@ export default function ProfileClient() {
 
                 const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.85);
                 setProfileForm((prev) => ({ ...prev, imageUrl: compressedDataUrl }));
-                toast.success("Image selected!");
             };
         };
 

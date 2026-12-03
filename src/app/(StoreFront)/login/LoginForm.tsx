@@ -52,7 +52,6 @@ export default function LoginForm() {
 
             dispatch(setUser({ user: decoded, accessToken }));
 
-            toast.success('Welcome back!', { duration: 1000 });
 
             router.refresh();
             router.push(redirect || '/my-account');
