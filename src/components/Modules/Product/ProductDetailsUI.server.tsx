@@ -25,6 +25,7 @@ import { fill } from "@/i18n/format";
 import { localizePath } from "@/i18n/config";
 import { siteConfig } from "@/config/site";
 import { nameBnFor } from "@/i18n/product";
+import KhushbuwaaliEntry from "@/components/Modules/Khushbuwaali/KhushbuwaaliEntry";
 
 type Props = {
   product: Partial<IProduct>;
@@ -474,6 +475,9 @@ export default function ProductDetailsUI({
           </div>
         </Button>
       </div>
+
+      {/* Khushbuwaali: only shows while the guide is open for this visitor */}
+      {product.slug && <KhushbuwaaliEntry slug={product.slug} name={product.name || product.slug} />}
 
       {/* Trust Indicators */}
       {/* <div className="grid grid-cols-2 gap-2 p-1.5 sm:p-2.5 bg-linear-to-r from-emerald-50 via-teal-50 to-cyan-50 rounded-2xl border border-emerald-100">

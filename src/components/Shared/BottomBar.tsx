@@ -107,9 +107,9 @@ export default function BottomBar() {
       },
   ]
 
-  // Product and checkout pages have their own bottom action bar. This check sits after every hook
-  // so the number of hooks never changes between pages.
-  if (pathname.startsWith("/product/") || pathname.startsWith("/checkout")) return null
+  // Product and checkout pages have their own bottom action bar, the Khushbuwaali guide its question
+  // box. This check sits after every hook so the number of hooks never changes between pages.
+  if (pathname.startsWith("/product/") || pathname.startsWith("/checkout") || pathname === "/khushbuwaali") return null
 
   return (
     <>
