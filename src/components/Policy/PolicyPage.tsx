@@ -67,9 +67,9 @@ function BlockView({ block }: { block: Block }) {
   }
 }
 
-export function PolicyBody({ body }: { body: string }) {
+export function PolicyBody({ body, plain = false }: { body: string; plain?: boolean }) {
   return (
-    <div className="kw-prose">
+    <div className={plain ? "kw-prose kw-policy-plain" : "kw-prose"}>
       {parsePolicyText(body).map((b, i) => (
         <BlockView key={i} block={b} />
       ))}
@@ -92,7 +92,7 @@ export default function PolicyPage({ slug, page }: { slug: PolicySlug; page: Pol
             {content.badge ? <Badge variant="secondary" className="mt-2">{content.badge}</Badge> : null}
             {updated ? <p className="mt-2 text-sm text-gray-500">{updated}</p> : null}
             <div className="mt-3">
-              <PolicyBody body={content.body} />
+              <PolicyBody body={content.body} plain />
             </div>
           </div>
         </div>

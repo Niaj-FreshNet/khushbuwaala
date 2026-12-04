@@ -938,6 +938,14 @@
   font-size: 0.875rem;
   color: #4b5563;
 }
+/* the shipping page was written with plain 16px text and wider section gaps; kept that way */
+.kw-prose.kw-policy-plain {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.kw-prose.kw-policy-plain h2 {
+  margin-top: 2rem;
+}
 @media (min-width: 640px) {
   .kw-prose .kw-policy-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
