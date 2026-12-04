@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -22,6 +22,8 @@ import { toast } from "sonner";
 import { RiShareForwardFill } from "react-icons/ri";
 import { useLocale, useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
+import { localizePath } from "@/i18n/config";
+import { siteConfig } from "@/config/site";
 import { nameBnFor } from "@/i18n/product";
 
 type Props = {
@@ -74,17 +76,16 @@ export default function ProductDetailsUI({
   const offText = discount
     ? fill(p.off, { v: discount.type === "percentage" ? `${Math.round(discount.value)}%` : `৳${discount.value.toLocaleString("en-US")}` })
     : "";
-  const [currentUrl, setCurrentUrl] = useState("");
+  // The product's clean address for WhatsApp, sharing and copy: no tracking tags (fbclid, utm),
+  // no size or other query, just khushbuwaala.com/product/<slug> (with /bn for Bangla readers)
+  const productUrl = `${siteConfig.url}${localizePath(`/product/${product.slug}`, locale)}`;
 
   // Populate URL safely on client mount to prevent SSR hydration mismatch
-  useEffect(() => {
-    setCurrentUrl(window.location.href);
-  }, []);
 
   // WhatsApp message generation
   const handleWhatsAppOrder = () => {
     const phoneNumber = "8801777152588";
-    const shareUrl = currentUrl || (typeof window !== "undefined" ? window.location.href : "");
+    const shareUrl = productUrl;
     const effectivePrice = discount ? discountedPrice : currentPrice;
     const totalPrice = effectivePrice * quantity;
 
@@ -109,7 +110,7 @@ export default function ProductDetailsUI({
   };
 
   const handleShareClick = async (platform: "native" | "facebook" | "instagram" | "whatsapp") => {
-    const url = currentUrl || (typeof window !== "undefined" ? window.location.href : "");
+    const url = productUrl;
     const title = product?.name || t.common.siteName;
     const shareText = `${fill(p.checkOut, { name: title })}: ${url}`;
 
@@ -158,7 +159,7 @@ export default function ProductDetailsUI({
 
   const handleCopyLink = async () => {
     try {
-      const url = currentUrl || window.location.href;
+      const url = productUrl;
       await navigator.clipboard.writeText(url);
       setCopied(true);
       toast.success(p.linkCopied, { duration: 1000 }); // Toast dismisses after 1s
