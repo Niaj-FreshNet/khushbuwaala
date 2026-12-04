@@ -38,7 +38,7 @@ export function PickCardView({ p, homeVisit, showReasons, compact }: { p: PickCa
 
   return (
     <div className={`flex overflow-hidden rounded-2xl border border-stone-200 bg-white ${compact ? "flex-row" : "flex-row sm:flex-col"}`}>
-      <Link href={`/product/${p.slug}`} className={`relative shrink-0 bg-stone-100 ${compact ? "h-auto w-24" : "h-auto w-28 sm:aspect-square sm:w-full"}`}>
+      <Link href={`/product/${p.slug}`} className={`relative ml-3 mt-3 shrink-0 self-start overflow-hidden rounded-xl bg-stone-100 ${compact ? "h-20 w-20" : "h-28 w-28 sm:m-0 sm:aspect-square sm:h-auto sm:w-full sm:rounded-none"}`}>
         {p.image && <Image src={p.image} alt={p.name} fill sizes="(max-width: 640px) 112px, 240px" className="object-cover" />}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col p-3">
