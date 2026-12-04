@@ -624,7 +624,10 @@ export const en = {
       error: "Something went wrong. Please try again.",
     },
     errName: "Please enter your full name.",
-    errPhone: "Enter a valid 11-digit mobile number.",
+    errPhone: "This mobile number is not valid. Use an 11-digit number that starts with 013 to 019, like 01712345678.",
+    errPhoneEmpty: "Please enter your mobile number. We call it to confirm and deliver your order.",
+    errPhoneDigits: "You entered {n} digits. A mobile number has 11 digits, like 01712345678.",
+    errBillingPhone: "The billing mobile number is not valid. Use 11 digits (01XXXXXXXXX) or leave it empty.",
     errAddress: "Please enter full delivery address.",
     errDistrict: "Please choose your district so we can show the right delivery charge.",
     promoRemoved: "Promo removed",
@@ -846,6 +849,8 @@ export const en = {
     signUpFailed: "Sign-up failed. Please try again.",
     fullName: "Full Name",
     enterFullName: "Enter your full name",
+    mobile: "Mobile Number (optional)",
+    mobileHint: "For order updates and delivery calls. Saved to your profile.",
     confirmPassword: "Confirm Password",
     confirmYourPassword: "Confirm your password",
     agree1: "I agree to the",
@@ -899,6 +904,7 @@ export const en = {
     "Passwords do not match": "Passwords do not match",
     "OTP is required": "OTP is required",
     "OTP must be 6 digits": "OTP must be 6 digits",
+    "Enter a valid mobile number, like 01712345678": "Enter a valid mobile number, like 01712345678",
   } as Record<string, string>,
 
   contact: {

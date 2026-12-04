@@ -7,8 +7,6 @@ import { resetPasswordSchema } from '@/schemas/auth.schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import Link, { useT } from "@/i18n/client"
-import { Eye, EyeOff } from 'lucide-react';
-import { useState } from 'react';
 import AuthLayout from '@/components/Layout/AuthLayout/AuthLayout';
 import FormWrapper from '@/components/ReusableUI/FormWrapper';
 import FormInput from '@/components/ReusableUI/FormInput';
@@ -16,8 +14,6 @@ import { useResetPasswordMutation } from '@/redux/store/api/auth/authApi';
 import { apiErrorMessage } from '@/lib/apiError';
 
 export default function ResetPassword() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [resetPassword] = useResetPasswordMutation();
   const router = useRouter();
   const { token } = useParams();
@@ -43,44 +39,13 @@ export default function ResetPassword() {
         onSubmit={handleSubmit}
         className="space-y-4"
       >
-        <div className="relative">
-          <FormInput
-            name="password"
-            label={a.newPassword}
-            type={showPassword ? 'text' : 'password'}
-            placeholder={a.enterNewPassword}
-            required
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-9 text-gray-400 hover:text-gray-600"
-            aria-label={showPassword ? a.hide : a.show}
-          >
-            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-          </button>
-        </div>
-        <div className="relative">
-          <FormInput
-            name="confirmPassword"
-            label={a.confirmPassword}
-            type={showConfirmPassword ? 'text' : 'password'}
-            placeholder={a.confirmNew}
-            required
-          />
-          <button
-            type="button"
-            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-            className="absolute right-3 top-9 text-gray-400 hover:text-gray-600"
-            aria-label={showConfirmPassword ? a.hide : a.show}
-          >
-            {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-          </button>
-        </div>
+        {/* the eye is built into FormInput */}
+        <FormInput name="password" label={a.newPassword} type="password" placeholder={a.enterNewPassword} required />
+        <FormInput name="confirmPassword" label={a.confirmPassword} type="password" placeholder={a.confirmNew} required />
       </FormWrapper>
       <p className="text-center mt-4 text-sm">
         {a.backTo}{' '}
-        <Link href="/login" className="text-indigo-600 font-semibold hover:underline">
+        <Link href="/login" className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">
           {a.logIn}
         </Link>
       </p>

@@ -1,12 +1,11 @@
 'use client';
 
-import { useState } from 'react';
 import { useLocaleRouter as useRouter } from "@/i18n/client"
 import Link, { useT } from "@/i18n/client"
 import { useForm, FormProvider, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { Eye, EyeOff, Loader2, CheckCircle2 } from 'lucide-react';
+import { Loader2, CheckCircle2 } from 'lucide-react';
 import { z } from 'zod';
 
 import { signUpSchema } from '@/schemas/auth.schema';
@@ -18,8 +17,6 @@ import FormInput from '@/components/ReusableUI/FormInput';
 import { Checkbox } from '@/components/ui/checkbox';
 
 export default function SignUp() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [registerUser, { isLoading }] = useRegisterMutation();
   const router = useRouter();
   const t = useT();
@@ -30,6 +27,7 @@ export default function SignUp() {
     defaultValues: {
       fullName: '',
       email: '',
+      phone: '',
       password: '',
       confirmPassword: '',
       agree: false,
@@ -43,11 +41,11 @@ export default function SignUp() {
   } = methods;
 
   const onSubmit = async (data: z.infer<typeof signUpSchema>) => {
-    const { fullName, email, password } = data;
+    const { fullName, email, phone, password } = data;
     const name = fullName;
 
     try {
-      await registerUser({ name, email, password }).unwrap();
+      await registerUser({ name, email, phone: phone?.trim() || undefined, password }).unwrap();
       toast.success(a.created);
       router.push(`/verify-email?email=${encodeURIComponent(email)}`);
     } catch (error) {
@@ -89,47 +87,18 @@ export default function SignUp() {
               required
             />
 
-            {/* Password */}
-            <div className="relative">
-              <FormInput
-                name="password"
-                label={a.password}
-                type={showPassword ? 'text' : 'password'}
-                placeholder={a.enterPassword}
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                tabIndex={-1}
-                className="absolute right-3.5 top-6.5 sm:top-8.5 text-stone-400 hover:text-stone-700 transition-colors p-1"
-                aria-label={showPassword ? a.hide : a.show}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
+            {/* Mobile: optional for now (no SMS yet); saved to the profile so it never has to be added again */}
+            <FormInput
+              name="phone"
+              label={a.mobile}
+              type="tel"
+              placeholder="01XXXXXXXXX"
+              helperText={a.mobileHint}
+            />
 
-            {/* Confirm Password */}
-            <div className="relative">
-              <FormInput
-                name="confirmPassword"
-                label={a.confirmPassword}
-                type={showConfirmPassword ? 'text' : 'password'}
-                placeholder={a.confirmYourPassword}
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                tabIndex={-1}
-                className="absolute right-3.5 top-6.5 sm:top-8.5 text-stone-400 hover:text-stone-700 transition-colors p-1"
-                aria-label={
-                  showConfirmPassword ? a.hide : a.show
-                }
-              >
-                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
+            {/* Passwords (the eye is built into FormInput) */}
+            <FormInput name="password" label={a.password} type="password" placeholder={a.enterPassword} required />
+            <FormInput name="confirmPassword" label={a.confirmPassword} type="password" placeholder={a.confirmYourPassword} required />
 
             {/* Terms and Conditions Checkbox */}
             <div className="pt-2">
@@ -142,26 +111,26 @@ export default function SignUp() {
                       id="agree"
                       checked={field.value}
                       onCheckedChange={(checked) => field.onChange(checked === true)}
-                      className="h-5.5! min-h-0! py-0 shrink-0 -mt-1 sm:-mt-1 rounded-full border-stone-300 data-[state=checked]:bg-green-500 data-[state=checked]:border-green-500 data-[state=checked]:text-white focus-visible:ring-1 focus-visible:ring-amber-500 cursor-pointer"
+                      className="mt-px h-5! w-5! min-h-0! shrink-0 rounded border-stone-300 data-[state=checked]:bg-emerald-700 data-[state=checked]:border-emerald-700 data-[state=checked]:text-white cursor-pointer"
                     />
                   )}
                 />
 
                 <label
                   htmlFor="agree"
-                  className="text-xs text-stone-600 leading-tight cursor-pointer select-none"
+                  className="text-xs text-stone-600 leading-5 cursor-pointer select-none"
                 >
                   {a.agree1}{' '}
                   <Link
                     href="/terms"
-                    className="text-amber-600 hover:text-amber-700 font-medium hover:underline transition-colors"
+                    className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline transition-colors"
                   >
                     {a.terms}
                   </Link>{' '}
                   {a.and}{' '}
                   <Link
                     href="/privacy"
-                    className="text-amber-600 hover:text-amber-700 font-medium hover:underline transition-colors"
+                    className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline transition-colors"
                   >
                     {a.privacy}
                   </Link>
@@ -169,7 +138,7 @@ export default function SignUp() {
               </div>
 
               {errors.agree && (
-                <p className="text-xs text-rose-500 mt-1 pl-6">
+                <p className="text-xs text-red-500 mt-1 pl-7.5">
                   {t.validation[errors.agree.message as string] ?? (errors.agree.message as string)}
                 </p>
               )}
@@ -201,7 +170,7 @@ export default function SignUp() {
           {a.haveAccount}{' '}
           <Link
             href="/login"
-            className="text-blue-700 hover:text-blue-800 font-semibold hover:underline transition-colors"
+            className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline transition-colors"
           >
             {a.logIn}
           </Link>

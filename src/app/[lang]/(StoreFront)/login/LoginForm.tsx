@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useSearchParams } from "next/navigation"
 import { useLocaleRouter as useRouter } from "@/i18n/client"
 import { useDispatch } from 'react-redux';
@@ -9,7 +8,7 @@ import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { jwtDecode } from 'jwt-decode';
 import { toast } from 'sonner';
-import { Eye, EyeOff, Loader2, ArrowRight } from 'lucide-react';
+import { Loader2, ArrowRight } from 'lucide-react';
 import Cookies from 'js-cookie';
 
 import { loginSchema } from '@/schemas/auth.schema';
@@ -22,7 +21,6 @@ import { setUser } from '@/redux/store/features/auth/authSlice';
 
 export default function LoginForm() {
     const searchParams = useSearchParams();
-    const [showPassword, setShowPassword] = useState(false);
     const [logIn, { isLoading }] = useLogInMutation();
     const router = useRouter();
     const a = useT().auth;
@@ -82,29 +80,19 @@ export default function LoginForm() {
 
                         {/* Password Field */}
                         <div>
-                            <div className="relative">
-                                <FormInput
-                                    name="password"
-                                    label={a.password}
-                                    type={showPassword ? 'text' : 'password'}
-                                    placeholder={a.enterPassword}
-                                    required
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                    tabIndex={-1}
-                                    className="absolute right-3.5 top-6.5 sm:top-8.5 text-stone-400 hover:text-stone-200 transition-colors p-1"
-                                    aria-label={showPassword ? a.hide : a.show}
-                                >
-                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                                </button>
-                            </div>
+                            {/* the eye is built into FormInput */}
+                            <FormInput
+                                name="password"
+                                label={a.password}
+                                type="password"
+                                placeholder={a.enterPassword}
+                                required
+                            />
 
                             <div className="flex justify-end mt-1.5">
                                 <Link
                                     href="/forgot-password"
-                                    className="text-xs font-medium text-orange-600 hover:text-orange-700 hover:underline transition-colors"
+                                    className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline transition-colors"
                                 >
                                     {a.forgot}
                                 </Link>

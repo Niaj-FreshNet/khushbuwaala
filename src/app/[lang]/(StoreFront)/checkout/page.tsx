@@ -47,6 +47,7 @@ import { type CartItem, findCartVariant } from "@/types/cart.types";
 import type { ApiEnvelope, DiscountCheck } from "@/types/order.types";
 import type { CreateOrderPayload } from "@/redux/store/api/order/ordersApi";
 import { apiErrorMessage } from "@/lib/apiError";
+import { mobileDigitCount, toLocalBdMobile } from "@/lib/bdPhone";
 import { rememberPendingPayment } from "@/lib/paymentStatus";
 import Link from "@/i18n/client"
 import { MdArrowOutward } from "react-icons/md";
@@ -178,6 +179,12 @@ export default function CheckoutPage() {
   const [additionalNotes, setAdditionalNotes] = useState("");
   const [agreeToTerms, setAgreeToTerms] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const clearError = (key: string) =>
+    setErrors((e) => {
+      const next = { ...e };
+      delete next[key];
+      return next;
+    });
 
   // --- Auth & Account Autofill ---
   const { user: authUser } = useAuth();
@@ -418,6 +425,7 @@ export default function CheckoutPage() {
 
   const nameRef = useRef<HTMLInputElement | null>(null);
   const phoneRef = useRef<HTMLInputElement | null>(null);
+  const billingPhoneRef = useRef<HTMLInputElement | null>(null);
   const addressRef = useRef<HTMLTextAreaElement | null>(null);
 
   const shippingDedupeRef = useRef<string>("");
@@ -497,8 +505,15 @@ export default function CheckoutPage() {
   const validateForm = () => {
     const nextErrors: Record<string, string> = {};
     if (!name.trim()) nextErrors.name = k.errName;
-    if (contactNumber.replace(/\D/g, "").length < 10)
-      nextErrors.contactNumber = k.errPhone;
+    // A real 11-digit Bangladeshi mobile is required: an order once came in with 10 digits and could not
+    // be confirmed or delivered. Any way of writing it is fine (+880, spaces, dashes, Bangla digits).
+    if (!contactNumber.trim()) nextErrors.contactNumber = k.errPhoneEmpty;
+    else if (!toLocalBdMobile(contactNumber)) {
+      const n = mobileDigitCount(contactNumber);
+      nextErrors.contactNumber = n !== 11 ? k.errPhoneDigits.replace("{n}", String(n)) : k.errPhone;
+    }
+    if (hasDifferentBillingAddress && billingContactNumber.trim() && !toLocalBdMobile(billingContactNumber))
+      nextErrors.billingPhone = k.errBillingPhone;
     if (!address.trim()) nextErrors.address = k.errAddress;
     // The delivery charge depends on the district (৳60 in Dhaka, ৳120 outside). Without one the
     // order went through at the Dhaka rate, wherever it was going. Not asked for when delivery is free.
@@ -506,13 +521,14 @@ export default function CheckoutPage() {
       nextErrors.district = k.errDistrict;
     setErrors(nextErrors);
 
-    const order: Array<keyof typeof nextErrors> = ["name", "contactNumber", "address", "district"];
+    const order: Array<keyof typeof nextErrors> = ["name", "contactNumber", "address", "district", "billingPhone"];
     const firstKey = order.find((k) => nextErrors[k]);
 
     if (firstKey === "name") scrollToField(nameRef.current);
     if (firstKey === "contactNumber") scrollToField(phoneRef.current);
     if (firstKey === "address") scrollToField(addressRef.current);
     if (firstKey === "district") districtRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (firstKey === "billingPhone") scrollToField(billingPhoneRef.current);
 
     return Object.keys(nextErrors).length === 0;
   };
@@ -659,6 +675,9 @@ export default function CheckoutPage() {
 
       setSubmitStep("creating_order");
 
+      // saved as 01XXXXXXXXX however it was typed (validateForm has already checked it)
+      const phone01 = toLocalBdMobile(contactNumber) ?? contactNumber.trim();
+
       let orderId = pendingOrderRef.current?.orderId;
       let payToken = pendingOrderRef.current?.payToken;
 
@@ -710,13 +729,13 @@ export default function CheckoutPage() {
         fbp: getCookie("_fbp") || null,
         fbc: getCookie("_fbc") || null,
 
-          customerInfo: { name, phone: contactNumber, email, address, district: selectedDistrictEn },
-          shippingAddress: { name, phone: contactNumber, email, address, district: selectedDistrictEn },
+          customerInfo: { name, phone: phone01, email, address, district: selectedDistrictEn },
+          shippingAddress: { name, phone: phone01, email, address, district: selectedDistrictEn },
           billingAddress: !hasDifferentBillingAddress
-            ? { name, phone: contactNumber, email, address, district: selectedDistrictEn }
+            ? { name, phone: phone01, email, address, district: selectedDistrictEn }
             : {
               name: billingName || name,
-              phone: billingContactNumber || contactNumber,
+              phone: toLocalBdMobile(billingContactNumber) || phone01,
               address: billingAddress || address,
               district: billingDistrictEn || selectedDistrictEn,
             },
@@ -783,7 +802,19 @@ export default function CheckoutPage() {
     } catch (err) {
       console.error("Order Submission Error:", err);
       setSubmitStep("error");
-      toast.error(apiErrorMessage(err, k.orderFailed));
+      const msg = apiErrorMessage(err, k.orderFailed);
+      // the server names a wrong phone number: show it under that box, not only in a pop-up
+      if (/billing mobile number/i.test(msg)) {
+        setErrors((e) => ({ ...e, billingPhone: k.errBillingPhone }));
+        scrollToField(billingPhoneRef.current);
+        toast.error(k.errBillingPhone);
+      } else if (/mobile number/i.test(msg)) {
+        setErrors((e) => ({ ...e, contactNumber: k.errPhone }));
+        scrollToField(phoneRef.current);
+        toast.error(k.errPhone);
+      } else {
+        toast.error(msg);
+      }
     } finally {
       isSubmittingRef.current = false;
       if (submitStepRef.current !== "redirecting" && submitStepRef.current !== "done") {
@@ -1043,15 +1074,29 @@ export default function CheckoutPage() {
                     <Input
                       ref={phoneRef}
                       placeholder={k.phonePh}
-                      inputMode="numeric"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
                       enterKeyHint="next"
                       value={contactNumber}
+                      aria-invalid={!!errors.contactNumber}
                       onChange={(e) => {
                         userInteractedRef.current.contactNumber = true;
                         const v = e.target.value;
                         setContactNumber(v);
-                        if (v.replace(/\D/g, "").length >= 11) {
+                        if (errors.contactNumber) clearError("contactNumber");
+                        // move on only once the number is complete and valid (+880... is longer than 11 digits)
+                        if (toLocalBdMobile(v)) {
                           addressRef.current?.focus();
+                        }
+                      }}
+                      onBlur={() => {
+                        // show the number the way it will be saved: 01XXXXXXXXX
+                        const clean = toLocalBdMobile(contactNumber);
+                        if (clean && clean !== contactNumber) setContactNumber(clean);
+                        else if (contactNumber.trim() && !clean) {
+                          const n = mobileDigitCount(contactNumber);
+                          setErrors((e) => ({ ...e, contactNumber: n !== 11 ? k.errPhoneDigits.replace("{n}", String(n)) : k.errPhone }));
                         }
                       }}
                       className={cn(
@@ -1224,12 +1269,31 @@ export default function CheckoutPage() {
                         onChange={(e) => setBillingName(e.target.value)}
                         className="h-10 text-xs bg-white placeholder:text-gray-400"
                       />
-                      <Input
-                        placeholder={k.billingPhonePh}
-                        value={billingContactNumber}
-                        onChange={(e) => setBillingContactNumber(e.target.value)}
-                        className="h-10 text-xs bg-white placeholder:text-gray-400"
-                      />
+                      <div>
+                        <Input
+                          ref={billingPhoneRef}
+                          type="tel"
+                          inputMode="tel"
+                          placeholder={k.billingPhonePh}
+                          value={billingContactNumber}
+                          aria-invalid={!!errors.billingPhone}
+                          onChange={(e) => {
+                            setBillingContactNumber(e.target.value);
+                            if (errors.billingPhone) clearError("billingPhone");
+                          }}
+                          onBlur={() => {
+                            const clean = toLocalBdMobile(billingContactNumber);
+                            if (clean && clean !== billingContactNumber) setBillingContactNumber(clean);
+                          }}
+                          className={cn(
+                            "h-10 text-xs bg-white placeholder:text-gray-400",
+                            errors.billingPhone && "border-rose-500 focus-visible:ring-rose-500"
+                          )}
+                        />
+                        {errors.billingPhone && (
+                          <p className="text-[11px] text-rose-600 mt-1 font-medium">{errors.billingPhone}</p>
+                        )}
+                      </div>
                       <textarea
                         rows={2}
                         placeholder={k.billingAddressPh}

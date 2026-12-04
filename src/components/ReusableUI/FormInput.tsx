@@ -1,10 +1,10 @@
 'use client';
 
-import { ChangeEvent, useId } from 'react';
+import { ChangeEvent, useId, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/client';
-import { LucideAlertCircle } from 'lucide-react';
+import { Eye, EyeOff, LucideAlertCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -32,6 +32,7 @@ interface FormInputProps {
     | 'text'
     | 'number'
     | 'email'
+    | 'tel'
     | 'password'
     | 'select'
     | 'file'
@@ -99,7 +100,10 @@ export default function FormInput({
 
   const fieldError = errors[name];
   const hasError = Boolean(fieldError);
-  const validation = useT().validation;
+  const t = useT();
+  const validation = t.validation;
+  // password fields get a show/hide eye, centred on the box itself (not measured from the label)
+  const [reveal, setReveal] = useState(false);
   const rawMsg = typeof fieldError?.message === 'string' ? fieldError.message : undefined;
   // the form rules are written in English; show them in the page's language
   const errorMsg = rawMsg && (validation[rawMsg] ?? rawMsg);
@@ -122,6 +126,38 @@ export default function FormInput({
               </FormLabel>
             )}
 
+            {type === 'password' ? (
+              <div className="relative">
+                <FormControl>
+                  <Input
+                    {...field}
+                    id={id}
+                    type={reveal ? 'text' : 'password'}
+                    placeholder={placeholder}
+                    value={value ?? field.value ?? ''}
+                    disabled={disabled}
+                    onChange={(e) => {
+                      field.onChange(e);
+                      onChange?.(e);
+                    }}
+                    className={cn(
+                      'border border-gray-300 focus:ring-2 focus:ring-orange-500 pr-11',
+                      hasError && 'border-red-500',
+                      inputClassName
+                    )}
+                  />
+                </FormControl>
+                <button
+                  type="button"
+                  onClick={() => setReveal((v) => !v)}
+                  aria-label={reveal ? t.auth.hide : t.auth.show}
+                  aria-pressed={reveal}
+                  className="absolute inset-y-0 right-0 flex min-h-0 w-11 items-center justify-center rounded-r-md text-gray-400 transition-colors hover:text-gray-700 focus-visible:text-gray-700 focus-visible:outline-none"
+                >
+                  {reveal ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+                </button>
+              </div>
+            ) : (
             <FormControl>
               {type === 'select' ? (
                 <Select
@@ -250,6 +286,7 @@ export default function FormInput({
                 />
               )}
             </FormControl>
+            )}
 
             {/* keep your error UI unchanged */}
             <FormMessage className="text-xs text-red-500 flex items-center gap-1">

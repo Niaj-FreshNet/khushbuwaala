@@ -16,7 +16,7 @@ const authApi = baseApi.injectEndpoints({
       invalidatesTags: ['Auth'],
     }),
 
-    register: builder.mutation<ApiEnvelope<unknown>, { name: string; email: string; password: string }>({
+    register: builder.mutation<ApiEnvelope<unknown>, { name: string; email: string; password: string; phone?: string }>({
       query: (formData) => ({
         url: '/auth/register',
         method: 'POST',
