@@ -963,3 +963,17 @@ html[lang="bn"] .font-sans {
 html[lang="bn"] body {
   line-height: 1.6;
 }
+
+/* Blog posts: a wide table scrolls sideways on small phones instead of pushing the page wider */
+.kw-blog-body table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+.kw-blog-body th,
+.kw-blog-body td {
+  border: 1px solid #e5e5e5;
+  min-width: 6.5rem;
+  vertical-align: top;
+}

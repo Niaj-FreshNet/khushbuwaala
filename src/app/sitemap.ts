@@ -3,6 +3,7 @@ import { collections } from "@/config/collections";
 import { FAMILY_PAGES, NOTE_PAGES } from "@/config/scentPages";
 import { siteConfig } from "@/config/site";
 import { apiFetch } from "@/lib/apiFetch";
+import { fetchBlogSlugs } from "@/lib/blog";
 
 const BASE_URL = siteConfig.url;
 const API = process.env.NEXT_PUBLIC_API_URL;
@@ -39,20 +40,6 @@ async function getProducts(): Promise<SitemapProduct[]> {
   return products;
 }
 
-async function getBlogSlugs(): Promise<SitemapProduct[]> {
-  try {
-    const res = await apiFetch(`${API}/blog/get-all-blogs?limit=200`, { next: { revalidate: 3600 } });
-    if (!res.ok) return [];
-    const body = await res.json();
-    const rows = Array.isArray(body?.data?.data) ? body.data.data : Array.isArray(body?.data) ? body.data : [];
-    return rows
-      .filter((b: { slug?: string; isPublish?: boolean }) => b?.slug && b.isPublish !== false)
-      .map((b: { slug: string; updatedAt?: string }) => ({ slug: b.slug, updatedAt: b.updatedAt }));
-  } catch {
-    return [];
-  }
-}
-
 /** Collection pages that currently have products (empty ones are left out until they are stocked). */
 async function getLiveCategoryIds(): Promise<Set<string> | null> {
   try {
@@ -84,7 +71,7 @@ function withBangla(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const [products, blogs, liveCategories] = await Promise.all([getProducts(), getBlogSlugs(), getLiveCategoryIds()]);
+  const [products, blogs, liveCategories] = await Promise.all([getProducts(), fetchBlogSlugs(), getLiveCategoryIds()]);
 
   const collectionPages: MetadataRoute.Sitemap = Object.values(collections)
     .filter((c) => {
@@ -102,7 +89,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: BASE_URL, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${BASE_URL}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     // the journal is listed only while it has published articles
-    ...(blogs.length > 0 ? [{ url: `${BASE_URL}/blog`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.6 }] : []),
+    ...(blogs.length > 0 ? [{ url: `${BASE_URL}/blog`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 }] : []),
     { url: `${BASE_URL}/contact`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
     { url: `${BASE_URL}/track-order`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE_URL}/shipping-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
@@ -119,12 +106,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const blogPages: MetadataRoute.Sitemap = blogs.map((b) => ({
+  // a post with a Bangla version gets both addresses, paired; an English-only post keeps one
+  const blogEntry = (b: { slug: string; updatedAt: string }) => ({
     url: `${BASE_URL}/blog/${b.slug}`,
     lastModified: b.updatedAt ? new Date(b.updatedAt) : now,
-    changeFrequency: "monthly",
-    priority: 0.5,
-  }));
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  });
+  const blogPages: MetadataRoute.Sitemap = [
+    ...withBangla(blogs.filter((b) => b.hasBn).map(blogEntry)),
+    ...blogs.filter((b) => !b.hasBn).map(blogEntry),
+  ];
 
   // scent-family and note landing pages (each has its own wording; thin ones mark themselves noindex)
   const scentPages: MetadataRoute.Sitemap = [
@@ -132,7 +124,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...Object.keys(NOTE_PAGES).map((id) => `${BASE_URL}/notes/${id}`),
   ].map((url) => ({ url, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 }));
 
-  const bilingual = new Set([BASE_URL, `${BASE_URL}/contact`, `${BASE_URL}/track-order`]);
+  const bilingual = new Set([BASE_URL, `${BASE_URL}/contact`, `${BASE_URL}/track-order`, ...(blogs.some((b) => b.hasBn) ? [`${BASE_URL}/blog`] : [])]);
   return [
     ...withBangla(staticPages.filter((e) => bilingual.has(e.url))),
     ...staticPages.filter((e) => !bilingual.has(e.url)),

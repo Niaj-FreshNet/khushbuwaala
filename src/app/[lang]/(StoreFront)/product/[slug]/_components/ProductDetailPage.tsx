@@ -8,6 +8,7 @@ import { ProductSelectionProvider } from "@/context/ProductSelectionContext";
 import { IProduct, IProductResponse } from "@/types/product.types";
 import mapProductResponseToProduct from "@/lib/Functions/ClientFn";
 import { Suspense } from "react";
+import ProductArticles from "@/components/Modules/Blog/ProductArticles";
 import SimilarScents from "@/components/Modules/Product/SimilarScents";
 import ScentProfile, { type ProductProfile } from "@/components/Modules/Product/ScentProfile";
 import WishlistButton from "@/components/Modules/Product/WishlistButton";
@@ -179,6 +180,9 @@ export default function ProductDetailPage({ product, locale }: IProductResponseP
                         <div className="relative max-w-7xl mx-auto">
                             <Suspense fallback={<RelatedProductsLoading />}>
                                 <SimilarScents slug={product.slug} name={product.name} familyId={profile?.mainFamilies?.[0]?.id} familyBn={(profile?.mainFamilies?.[0] as { labelBn?: string } | undefined)?.labelBn} locale={locale} />
+                            </Suspense>
+                            <Suspense fallback={null}>
+                                <ProductArticles slug={product.slug} name={product.name} locale={locale} />
                             </Suspense>
                         </div>
                     </section>
