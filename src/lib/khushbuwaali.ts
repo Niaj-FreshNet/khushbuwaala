@@ -99,12 +99,13 @@ export type ChatMessage = {
   blogs?: BlogLink[];
 };
 export type KwConfig =
-  | { open: false; name: string }
+  | { open: false; name: string; nameBn?: string }
   | {
       open: true;
       preview: boolean;
       live: boolean;
       name: string;
+      nameBn?: string;
       signedIn: boolean;
       products: number;
       verifiedProducts: number;
@@ -112,14 +113,16 @@ export type KwConfig =
       vocab: { families: Word[]; occasions: Word[]; seasons: { key: string; bn: string }[] };
     };
 export type HomeOptions =
-  | { open: false; name: string }
+  | { open: false; name: string; nameBn?: string }
   | {
       open: true;
       preview: boolean;
       name: string;
+      nameBn?: string;
       fee: number;
       regularFee: number;
       feeNote: string;
+      feeNoteBn?: string;
       maxTryItems: number;
       areas: string[];
       days: { date: string; weekday: number; slots: { slot: string; open: boolean }[] }[];
@@ -164,3 +167,22 @@ export function loadConfig(): Promise<KwConfig | null> {
   if (!configOnce) configOnce = kwApi<KwConfig>("/consultant/config").catch(() => null);
   return configOnce;
 }
+
+/** The service's name for the page language (the Bangla one when it is set). */
+export const localName = (c: { name: string; nameBn?: string }, locale: string) => (locale === "bn" && c.nameBn ? c.nameBn : c.name);
+
+/** The last choice in the area list: somewhere in the city that is not listed (the address says where). */
+export const OTHER_AREA = "Other area in Dhaka city";
+
+/** A visit time window like "17:00-19:00" in words: "5pm - 7pm", or in Bangla "বিকাল ৫টা - সন্ধ্যা ৭টা". */
+export const slotWords = (slot: string, locale: string) => {
+  const one = (hm: string) => {
+    const [h, m] = hm.split(":").map(Number);
+    const h12 = ((h + 11) % 12) + 1;
+    if (locale !== "bn") return `${h12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`;
+    const part = h < 5 ? "রাত" : h < 12 ? "সকাল" : h < 15 ? "দুপুর" : h < 18 ? "বিকাল" : h < 20 ? "সন্ধ্যা" : "রাত";
+    const digits = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
+    return `${part} ${digits(h12)}${m ? `:${digits(m).padStart(2, "০")}` : ""}টা`;
+  };
+  return `${one(slot.slice(0, 5))} - ${one(slot.slice(6))}`;
+};

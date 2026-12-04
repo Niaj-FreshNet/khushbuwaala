@@ -7,7 +7,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Link, { useLocale, useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
 import { ArrowLeft, Loader2, RotateCcw, SendHorizonal, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
-import { kwApi, KwApiError, visitorId, type ChatMessage, type KwConfig, type PickCard } from "@/lib/khushbuwaali";
+import { kwApi, KwApiError, visitorId, type ChatMessage, type KwConfig, type PickCard, localName } from "@/lib/khushbuwaali";
 import { PickCardView, HomeVisitCta } from "./PickCardView";
 import { siteConfig } from "@/config/site";
 
@@ -109,7 +109,7 @@ export default function KhushbuwaaliGuide() {
   const [rated, setRated] = useState<Record<string, number>>({});
   const endRef = useRef<HTMLDivElement>(null);
 
-  const name = config && config !== "failed" ? config.name : "Khushbuwaala";
+  const name = config && config !== "failed" ? localName(config, locale) : locale === "bn" ? "খুশবুওয়ালা" : "Khushbuwaala";
 
   // config first, then the visitor's last chat (to continue where they left off)
   useEffect(() => {
@@ -466,7 +466,13 @@ export default function KhushbuwaaliGuide() {
           {current.hint && <p className="mt-0.5 text-sm text-stone-500">{current.hint}</p>}
           <div className="mt-4">{current.body}</div>
           {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
-          <div className="mt-6 flex items-center justify-end gap-2">
+          <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+            {/* after the main questions the rest are extras: the visitor can see picks straight away */}
+            {!last && step >= 4 && (
+              <button type="button" disabled={busy} onClick={() => runQuiz(answers)} className="mr-auto h-11 text-sm font-semibold text-emerald-800 underline-offset-2 hover:underline disabled:opacity-60">
+                {t.quizNow}
+              </button>
+            )}
             {!last && !current.single && (
               <button type="button" onClick={() => setStep((s) => s + 1)} className="h-11 rounded-full px-4 text-sm font-semibold text-stone-600">
                 {t.skip}
@@ -523,6 +529,19 @@ export default function KhushbuwaaliGuide() {
           )}
 
           <section className="mt-6">
+            {!picks && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAnswers(EMPTY);
+                  setStep(0);
+                  setStage("quiz");
+                }}
+                className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-emerald-700 px-4 text-sm font-semibold text-emerald-800"
+              >
+                <Sparkles className="h-4 w-4" /> {t.takeQuiz}
+              </button>
+            )}
             <h2 className="text-lg font-bold text-stone-900">{fill(t.chatTitle, { name })}</h2>
             <div className="mt-3 space-y-4">
               {messages.map((m) =>

@@ -9,7 +9,7 @@ import { siteConfig } from "@/config/site";
 import { toLocalBdMobile } from "@/lib/bdPhone";
 import { useAppSelector } from "@/redux/store/hooks";
 import { CheckCircle2, Home, Loader2, Sparkles, X } from "lucide-react";
-import { kwApi, KwApiError, readTryList, saveTryList, visitorId, type HomeOptions, type TryItem } from "@/lib/khushbuwaali";
+import { kwApi, KwApiError, localName, OTHER_AREA, readTryList, saveTryList, slotWords, visitorId, type HomeOptions, type TryItem } from "@/lib/khushbuwaali";
 
 type Done = { ref: number | string; date: string; slot: string; feeCharged: number };
 
@@ -21,6 +21,7 @@ export default function HomeVisitBooking() {
   const [tryList, setTryList] = useState<TryItem[]>([]);
   const [form, setForm] = useState({ name: "", phone: "", area: "", address: "", date: "", slot: "", surprise: true, note: "" });
   const [problems, setProblems] = useState<string[]>([]);
+  const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
 
@@ -46,14 +47,7 @@ export default function HomeVisitBooking() {
     const fmt = new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
     return (ymd: string, i: number) => (i === 0 && opts && opts !== "failed" && opts.open && opts.days[0]?.date === ymd ? t.today : fmt.format(new Date(`${ymd}T00:00:00Z`)));
   }, [locale, opts, t.today]);
-  const slotName = (slot: string) => {
-    const f = (hm: string) => {
-      const [h, m] = hm.split(":").map(Number);
-      const h12 = ((h + 11) % 12) + 1;
-      return `${h12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`;
-    };
-    return `${f(slot.slice(0, 5))} - ${f(slot.slice(6))}`;
-  };
+  const slotName = (slot: string) => slotWords(slot, locale);
 
   if (opts === null) {
     return (
@@ -79,21 +73,36 @@ export default function HomeVisitBooking() {
   const day = o.days.find((d) => d.date === form.date);
   const set = (k: keyof typeof form, v: string | boolean) => setForm((f) => ({ ...f, [k]: v }));
 
+  // which fields still need something (shown in red after the first try)
+  const bad = {
+    slot: !form.date || !form.slot,
+    name: form.name.trim().length < 2,
+    phone: !toLocalBdMobile(form.phone),
+    area: !form.area,
+    address: form.address.trim().length < 6,
+  };
   const check = () => {
     const p: string[] = [];
-    if (form.name.trim().length < 2) p.push(t.fixName);
-    if (!toLocalBdMobile(form.phone)) p.push(t.fixPhone);
-    if (!form.area) p.push(t.fixArea);
-    if (form.address.trim().length < 6) p.push(t.fixAddress);
-    if (!form.date || !form.slot) p.push(t.fixSlot);
+    if (bad.slot) p.push(t.fixSlot);
+    if (bad.name) p.push(t.fixName);
+    if (bad.phone) p.push(t.fixPhone);
+    if (bad.area) p.push(t.fixArea);
+    if (bad.address) p.push(t.fixAddress);
     return p;
   };
+  const red = (k: keyof typeof bad) => (tried && bad[k] ? " border-red-400 bg-red-50/40" : "");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const p = check();
+    setTried(true);
     setProblems(p);
-    if (p.length) return;
+    if (p.length) {
+      // take the customer to the first thing to fix
+      const first = (Object.keys(bad) as (keyof typeof bad)[]).find((k) => bad[k]);
+      document.getElementById(`hv-${first}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     setSending(true);
     try {
       const r = await kwApi<Done>("/home-visits", {
@@ -151,7 +160,7 @@ export default function HomeVisitBooking() {
       )}
       <section className="rounded-3xl bg-gradient-to-br from-stone-900 to-emerald-900 px-5 py-7 text-white sm:px-8">
         <p className="text-3xl">🏠</p>
-        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{fill(t.homeTitle, { name: o.name })}</h1>
+        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{fill(t.homeTitle, { name: localName(o, locale) })}</h1>
         <p className="mt-2 text-[15px] text-emerald-50">{t.homeText}</p>
         <ol className="mt-4 grid gap-2 text-sm sm:grid-cols-3">
           {[t.how1, t.how2, t.how3].map((s, i) => (
@@ -166,7 +175,9 @@ export default function HomeVisitBooking() {
             <>
               <strong className="text-amber-300">{t.feeFree}</strong>
               {o.regularFee > 0 && <span className="ml-2 text-emerald-100 line-through">{fill(t.feeRegular, { n: o.regularFee })}</span>}
-              {o.feeNote && <span className="ml-2 text-emerald-100">({o.feeNote})</span>}
+              {(locale === "bn" && o.feeNoteBn ? o.feeNoteBn : o.feeNote) && (
+                <span className="ml-2 text-emerald-100">({locale === "bn" && o.feeNoteBn ? o.feeNoteBn : o.feeNote})</span>
+              )}
             </>
           ) : (
             <strong className="text-amber-300">{fill(t.feeAmount, { n: o.fee })}</strong>
@@ -214,8 +225,8 @@ export default function HomeVisitBooking() {
         </section>
 
         {/* day and time */}
-        <section>
-          <h2 className="font-semibold text-stone-900">{t.day}</h2>
+        <section id="hv-slot">
+          <h2 className={`font-semibold ${tried && bad.slot ? "text-red-700" : "text-stone-900"}`}>{t.day}</h2>
           {o.days.length === 0 ? (
             <p className="mt-1 text-sm text-stone-600">{t.noSlots}</p>
           ) : (
@@ -263,19 +274,19 @@ export default function HomeVisitBooking() {
         <section className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm font-medium text-stone-800">
             {t.yourName}
-            <input value={form.name} onChange={(e) => set("name", e.target.value.slice(0, 60))} autoComplete="name" className={`mt-1 ${input}`} />
+            <input id="hv-name" value={form.name} onChange={(e) => set("name", e.target.value.slice(0, 60))} autoComplete="name" aria-invalid={tried && bad.name} className={`mt-1 ${input}${red("name")}`} />
           </label>
           <label className="block text-sm font-medium text-stone-800">
             {t.phone}
-            <input value={form.phone} onChange={(e) => set("phone", e.target.value.slice(0, 20))} inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" className={`mt-1 ${input}`} />
+            <input id="hv-phone" type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value.slice(0, 20))} inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" aria-invalid={tried && bad.phone} className={`mt-1 ${input}${red("phone")}`} />
           </label>
           <label className="block text-sm font-medium text-stone-800 sm:col-span-2">
             {t.area}
-            <select value={form.area} onChange={(e) => set("area", e.target.value)} className={`mt-1 ${input}`}>
+            <select id="hv-area" value={form.area} onChange={(e) => set("area", e.target.value)} aria-invalid={tried && bad.area} className={`mt-1 ${input}${red("area")}`}>
               <option value="">{t.pickArea}</option>
               {o.areas.map((a) => (
                 <option key={a} value={a}>
-                  {a}
+                  {a === OTHER_AREA ? t.otherArea : a}
                 </option>
               ))}
             </select>
@@ -284,12 +295,14 @@ export default function HomeVisitBooking() {
           <label className="block text-sm font-medium text-stone-800 sm:col-span-2">
             {t.address}
             <textarea
+              id="hv-address"
+              aria-invalid={tried && bad.address}
               value={form.address}
               onChange={(e) => set("address", e.target.value.slice(0, 300))}
               rows={2}
               autoComplete="street-address"
               placeholder={t.addressPlaceholder}
-              className="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-3 text-base outline-none focus:border-emerald-700"
+              className={`mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-3 text-base outline-none focus:border-emerald-700${red("address")}`}
             />
           </label>
           <label className="block text-sm font-medium text-stone-800 sm:col-span-2">
