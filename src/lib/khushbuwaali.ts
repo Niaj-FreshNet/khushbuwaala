@@ -1,4 +1,4 @@
-// Khushbuwaali (the scent guide) and Khushbuwaali at Home: small helpers shared by the two pages and the
+// The Khushbuwaala scent guide and Khushbuwaala at Home: small helpers shared by the two pages and the
 // entry buttons. While the services are not live, the backend answers only admins or a request carrying
 // the preview key; opening any page once with ?preview=KEY keeps the key on this device.
 

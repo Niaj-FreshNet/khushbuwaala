@@ -1,6 +1,6 @@
 "use client";
 
-// The way into Khushbuwaali from a product page: "Not sure? Ask Khushbuwaali" and, when home visits are
+// The way into the scent guide from a product page: "Not sure? Ask Khushbuwaala" and, when home visits are
 // open, "Try at home" (adds this product to the try list). Shows nothing while the services are closed
 // for this visitor (not live and no preview key), so it can sit on every product page safely.
 import { useEffect, useState } from "react";
@@ -26,7 +26,7 @@ export default function KhushbuwaaliEntry({ slug, name }: { slug: string; name: 
   return (
     <div className="mb-2.5 flex flex-wrap gap-2">
       <Link
-        href="/khushbuwaali"
+        href="/scent-guide"
         className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-[13px] font-semibold text-emerald-900"
       >
         <Sparkles className="h-4 w-4 shrink-0" /> <span className="truncate">{t.entryAsk}</span>
@@ -44,7 +44,7 @@ export default function KhushbuwaaliEntry({ slug, name }: { slug: string; name: 
         </button>
       )}
       {inList && config.homeVisit && (
-        <Link href="/khushbuwaali/at-home" className="inline-flex h-10 items-center px-1 text-[13px] font-semibold text-emerald-800 underline underline-offset-2">
+        <Link href="/try-at-home" className="inline-flex h-10 items-center px-1 text-[13px] font-semibold text-emerald-800 underline underline-offset-2">
           {t.homeCtaButton}
         </Link>
       )}

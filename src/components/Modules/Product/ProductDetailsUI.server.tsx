@@ -476,7 +476,7 @@ export default function ProductDetailsUI({
         </Button>
       </div>
 
-      {/* Khushbuwaali: only shows while the guide is open for this visitor */}
+      {/* Scent guide entry: only shows while the guide is open for this visitor */}
       {product.slug && <KhushbuwaaliEntry slug={product.slug} name={product.name || product.slug} />}
 
       {/* Trust Indicators */}

@@ -1,6 +1,6 @@
 "use client";
 
-// A product Khushbuwaali suggests: picture, price from, why it fits, and three ways on: the product page
+// A product the scent guide suggests: picture, price from, why it fits, and three ways on: the product page
 // (to buy), the home-visit try list, and WhatsApp.
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -104,7 +104,7 @@ export function HomeVisitCta() {
         <p className="font-semibold text-stone-900">🏠 {t.homeCtaTitle}</p>
         <p className="mt-0.5 text-sm text-stone-700">{t.homeCtaText}</p>
       </div>
-      <Link href="/khushbuwaali/at-home" className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-stone-900 px-5 text-sm font-semibold text-white">
+      <Link href="/try-at-home" className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-stone-900 px-5 text-sm font-semibold text-white">
         {t.homeCtaButton}
         {list.length > 0 && <span className="ml-2 rounded-full bg-white/20 px-2 text-[12px]">{list.length}</span>}
       </Link>

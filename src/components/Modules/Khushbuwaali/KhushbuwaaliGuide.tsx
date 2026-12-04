@@ -1,6 +1,6 @@
 "use client";
 
-// Khushbuwaali, the scent guide: a one-minute tap quiz picks from the shop's shelf by fixed rules, then the
+// The Khushbuwaala scent guide: a one-minute tap quiz picks from the shop's shelf by fixed rules, then the
 // visitor can ask the AI anything. Guests are welcome; after a few answers they are invited once to sign
 // in, and at the daily guest limit they must. Products are bought on their own pages (no cart here).
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
@@ -109,7 +109,7 @@ export default function KhushbuwaaliGuide() {
   const [rated, setRated] = useState<Record<string, number>>({});
   const endRef = useRef<HTMLDivElement>(null);
 
-  const name = config && config !== "failed" ? config.name : "Khushbuwaali";
+  const name = config && config !== "failed" ? config.name : "Khushbuwaala";
 
   // config first, then the visitor's last chat (to continue where they left off)
   useEffect(() => {
@@ -151,7 +151,7 @@ export default function KhushbuwaaliGuide() {
     try {
       const r = await kwApi<{ chatId: string | null; picks: PickCard[] }>("/consultant/quiz", {
         method: "POST",
-        body: { visitorId: visitorId(), answers: a, lang: locale, page: "khushbuwaali" },
+        body: { visitorId: visitorId(), answers: a, lang: locale, page: "scent-guide" },
       });
       setPicks(r.picks);
       try {
@@ -183,7 +183,7 @@ export default function KhushbuwaaliGuide() {
       try {
         const r = await kwApi<{ chatId: string | null; nudgeSignIn?: boolean; mustSignIn?: boolean; limitReached?: boolean; messages: ChatMessage[] }>("/consultant/chat", {
           method: "POST",
-          body: { visitorId: visitorId(), chatId: chatId ?? undefined, text: q, lang: locale, page: "khushbuwaali" },
+          body: { visitorId: visitorId(), chatId: chatId ?? undefined, text: q, lang: locale, page: "scent-guide" },
         });
         if (r.chatId) setChatId(r.chatId);
         if (r.mustSignIn || r.limitReached) {
@@ -584,7 +584,7 @@ export default function KhushbuwaaliGuide() {
                   <p className="font-semibold text-emerald-900">{t.nudgeTitle}</p>
                   <p className="mt-1 text-sm text-emerald-900/80">{t.nudgeText}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <Link href="/login?redirect=/khushbuwaali" className="inline-flex h-10 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white">{t.signIn}</Link>
+                    <Link href="/login?redirect=/scent-guide" className="inline-flex h-10 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white">{t.signIn}</Link>
                     <Link href="/sign-up" className="inline-flex h-10 items-center rounded-full border border-emerald-700 px-5 text-sm font-semibold text-emerald-800">{t.signUp}</Link>
                     <button type="button" onClick={() => setNudge(false)} className="h-10 px-3 text-sm font-medium text-stone-600">{t.later}</button>
                   </div>
@@ -595,7 +595,7 @@ export default function KhushbuwaaliGuide() {
                   <p>{blocked === "signin" ? t.mustSignIn : t.limitReached}</p>
                   {blocked === "signin" && (
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <Link href="/login?redirect=/khushbuwaali" className="inline-flex h-10 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white">{t.signIn}</Link>
+                      <Link href="/login?redirect=/scent-guide" className="inline-flex h-10 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white">{t.signIn}</Link>
                       <Link href="/sign-up" className="inline-flex h-10 items-center rounded-full border border-emerald-700 px-5 text-sm font-semibold text-emerald-800">{t.signUp}</Link>
                     </div>
                   )}

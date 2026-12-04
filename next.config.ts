@@ -46,6 +46,11 @@ const nextConfig: NextConfig = {
       { source: "/artificialOud/:slug", destination: "/product/:slug", permanent: true },
       { source: "/inspiredPerfumeOil/:slug", destination: "/product/:slug", permanent: true },
       { source: "/naturalAttar/:slug", destination: "/product/:slug", permanent: true },
+      // The scent guide's first preview addresses (renamed 2026-12-05 to "Khushbuwaala"); the preview key carries over.
+      { source: "/khushbuwaali/at-home", destination: "/try-at-home", permanent: false },
+      { source: "/khushbuwaali", destination: "/scent-guide", permanent: false },
+      { source: "/bn/khushbuwaali/at-home", destination: "/bn/try-at-home", permanent: false },
+      { source: "/bn/khushbuwaali", destination: "/bn/scent-guide", permanent: false },
     ];
   },
 };

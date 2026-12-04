@@ -1,6 +1,6 @@
 "use client";
 
-// Khushbuwaali at Home: a visitor inside Dhaka city asks for a visit. Nothing is paid here: the shop calls
+// Khushbuwaala at Home: a visitor inside Dhaka city asks for a visit. Nothing is paid here: the shop calls
 // to confirm, and the visit fee (if any) is paid together with whatever the customer buys.
 import { useEffect, useMemo, useState } from "react";
 import Link, { useLocale, useT } from "@/i18n/client";
@@ -202,7 +202,7 @@ export default function HomeVisitBooking() {
               ))}
             </ul>
           )}
-          <Link href="/khushbuwaali" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-emerald-800">
+          <Link href="/scent-guide" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-emerald-800">
             <Sparkles className="h-4 w-4" /> {t.addMore}
           </Link>
           {tryList.length > 0 && (
