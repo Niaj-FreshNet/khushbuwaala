@@ -1,131 +1,32 @@
-import type { Metadata } from "next";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Metadata } from "next"
+import PolicyPage from "@/components/Policy/PolicyPage"
+import { getPolicyPage } from "@/lib/policyPages"
+import { absoluteUrl, languageAlternates, ogLocale, pageLang } from "@/i18n/server"
 
-export const metadata: Metadata = {
-  title: "Refund & Exchange Policy",
-  description:
-    "Read Khushbuwaala's Return, Refund & Exchange Policy including eligibility, non-returnable items, and return process.",
-};
+// The text is edited in admin → Website → Policy pages (Super Admin) and shows here within about
+// 2 minutes. If the shop cannot reach the API it shows the built-in text (src/lib/policyPages.defaults.ts).
+export const revalidate = 120
 
-export default function RefundPolicy() {
-  return (
-    <div className="bg-gray-50 py-8 sm:py-12">
-      <div className="container mx-auto px-4 max-w-4xl">
-        <Card className="border-gray-100 shadow-sm">
-          <CardHeader className="text-center">
-            <CardTitle role="heading" aria-level={1} className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-              Refund &amp; Exchange Policy
-            </CardTitle>
-          </CardHeader>
+const SLUG = "refund-policy"
 
-          <CardContent className="kw-prose">
-            <p>
-              At <strong>Khushbuwaala</strong>, customer satisfaction is our top priority.
-              If you face any issue with your order, we are here to help. Please read
-              our Return &amp; Exchange Policy carefully before making a purchase.
-            </p>
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { locale } = await pageLang(params)
+  const { content, translated } = await getPolicyPage(SLUG, locale)
+  return {
+    title: content.seoTitle || content.title,
+    description: content.seoDescription,
+    // a Bangla copy that still shows the English text points Google to the English page
+    alternates: languageAlternates("/refund-policy", locale, translated),
+    openGraph: {
+      title: content.seoTitle || content.title,
+      description: content.seoDescription,
+      url: absoluteUrl("/refund-policy", translated ? locale : "en"),
+      ...ogLocale(locale),
+    },
+  }
+}
 
-            <h2>Exchange &amp; Return Window</h2>
-            <p>
-              You may apply for exchange or return within{" "}
-              <strong>7 days</strong> of receiving the product.
-            </p>
-
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-              <p className="m-0 font-semibold text-amber-900">
-                RETURN AND EXCHANGE ARE NOT AVAILABLE DURING DISCOUNT CAMPAIGNS
-                UNLESS STATED.
-              </p>
-            </div>
-
-            <h2>Eligibility for Return or Exchange</h2>
-            <p>
-              Due to the nature of perfumes and attars, we follow strict hygiene
-              and quality standards.
-            </p>
-
-            <ul>
-              <li>
-                Product must be <strong>unused</strong> (testing allowed)
-              </li>
-              <li>
-                You must notify us within <strong>48 hours</strong> of receiving
-                the product
-              </li>
-              <li>Requests made after this time may not be accepted</li>
-              <li>
-                Original packaging, tags, barcode, and receipt required
-              </li>
-              <li>
-                Product must be received first —{" "}
-                <strong>no instant exchange/refund</strong> with delivery agent
-              </li>
-            </ul>
-
-            <h2>Lost Receipt / Packaging?</h2>
-            <p>
-              We may verify your order via your registered phone number. Inner
-              packaging is mandatory for any return or exchange request.
-            </p>
-
-            <h2>Non-Returnable Items</h2>
-            <p>The following items are non-returnable and non-refundable:</p>
-            <ul>
-              <li>Opened or used perfumes / attars</li>
-              <li>Sample items</li>
-              <li>Discounted or clearance items</li>
-              <li>Gift items (unless damaged or incorrect)</li>
-            </ul>
-
-            <h2>Return Process</h2>
-            <p>To request a return or exchange:</p>
-            <ul>
-              <li>Contact us via WhatsApp, phone, or email</li>
-              <li>Share your order number</li>
-              <li>Provide clear photos or video showing the issue</li>
-              <li>Wait for our confirmation before sending the product back</li>
-            </ul>
-
-            <p className="font-semibold text-red-600">
-              Unauthorized returns will not be accepted.
-            </p>
-
-            <div className="border-t pt-6 mt-8">
-              <h2>Contact Us</h2>
-              <p>
-                <strong>Phone / WhatsApp:</strong>{" "}
-                <a
-                  href="tel:+8801777152588"
-                  className="text-blue-600 hover:underline"
-                >
-                  +8801777152588
-                </a>
-                ,{" "}
-                <a
-                  href="tel:+8801777152588"
-                  className="text-blue-600 hover:underline"
-                >
-                  +8801777152588
-                </a>
-                <br />
-                <strong>Email:</strong>{" "}
-                <a
-                  href="mailto:khushbuwaala@gmail.com"
-                  className="text-blue-600 hover:underline"
-                >
-                  khushbuwaala@gmail.com
-                </a>
-              </p>
-
-              <p className="mt-4 text-sm text-gray-600">
-                <strong>Khushbuwaala</strong>
-                <br />
-                Authentic scents. Honest service. Customer-first experience.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  );
+export default async function RefundPolicy({ params }: { params: Promise<{ lang: string }> }) {
+  const { locale } = await pageLang(params)
+  return <PolicyPage slug={SLUG} page={await getPolicyPage(SLUG, locale)} />
 }
