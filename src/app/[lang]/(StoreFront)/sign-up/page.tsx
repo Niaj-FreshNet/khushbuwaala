@@ -15,6 +15,8 @@ import type { FieldErrors } from 'react-hook-form';
 import AuthLayout from '@/components/Layout/AuthLayout/AuthLayout';
 import FormInput from '@/components/ReusableUI/FormInput';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Suspense } from 'react';
+import SocialSignIn from '@/components/Modules/Auth/SocialSignIn';
 
 export default function SignUp() {
   const [registerUser, { isLoading }] = useRegisterMutation();
@@ -63,6 +65,11 @@ export default function SignUp() {
   return (
     <AuthLayout title={a.createAccount}>
       <div className="w-full max-w-md mx-auto">
+        <div className="mb-5">
+          <Suspense fallback={null}>
+            <SocialSignIn />
+          </Suspense>
+        </div>
         <FormProvider {...methods}>
           <form
             onSubmit={handleSubmit(onSubmit, onInvalid)}

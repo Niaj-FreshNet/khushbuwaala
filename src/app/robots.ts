@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next";
 
-const PRIVATE = ["/cart", "/checkout", "/thank-you", "/orders", "/my-account", "/wishlist", "/login", "/sign-up"];
+const PRIVATE = ["/cart", "/checkout", "/thank-you", "/orders", "/my-account", "/wishlist", "/login", "/sign-up", "/auth"];
 
 export default function robots(): MetadataRoute.Robots {
     return {

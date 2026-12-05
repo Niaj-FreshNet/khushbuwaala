@@ -210,7 +210,8 @@ export default function ProfileClient() {
         if (currentUser) {
             setProfileForm({
                 name: currentUser.name || "",
-                email: currentUser.email || "",
+                // accounts made with Facebook without an email have a stand-in address: show an empty box
+                email: currentUser.email?.endsWith(".invalid") ? "" : currentUser.email || "",
                 phone: currentUser.phone || currentUser.contact || "",
                 address: currentUser.address || "",
                 district: currentUser.district || "",
@@ -631,7 +632,7 @@ export default function ProfileClient() {
                                     </span>
                                 </div>
                                 <p className="text-[11px] text-gray-500 truncate flex items-center gap-1">
-                                    <Mail className="w-3 h-3 text-gray-400 shrink-0" /> {currentUser?.email || k.noEmail}
+                                    <Mail className="w-3 h-3 text-gray-400 shrink-0" /> {(currentUser?.email && !currentUser.email.endsWith(".invalid") ? currentUser.email : "") || k.noEmail}
                                 </p>
                                 {(currentUser?.phone || currentUser?.contact) && (
                                     <p className="text-[11px] text-gray-500 truncate flex items-center gap-1">

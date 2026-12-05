@@ -18,6 +18,7 @@ import FormInput from '@/components/ReusableUI/FormInput';
 import { useLogInMutation } from '@/redux/store/api/auth/authApi';
 import { apiErrorMessage } from '@/lib/apiError';
 import { setUser } from '@/redux/store/features/auth/authSlice';
+import SocialSignIn from '@/components/Modules/Auth/SocialSignIn';
 
 export default function LoginForm() {
     const searchParams = useSearchParams();
@@ -63,6 +64,9 @@ export default function LoginForm() {
     return (
         <AuthLayout title={a.welcome}>
             <div className="w-full max-w-md mx-auto">
+                <div className="mb-5">
+                    <SocialSignIn />
+                </div>
                 <FormProvider {...methods}>
                     <form
                         onSubmit={methods.handleSubmit(handleSubmit)}
@@ -124,7 +128,7 @@ export default function LoginForm() {
                 <p className="text-center mt-6 text-sm text-stone-400">
                     {a.noAccount}{' '}
                     <Link
-                        href="/sign-up"
+                        href={redirect ? `/sign-up?redirect=${encodeURIComponent(redirect)}` : "/sign-up"}
                         className="text-gray-900 hover:text-black font-semibold hover:underline transition-colors"
                     >
                         {a.createAccount}
