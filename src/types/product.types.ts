@@ -95,6 +95,8 @@ export interface IProduct {
   maxPrice: number;
   totalStock: number;
   inStock: boolean;
+  /** Shows its stock to customers and has run out: still for sale, ships later. */
+  isPreOrder?: boolean;
 
   createdAt: string;
   updatedAt: string;
@@ -189,6 +191,8 @@ export interface IProductResponse {
   maxPrice: number;
   totalStock: number;
   inStock: boolean;
+  /** Shows its stock to customers and has run out: still for sale, ships later. */
+  isPreOrder?: boolean;
 
   createdAt: Date;
   updatedAt: Date;
@@ -253,4 +257,6 @@ export type ProductCardProduct = {
   families?: string[];
   accords?: string[];
   fragrances?: { id: string; name: string }[];
+  /** Run out, still for sale, ships later */
+  isPreOrder?: boolean;
 };

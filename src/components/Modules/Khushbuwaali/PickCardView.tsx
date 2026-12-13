@@ -9,6 +9,7 @@ import { fill } from "@/i18n/format";
 import { localizePath } from "@/i18n/config";
 import { siteConfig } from "@/config/site";
 import { Check, Home, MessageCircle } from "lucide-react";
+import { PreOrderLine } from "@/components/ReusableUI/PreOrder";
 import { readTryList, toggleTry, type PickCard } from "@/lib/khushbuwaali";
 
 /** Whether a product is on the try list, kept in step across cards and pages. */
@@ -52,6 +53,7 @@ export function PickCardView({ p, homeVisit, showReasons, compact }: { p: PickCa
           {locale === "bn" ? p.family.bn : p.family.en}
           {p.accords.length > 0 && <span className="text-stone-500">, {p.accords.slice(0, 2).map((a) => (locale === "bn" ? a.bn : a.en)).join(", ")}</span>}
         </p>
+        <PreOrderLine show={p.isPreOrder} className="mt-1.5" />
         {reasons.length > 0 && (
           <ul className="mt-2 space-y-0.5 text-[12px] text-stone-600">
             {reasons.slice(0, 3).map((r) => (

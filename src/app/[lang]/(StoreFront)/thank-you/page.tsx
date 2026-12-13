@@ -28,6 +28,7 @@ import StoreContainer from "@/components/Layout/StoreContainer";
 import { kwPushPurchase } from "@/lib/Analytics/kwEcom";
 import { useApplyDiscountMutation } from "@/redux/store/api/discount/discountApi";
 import { forgetPendingPayment, useOrderPaymentStatus } from "@/lib/paymentStatus";
+import { PreOrderLine } from "@/components/ReusableUI/PreOrder";
 import type { DiscountCheck, Order } from "@/types/order.types";
 
 function formatBDT(amount: number) {
@@ -196,6 +197,7 @@ export default function ThankYouPage() {
         name: item.product?.name || k.product,
         primaryImage: item.product?.primaryImage || "/placeholder.png",
         size: `${item.size ?? item.variant?.size ?? ""} ${String(item.unit ?? item.variant?.unit ?? "").toUpperCase()}`.trim() || k.standard,
+        isPreOrder: item.isPreOrder === true,
         quantity: qty,
         originalUnit,       // ✅ Now matches the variable in scope
         discountedUnit,     // ✅ Now matches the variable in scope
@@ -415,6 +417,7 @@ export default function ThankYouPage() {
                     <div className="flex-1 min-w-0 text-xs">
                       <p className="font-semibold text-gray-800 truncate">{p.name}</p>
                       <p className="text-gray-500 text-[11px]">{p.size} · {k.qty} {p.quantity}</p>
+                      <PreOrderLine show={p.isPreOrder} className="mt-0.5" />
                       <div className="text-gray-900 font-bold mt-0.5">{formatBDT(p.lineDiscounted)}</div>
                     </div>
                     {p.hasDiscount && (
@@ -593,6 +596,7 @@ export default function ThankYouPage() {
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold text-gray-900 truncate">{p.name}</p>
                         <p className="text-[11px] text-gray-500">{p.size} · {k.qty} {p.quantity}</p>
+                        <PreOrderLine show={p.isPreOrder} className="mt-0.5" />
                         <div className="text-xs font-bold text-gray-900 mt-0.5">{formatBDT(p.lineDiscounted)}</div>
                       </div>
                       {p.hasDiscount && (

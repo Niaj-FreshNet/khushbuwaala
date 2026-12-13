@@ -1,6 +1,7 @@
 import BottomBar from "@/components/Shared/BottomBar"
 import { Footer } from "@/components/Shared/Footer"
 import { Navbar } from "@/components/Shared/Navbar"
+import { PreOrderNoteProvider } from "@/components/ReusableUI/PreOrder"
 import { ReactNode } from "react"
 import { DEFAULT_STOREFRONT_SETTINGS, getStorefrontSettings } from "@/lib/storefrontSettings"
 
@@ -14,10 +15,11 @@ export default async function Layout({
   const { lang } = await params
   // announcement bar text comes from the admin panel (falls back to built-in text).
   // Bangla pages show the Bangla built-in text while the owner has not written his own.
-  const { notices } = await getStorefrontSettings()
+  const { notices, preOrder } = await getStorefrontSettings()
   const builtIn = notices.join("|") === DEFAULT_STOREFRONT_SETTINGS.notices.join("|")
 
   return (
+    <PreOrderNoteProvider note={lang === "bn" ? preOrder.leadText.bn : preOrder.leadText.en}>
     <div className="min-h-screen flex flex-col">
       {/* Main Navigation (fixed at top) */}
       <Navbar notices={lang === "bn" && builtIn ? undefined : notices} />
@@ -33,5 +35,6 @@ export default async function Layout({
       {/* Mobile Bottom Bar (fixed at bottom, hidden on large screens) */}
       <BottomBar />
     </div>
+    </PreOrderNoteProvider>
   )
 }

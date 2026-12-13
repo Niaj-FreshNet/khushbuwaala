@@ -10,6 +10,7 @@ import { asLocale, type Locale } from "@/i18n/config";
 import { getDict, languageAlternates, ogLocale, absoluteUrl } from "@/i18n/server";
 import { localizeProduct } from "@/i18n/product";
 import { fill } from "@/i18n/format";
+import { getStorefrontSettings } from "@/lib/storefrontSettings";
 
 interface Props {
   params: Promise<{ slug: string; lang: string }>;
@@ -70,8 +71,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/** The day a pre-order made today ships at the latest (Dhaka day, the same one the Google feed sends). */
+function preOrderShipDate(leadDays: number): string {
+  const dhaka = new Date(Date.now() + 6 * 3_600_000 + leadDays * 86_400_000);
+  return `${dhaka.toISOString().slice(0, 10)}T00:00:00+06:00`;
+}
+
 /** schema.org Product data for Google (rich results, Shopping). Only facts the page shows. */
-function productStructuredData(product: IProductResponse, slug: string, locale: Locale) {
+function productStructuredData(product: IProductResponse, slug: string, locale: Locale, leadDays: number) {
   const seo = product as IProductResponse & SeoFields;
   const prices = (product.variants ?? []).map((v) => Number(v.price)).filter((p) => Number.isFinite(p) && p > 0);
   const url = absoluteUrl(`/product/${slug}`, locale);
@@ -97,7 +104,11 @@ function productStructuredData(product: IProductResponse, slug: string, locale: 
             lowPrice: Math.min(...prices),
             highPrice: Math.max(...prices),
             offerCount: prices.length,
-            availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+            // never "OutOfStock": the shop sells every listed product, at worst as a pre-order.
+            // Must say the same as the Google feed (backend: feedAvailability).
+            ...(product.isPreOrder
+              ? { availability: "https://schema.org/PreOrder", availabilityStarts: preOrderShipDate(leadDays) }
+              : { availability: "https://schema.org/InStock" }),
             itemCondition: "https://schema.org/NewCondition",
             seller: { "@type": "Organization", name: siteConfig.name },
           },
@@ -117,13 +128,14 @@ export default async function ProductPage({ params }: Props) {
 
   if (!found) return notFound();
   const product = localizeProduct(found, locale);
+  const { preOrder } = await getStorefrontSettings();
 
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productStructuredData(product, slug, locale)).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(productStructuredData(product, slug, locale, preOrder.leadDays)).replace(/</g, "\\u003c"),
         }}
       />
       <ProductDetailPage product={product} locale={locale} />

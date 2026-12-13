@@ -89,6 +89,7 @@ export default function mapProductResponseToProduct(
     maxPrice: product.maxPrice,
     totalStock: product.totalStock,
     inStock: product.inStock,
+    isPreOrder: product.isPreOrder === true,
     
     createdAt: formatDate(product.createdAt),
     updatedAt: formatDate(product.updatedAt),

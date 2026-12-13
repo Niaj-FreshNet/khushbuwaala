@@ -7,6 +7,7 @@ import { useLocaleRouter as useRouter, useLocale, useT } from "@/i18n/client"
 import { fill, plural } from "@/i18n/format"
 import { ArrowRight, Clock, Loader2, Search, X } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { PreOrderBadge } from "@/components/ReusableUI/PreOrder";
 import { fetchSuggestions, formatTaka, suggestionHref, type SearchSuggestions } from "@/lib/discovery";
 
 interface SearchDrawerProps {
@@ -288,7 +289,7 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
                             </span>
                             <span className="shrink-0 text-right">
                               <span className="block text-sm font-semibold text-stone-900">{fill(w.from, { price: formatTaka(price) })}</span>
-                              {!p.inStock && <span className="block text-[11px] text-stone-500">{w.outOfStock}</span>}
+                              {p.isPreOrder && <PreOrderBadge className="mt-0.5" />}
                             </span>
                           </Link>
                         </li>

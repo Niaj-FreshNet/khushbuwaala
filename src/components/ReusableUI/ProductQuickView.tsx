@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { useCart } from "@/context/CartContext"
 import { useWishlist } from "@/context/WishlistContext"
 import { kwPushAddToCart, kwPushBeginCheckout, kwCategoryName } from "@/lib/Analytics/kwEcom"
+import { PreOrderLine } from "./PreOrder"
 
 type QuickViewVariant = NonNullable<ProductCardProduct["variants"]>[number]
 
@@ -235,6 +236,8 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
                 {selectedLabel && <span className="text-sm text-stone-500">for {selectedLabel}</span>}
               </div>
 
+              <PreOrderLine show={product.isPreOrder} className="text-sm" />
+
               {sizes.length > 1 && (
                 <div>
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">{c.size}</p>
@@ -349,7 +352,7 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
                   )}
                 >
                   {justAdded ? <Check className="h-5 w-5 shrink-0" /> : <ShoppingCart className="h-5 w-5 shrink-0" />}
-                  <span className="truncate">{justAdded ? c.added : c.addToCart}</span>
+                  <span className="truncate">{justAdded ? c.added : product.isPreOrder ? t.preOrder.add : c.addToCart}</span>
                 </button>
 
                 <button
@@ -359,7 +362,7 @@ export function ProductQuickView({ product, trigger, open, onOpenChange }: Produ
                   className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 bg-linear-to-r from-orange-600 via-red-600 to-rose-600 px-3 text-sm font-bold text-white transition hover:from-orange-700 hover:via-red-700 hover:to-rose-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   <Zap className="h-4 w-4 shrink-0 fill-current" />
-                  <span className="truncate">{c.buyNow}</span>
+                  <span className="truncate">{product.isPreOrder ? t.preOrder.label : c.buyNow}</span>
                 </button>
               </div>
             </div>

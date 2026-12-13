@@ -69,7 +69,7 @@ export default function ProductDetailsClient({
     return { discount: active, discountedPrice: final };
   }, [product, effectiveVariant, currentPrice]);
 
-  // Out-of-stock blocking is switched off: every product can be ordered.
+  // Every product can be ordered, whatever its stock; `isPreOrder` only changes the words.
 
   const onSelectVariant = useCallback(
     (variant: IProductVariant) => {

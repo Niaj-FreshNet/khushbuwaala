@@ -50,6 +50,7 @@ import { apiErrorMessage } from "@/lib/apiError";
 import { mobileDigitCount, toLocalBdMobile } from "@/lib/bdPhone";
 import { rememberPendingPayment } from "@/lib/paymentStatus";
 import Link from "@/i18n/client"
+import { PreOrderLine, useCartPreOrders } from "@/components/ReusableUI/PreOrder";
 import { MdArrowOutward } from "react-icons/md";
 
 // --- Types ---
@@ -303,6 +304,7 @@ export default function CheckoutPage() {
     if (checkoutMode && checkoutItem) return [checkoutItem];
     return Array.isArray(cartItems) ? cartItems : [];
   }, [checkoutMode, checkoutItem, cartItems]);
+  const isPreOrder = useCartPreOrders(itemsToDisplay);
 
   const itemCount = itemsToDisplay.reduce((acc, it) => acc + (it?.quantity || 1), 0);
   const itemCountLabel = plural(itemCount, t.cart.itemsOne, t.cart.itemsMany);
@@ -990,6 +992,7 @@ export default function CheckoutPage() {
                       <div className="flex-1 min-w-0 text-xs">
                         <p className="font-semibold text-gray-800 truncate">{productDoc?.name}</p>
                         <p className="text-gray-500 text-[11px]">{product.selectedSize} · Qty: {qty}</p>
+                        <PreOrderLine show={isPreOrder(product)} className="mt-0.5" />
                         <div className="text-gray-900 font-bold mt-0.5">{formatBDT(lineFinal)}</div>
                       </div>
                       {hasDiscount && (
@@ -1498,6 +1501,7 @@ export default function CheckoutPage() {
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-semibold text-gray-900 truncate">{productDoc?.name}</p>
                           <p className="text-[11px] text-gray-500">{product.selectedSize} · Qty: {qty}</p>
+                          <PreOrderLine show={isPreOrder(product)} className="mt-0.5" />
                           <div className="text-xs font-bold text-gray-900 mt-0.5">{formatBDT(lineFinal)}</div>
                         </div>
                         {hasDiscount && (

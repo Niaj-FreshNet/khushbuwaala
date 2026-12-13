@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
 import { useCart } from "@/redux/store/hooks/useCart";
+import { PreOrderLine, useCartPreOrders } from "@/components/ReusableUI/PreOrder";
 import { kwPushBeginCheckout, kwCartItems, kwTrackViewCart } from "@/lib/Analytics/kwEcom";
 
 interface CartDrawerProps {
@@ -44,6 +45,8 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
       removeFromCart: () => { },
       calculateSubtotal: () => 0,
     };
+
+  const isPreOrder = useCartPreOrders(cartItems);
 
   const totalItems = useMemo(() => {
     return Array.isArray(cartItems)
@@ -412,6 +415,7 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
                             {size}
                           </span>
                         </p>
+                        <PreOrderLine show={isPreOrder(item)} className="mt-1" />
 
                         <div className="flex items-center justify-between mt-2">
                           <div className="flex items-center border border-gray-200 rounded-md bg-gray-50">

@@ -14,6 +14,7 @@ import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import type { ListDiscount, ProductCardProduct } from "@/types/product.types";
 import { activeAutoDiscount, pickStartingVariant } from "@/lib/productPricing";
+import { PreOrderBadge, usePreOrderNote } from "./PreOrder";
 import flyToCart from "../Modules/Product/FlyToCart";
 import { kwPushAddToCart, kwPushBeginCheckout, kwCategoryName } from "@/lib/Analytics/kwEcom";
 
@@ -72,6 +73,7 @@ export function ProductCard({
   const router = useRouter();
   const t = useT();
   const c = t.card;
+  const preOrderNote = usePreOrderNote();
   const bangla = useLocale() === "bn";
   const [, startTransition] = useTransition();
 
@@ -324,12 +326,15 @@ export function ProductCard({
             )}
           </div>
 
-          {/* Discount Badge */}
-          {discountPercentLabel && (
-            <div className="absolute bottom-2 left-2 z-10 pointer-events-none">
-              <span className="px-1.5 py-0.5 rounded-md bg-white text-green-700 text-xs font-bold tracking-tight shadow-xs">
-                {discountPercentLabel}
-              </span>
+          {/* Pre-order and discount badges */}
+          {(discountPercentLabel || product.isPreOrder) && (
+            <div className="absolute bottom-2 left-2 z-10 flex flex-col items-start gap-1 pointer-events-none">
+              {product.isPreOrder && <PreOrderBadge className="shadow-xs" />}
+              {discountPercentLabel && (
+                <span className="px-1.5 py-0.5 rounded-md bg-white text-green-700 text-xs font-bold tracking-tight shadow-xs">
+                  {discountPercentLabel}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -355,7 +360,10 @@ export function ProductCard({
             )}
           </div>
 
-          {accords.length > 0 && (
+          {/* A pre-order says when it ships in the place of the scent labels, so cards in a row stay level */}
+          {product.isPreOrder ? (
+            <p className="mt-1 max-w-full truncate py-1 text-[11px] min-[400px]:text-xs font-medium leading-none text-amber-800">{preOrderNote}</p>
+          ) : accords.length > 0 && (
             <div className="flex flex-nowrap justify-center items-center gap-1 mt-1 w-full max-w-full overflow-hidden">
               {accords.slice(0, 3).map((accord: string, idx: number) => (
                 <span
@@ -391,7 +399,7 @@ export function ProductCard({
             ) : (
               <span className="flex items-center justify-center gap-1">
                 <Zap className="hidden min-[400px]:block h-3.5 w-3.5 shrink-0 fill-current" />
-                {c.buyNow}
+                {product.isPreOrder ? t.preOrder.label : c.buyNow}
               </span>
             )}
           </Button>
@@ -406,8 +414,8 @@ export function ProductCard({
             )}
             onClick={handleAddToCart}
             disabled={isAddingToCart || isBuyingNow}
-            title={c.addToCart}
-            aria-label={fill(c.addNamed, { name: product.name })}
+            title={product.isPreOrder ? t.preOrder.add : c.addToCart}
+            aria-label={fill(product.isPreOrder ? t.preOrder.addNamed : c.addNamed, { name: product.name })}
           >
             {isAddingToCart ? (
               <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-emerald-700" />

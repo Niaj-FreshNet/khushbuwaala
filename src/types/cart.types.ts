@@ -19,6 +19,8 @@ export type CartProduct = {
   minPrice?: number;
   price?: number;
   variants?: CartVariant[];
+  /** As it was when added; the cart reads it fresh (useCartPreOrders). */
+  isPreOrder?: boolean;
 };
 
 export interface CartItem {

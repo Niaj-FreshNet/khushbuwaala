@@ -30,6 +30,8 @@ export type OrderLine = {
   /** The regular price of one unit, when a sale applied. */
   originalPrice?: number | null;
   discount?: number | null;
+  /** Had run out when it was ordered: ships later. */
+  isPreOrder?: boolean;
   product?: {
     id?: string;
     name?: string;

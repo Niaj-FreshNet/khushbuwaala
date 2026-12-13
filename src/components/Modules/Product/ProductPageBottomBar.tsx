@@ -24,7 +24,10 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
     const [fallbackQuantity, setFallbackQuantity] = useState<number>(1);
 
     const [isAdding, setIsAdding] = useState(false);
-    const p = useT().product;
+    const t = useT();
+    const p = t.product;
+    const addLabel = product.isPreOrder ? t.preOrder.add : p.addToCart;
+    const buyLabel = product.isPreOrder ? t.preOrder.label : p.buyNow;
     const [isBuying, setIsBuying] = useState(false);
     const [isPending, startTransition] = useTransition();
 
@@ -332,7 +335,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                                 ) : (
                                     <ShoppingCart className="w-4 h-4" />
                                 )}
-                                {isAdding ? p.adding : p.addToCart}
+                                {isAdding ? p.adding : addLabel}
                             </span>
                         </button>
 
@@ -351,7 +354,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                                 ) : (
                                     <Zap className="w-4 h-4 fill-current" />
                                 )}
-                                {isBuying || isPending ? p.processing : p.buyNow}
+                                {isBuying || isPending ? p.processing : buyLabel}
                             </span>
                         </button>
                     </div>
@@ -429,7 +432,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                             ) : (
                                 <ShoppingCart className="w-3.5 h-3.5" />
                             )}
-                            <span>{isAdding ? p.adding : p.addToCart}</span>
+                            <span>{isAdding ? p.adding : addLabel}</span>
                         </button>
 
                         <button
@@ -444,7 +447,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                             ) : (
                                 <Zap className="w-3.5 h-3.5 fill-current" />
                             )}
-                            <span>{isBuying || isPending ? p.wait : p.buyNow}</span>
+                            <span>{isBuying || isPending ? p.wait : buyLabel}</span>
                         </button>
                     </div>
                 </div>

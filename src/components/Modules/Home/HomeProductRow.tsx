@@ -22,9 +22,11 @@ export async function HomeProductRow({
   locale?: Locale
 }) {
   const params = Object.fromEntries(new URLSearchParams(query))
-  const result = await fetchDiscovery(parseShopState(params), limit)
-  // in stock first is already the default order; a row with nothing to show is left out
-  const products = (result?.data ?? []).filter((p) => p.inStock).map((p) => slimItem(p, locale === "bn"))
+  // saved rows ask for "inStock=1", which would hide pre-order products: they belong here too, last
+  const result = await fetchDiscovery({ ...parseShopState(params), inStock: false }, limit)
+  const items = result?.data ?? []
+  // a row with nothing to show is left out
+  const products = [...items.filter((p) => !p.isPreOrder), ...items.filter((p) => p.isPreOrder)].map((p) => slimItem(p, locale === "bn"))
   if (products.length < 2) return null
 
   return (

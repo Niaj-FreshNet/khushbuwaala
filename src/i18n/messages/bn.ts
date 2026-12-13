@@ -459,6 +459,13 @@ export const bn: Messages = {
     fullDetails: "পুরো বিবরণ দেখুন",
   },
 
+  preOrder: {
+    label: "প্রি-অর্ডার",
+    add: "প্রি-অর্ডার যোগ করুন",
+    addNamed: "{name}-এর প্রি-অর্ডার কার্টে যোগ করুন",
+    note: "৩-৭ দিনের মধ্যে পাঠানো হবে",
+  },
+
   search: {
     title: "পারফিউম খুঁজুন",
     placeholder: "পারফিউমের নাম, বা পছন্দের ঘ্রাণ",
@@ -476,7 +483,6 @@ export const bn: Messages = {
     kinds: { family: "ঘ্রাণের ধরন", note: "নোট", occasion: "উপলক্ষ", category: "কালেকশন" },
     closest: "কাছাকাছি মিল",
     perfumes: "পারফিউম",
-    outOfStock: "স্টকে নেই",
     from: "{price} থেকে",
     seeAllOne: "{n}টি ফলাফল দেখুন",
     seeAllMany: "সব {n}টি ফলাফল দেখুন",

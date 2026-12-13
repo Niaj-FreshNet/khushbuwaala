@@ -51,6 +51,7 @@ import { districtAliases, districts } from "../checkout/_components/districts";
 import { useLogoutMutation } from "@/redux/store/api/auth/authApi";
 import { PlainImage } from "@/components/ui/plain-image";
 import { apiErrorMessage } from "@/lib/apiError";
+import { PreOrderBadge } from "@/components/ReusableUI/PreOrder";
 import type { Order } from "@/types/order.types";
 
 type TabType = "current-orders" | "purchase-history" | "edit";
@@ -525,6 +526,7 @@ export default function ProfileClient() {
                                                 <p className="text-xs text-gray-500">
                                                     Qty: {item.quantity} {item.variant?.size ? `• ${item.variant.size} ${item.variant?.unit || "ML"}` : ""}
                                                 </p>
+                                                {item.isPreOrder && <PreOrderBadge />}
                                             </div>
                                         </div>
                                         <span className="font-semibold text-gray-900 shrink-0 text-xs">

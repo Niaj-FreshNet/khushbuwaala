@@ -45,7 +45,9 @@ export function heroBoxShape(slides: HeroSlide[]): { phone: number; desktop: num
   };
 }
 export type HomeRow = { title: string; query: string; href: string; linkLabel: string; enabled: boolean };
-export type StorefrontSettings = { notices: string[]; hero: HeroSlide[]; homeRows: HomeRow[] };
+/** What customers read on a pre-order product, and the longest wait in days (for search engines). */
+export type PreOrderSettings = { leadText: { en: string; bn: string }; leadDays: number };
+export type StorefrontSettings = { notices: string[]; hero: HeroSlide[]; homeRows: HomeRow[]; preOrder: PreOrderSettings };
 
 // Keep in step with the backend's DEFAULT_SETTINGS (src/modules/Storefront/storefront.settings.ts).
 export const DEFAULT_STOREFRONT_SETTINGS: StorefrontSettings = {
@@ -62,6 +64,7 @@ export const DEFAULT_STOREFRONT_SETTINGS: StorefrontSettings = {
     { title: "Inspired Perfume Oils", query: "category=inspired-perfume-oil&inStock=1", href: "/inspired-perfume-oil", linkLabel: "All inspired oils", enabled: true },
     { title: "New Arrivals", query: "sort=newest&inStock=1", href: "/new-arrivals", linkLabel: "All new arrivals", enabled: true },
   ],
+  preOrder: { leadText: { en: "Ships in 3-7 days", bn: "৩-৭ দিনের মধ্যে পাঠানো হবে" }, leadDays: 7 },
 };
 
 export async function getStorefrontSettings(): Promise<StorefrontSettings> {
@@ -77,6 +80,7 @@ export async function getStorefrontSettings(): Promise<StorefrontSettings> {
       notices: Array.isArray(s.notices) ? s.notices : DEFAULT_STOREFRONT_SETTINGS.notices,
       hero: s.hero.length ? s.hero : DEFAULT_STOREFRONT_SETTINGS.hero,
       homeRows: s.homeRows.length ? s.homeRows : DEFAULT_STOREFRONT_SETTINGS.homeRows,
+      preOrder: s.preOrder?.leadText?.en && s.preOrder.leadText.bn && s.preOrder.leadDays > 0 ? s.preOrder : DEFAULT_STOREFRONT_SETTINGS.preOrder,
     };
   } catch {
     return DEFAULT_STOREFRONT_SETTINGS;

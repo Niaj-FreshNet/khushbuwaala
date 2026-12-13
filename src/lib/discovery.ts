@@ -48,6 +48,8 @@ export type DiscoveryItem = {
   minPrice: number;
   maxPrice: number;
   inStock: boolean;
+  /** Shows its stock to customers and has run out: still for sale, ships later. */
+  isPreOrder?: boolean;
   averageRating: number;
   reviewCount: number;
   discount?: { type: string; value: number } | null;
@@ -180,6 +182,7 @@ export type SearchSuggestions = {
     category: { id: string; label: string } | null;
     families: string[];
     inStock: boolean;
+    isPreOrder?: boolean;
     nameBn?: string | null;
     familiesBn?: string[];
   }[];
@@ -244,6 +247,7 @@ export function slimItem(item: DiscoveryItem, bangla = false): DiscoveryItem {
     minPrice: item.minPrice,
     maxPrice: item.maxPrice,
     inStock: item.inStock,
+    ...(item.isPreOrder ? { isPreOrder: true } : {}),
     averageRating: item.averageRating,
     reviewCount: item.reviewCount,
     discount: item.discount ?? null,

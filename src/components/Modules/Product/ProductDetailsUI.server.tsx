@@ -25,6 +25,7 @@ import { fill } from "@/i18n/format";
 import { localizePath } from "@/i18n/config";
 import { siteConfig } from "@/config/site";
 import { nameBnFor } from "@/i18n/product";
+import { PreOrderLine } from "@/components/ReusableUI/PreOrder";
 import KhushbuwaaliEntry from "@/components/Modules/Khushbuwaali/KhushbuwaaliEntry";
 
 type Props = {
@@ -402,6 +403,12 @@ export default function ProductDetailsUI({
         </div>
       </div>
 
+      {product.isPreOrder && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2">
+          <PreOrderLine show className="text-sm sm:text-base" />
+        </div>
+      )}
+
       {/* Primary Action Buttons (Add to Cart + Buy Now) */}
       <div id="action-buttons" className="flex flex-col sm:flex-row gap-1.5 sm:gap-2 mt-2 sm:mt-3 w-full">
         <Button
@@ -422,7 +429,7 @@ export default function ProductDetailsUI({
           ) : (
             <div className="flex items-center gap-2">
               <ShoppingCart className="w-5 h-5" />
-              <span>{p.addToCart}</span>
+              <span>{product.isPreOrder ? t.preOrder.add : p.addToCart}</span>
             </div>
           )}
         </Button>
@@ -445,7 +452,7 @@ export default function ProductDetailsUI({
           ) : (
             <div className="flex items-center gap-2">
               <Zap className="w-5 h-5" />
-              <span>{p.buyNow}</span>
+              <span>{product.isPreOrder ? t.preOrder.label : p.buyNow}</span>
             </div>
           )}
         </Button>

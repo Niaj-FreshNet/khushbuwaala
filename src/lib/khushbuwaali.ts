@@ -83,6 +83,7 @@ export type PickCard = {
   minPrice: number;
   sizes: { size: number; unit: string; price: number }[];
   inStock: boolean;
+  isPreOrder?: boolean;
   verified: boolean;
   inspiredBy: string | null;
   family: Word;

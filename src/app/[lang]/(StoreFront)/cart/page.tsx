@@ -32,6 +32,7 @@ import { CartItemCard } from "@/components/Modules/Home/CartItemCard";
 import { DesktopCartTable } from "@/components/Modules/Cart/DesktopCartTable";
 import { kwPushBeginCheckout, kwCartItems, kwTrackViewCart } from "@/lib/Analytics/kwEcom";
 import { useApplyDiscountMutation } from "@/redux/store/api/discount/discountApi";
+import { useCartPreOrders } from "@/components/ReusableUI/PreOrder";
 import { toast } from "sonner";
 
 type DiscountLabel =
@@ -101,6 +102,7 @@ export default function CartPage() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const cartItems = useMemo(() => (mounted ? storedCartItems : []), [mounted, storedCartItems]);
+  const isPreOrder = useCartPreOrders(cartItems);
 
   const [couponCode, setCouponCode] = useState("");
   const [isRouting, startTransition] = useTransition();
@@ -350,13 +352,14 @@ export default function CartPage() {
                     <CartItemCard
                       key={`${item.product?.id}-${item.selectedSize}`}
                       item={item}
+                      isPreOrder={isPreOrder(item)}
                     />
                   ))}
                 </div>
 
                 {/* Desktop Cart View */}
                 <div className="hidden lg:block bg-white rounded-2xl border border-gray-200 p-3.5 shadow-sm">
-                  <DesktopCartTable items={cartItems} />
+                  <DesktopCartTable items={cartItems} isPreOrder={isPreOrder} />
                 </div>
 
                 {/* Upsell / Value Proposition Card (Hidden on Mobile) */}

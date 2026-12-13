@@ -7,14 +7,16 @@ import { CartItem } from "@/types/cart.types"
 import { Minus, Plus, Trash2 } from "lucide-react"
 import Image from "next/image"
 import { useState } from "react"
+import { PreOrderLine } from "@/components/ReusableUI/PreOrder"
 import { useCart } from "@/redux/store/hooks/useCart"
 import { Separator } from "@/components/ui/separator"
 
 interface DesktopCartTableProps {
   items: CartItem[]
+  isPreOrder: (item: CartItem) => boolean
 }
 
-export const DesktopCartTable = ({ items }: DesktopCartTableProps) => {
+export const DesktopCartTable = ({ items, isPreOrder }: DesktopCartTableProps) => {
   const c = useT().cart;
   const { updateQuantity, removeFromCart } = useCart()
   const [updatingId, setUpdatingId] = useState<string | null>(null)
@@ -84,6 +86,7 @@ export const DesktopCartTable = ({ items }: DesktopCartTableProps) => {
                     <p className="text-gray-500 text-xs mt-0.5">
                       {c.size} <span className="font-medium text-gray-700">{item.selectedSize}</span>
                     </p>
+                    <PreOrderLine show={isPreOrder(item)} className="mt-1" />
                   </div>
                 </div>
 

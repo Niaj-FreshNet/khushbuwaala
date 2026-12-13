@@ -39,6 +39,7 @@ import { useLazyTrackOrdersQuery } from "@/redux/store/api/order/ordersApi";
 import type { Order } from "@/types/order.types";
 import { useSearchParams } from "next/navigation"
 import { useLocaleRouter as useRouter, useLocale, useT } from "@/i18n/client"
+import { PreOrderBadge } from "@/components/ReusableUI/PreOrder";
 import { fill } from "@/i18n/format"
 
 const STATUS_STEPS = [
@@ -474,6 +475,7 @@ function TrackOrderContent() {
                                 <p className="text-xs text-gray-400 mt-0.5">
                                   {k.size} {sizePart} {String(unitPart || "").toUpperCase()}
                                 </p>
+                                {item.isPreOrder && <PreOrderBadge />}
                                 <span className="text-[10.5px] text-gray-600 font-medium sm:hidden">
                                   {k.qty} {item.quantity} × {formatBDT(item.price)}
                                 </span>

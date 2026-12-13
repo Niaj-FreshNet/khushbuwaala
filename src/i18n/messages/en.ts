@@ -460,6 +460,15 @@ export const en = {
     fullDetails: "See full details",
   },
 
+  /** A product that shows its stock and has run out: still for sale, ships later */
+  preOrder: {
+    label: "Pre-order",
+    add: "Add Pre-order",
+    addNamed: "Add a pre-order of {name} to cart",
+    /** Used only when the owner's own note (admin, storefront settings) cannot be read */
+    note: "Ships in 3-7 days",
+  },
+
   search: {
     title: "Search perfumes",
     placeholder: "Perfume name, or a scent you like",
@@ -477,7 +486,6 @@ export const en = {
     kinds: { family: "Scent family", note: "Note", occasion: "Occasion", category: "Collection" },
     closest: "Closest matches",
     perfumes: "Perfumes",
-    outOfStock: "Out of stock",
     from: "from {price}",
     seeAllOne: "See {n} result",
     seeAllMany: "See all {n} results",
