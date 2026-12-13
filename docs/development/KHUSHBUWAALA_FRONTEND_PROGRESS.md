@@ -720,3 +720,9 @@ Not checked in a browser: track order, my account, the scent guide card, the car
 ## Scent guide live (2026-12-14)
 Open to every customer. `/scent-guide`: answers appear as they are written, tap replies, cards with sizes and add to cart, cart bar with checkout, 5-question quick finder, FAQ with schema.org. Doors: home section, product page card, phone menu, desktop menu, shop with no results, thank-you page. Code: `components/Modules/Khushbuwaali/*`, `lib/scentGuide.ts`; events `scent_guide` with `guide_action` in the dataLayer.
 Checked in the built-in browser (simulated 360 / 390 / 1024 / 1280, English and Bangla) and on the live shop as a guest. Not checked: a real phone, the thank-you card after a real order, the signed-in view.
+
+## Scent guide: easy to find, remembers customers (2026-12-14)
+Ways in: phone bottom bar (filled green button), floating button on computers (`GuideFloat`; not on product, cart, checkout and sign-in pages), top menu, side menu, footer, announcement bar (first line while the guide is live), home section, product page, empty search / cart / wishlist, My Account, thank-you page. The layout reads `scentGuideOpen()` on the server, so closing the guide in admin removes them all (within about 5 minutes).
+Signed-in customers get a welcome by first name and questions made from their last purchase (`me` in `/consultant/mine`). Guests see one quiet "remember me next time" line, and one invitation card after a few answers. Sign-up brings them back to the guide (`?redirect=`).
+People who only look: "Just looking around?" questions on the first screen, a heart on every recommended card, "Continue our talk" on the home section.
+Checked in a browser simulation (360 and 1280 wide, English and Bangla). Not checked: a real phone, My Account while signed in, the empty cart card.
