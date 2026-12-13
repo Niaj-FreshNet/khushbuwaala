@@ -53,13 +53,15 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
 }) {
   // Ways to close a drawer besides the button: tap the dimmed area, or drag / flick the drawer
-  // back the way it came (left and right drawers sideways, a top drawer upwards). The swipe works
-  // on the drawer and on the dimmed area beside it; the drawer follows the finger.
+  // back the way it came (left and right drawers sideways, a top drawer upwards, a bottom drawer
+  // downwards). The swipe works on the drawer and on the dimmed area beside it; the drawer follows
+  // the finger.
   const closeRef = React.useRef<HTMLButtonElement | null>(null)
   const panelRef = React.useRef<HTMLDivElement | null>(null)
   const drag = React.useRef<{ x: number; y: number; t: number; active: boolean; dead: boolean; moved: number; outside: boolean } | null>(null)
-  const swipeable = side !== "bottom"
-  const vertical = side === "top"
+  const vertical = side === "top" || side === "bottom"
+  // which way along the axis closes it
+  const away = side === "top" || side === "left" ? -1 : 1
   const close = React.useCallback(() => closeRef.current?.click(), [])
 
   const settle = (el: HTMLElement | null) => {
@@ -70,10 +72,12 @@ function SheetContent({
       el.style.transition = ""
     }, 200)
   }
-  // Is there a list under the finger that still has more to scroll to?
+  // Is there a list under the finger that would still scroll with a swipe in the closing direction?
+  // (a top drawer: more below; a bottom drawer: scrolled away from its start)
   const canScrollOn = (from: EventTarget) => {
     for (let el = from as HTMLElement | null; el && el !== panelRef.current; el = el.parentElement) {
-      if (el.scrollHeight - el.clientHeight - el.scrollTop > 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return true
+      const left = away < 0 ? el.scrollHeight - el.clientHeight - el.scrollTop : el.scrollTop
+      if (left > 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return true
     }
     return false
   }
@@ -90,7 +94,7 @@ function SheetContent({
       y: t.clientY,
       t: Date.now(),
       active: false,
-      // in a top drawer, swiping up over a long list scrolls the list first
+      // in a top or bottom drawer, a swipe over a long list scrolls the list first
       dead: vertical && !outside && canScrollOn(e.target),
       moved: 0,
       outside,
@@ -107,11 +111,11 @@ function SheetContent({
       // a move the other way (a scroll, in a side drawer) is left alone for the rest of this touch
       if (Math.abs(across) > 10 && Math.abs(across) > Math.abs(along)) { d.dead = true; return }
       if (Math.abs(along) < 10) return
-      // a top drawer only goes up; a downward move there is scrolling
-      if (vertical && along > 0) { d.dead = true; return }
+      // a top or bottom drawer only moves towards closing; the other way is scrolling
+      if (vertical && along * away < 0) { d.dead = true; return }
       d.active = true
     }
-    const shift = side === "right" ? Math.max(0, along) : Math.min(0, along)
+    const shift = away > 0 ? Math.max(0, along) : Math.min(0, along)
     d.moved = Math.abs(shift)
     el.style.transition = "none"
     el.style.transform = vertical ? `translateY(${shift}px)` : `translateX(${shift}px)`
@@ -135,17 +139,17 @@ function SheetContent({
       settle(el)
     }
   }
-  const swipe = swipeable ? { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel: onTouchEnd } : {}
+  const swipe = { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel: onTouchEnd }
 
   return (
     <SheetPortal>
       {/* Some phones did not close the drawer on a tap here, so the tap is handled directly. */}
-      <SheetOverlay onClick={close} className={swipeable ? "touch-none" : undefined} {...swipe} />
+      <SheetOverlay onClick={close} className="touch-none" {...swipe} />
       <SheetPrimitive.Content
         ref={panelRef}
         data-slot="sheet-content"
         className={cn(
-          swipeable && "touch-pan-y",
+          "touch-pan-y",
           "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500",
           side === "right" &&
             "data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-[80vw] max-w-[360px] border-l sm:max-w-sm",
@@ -160,6 +164,10 @@ function SheetContent({
         {...props}
         {...swipe}
       >
+        {/* grab handle: shows that a bottom drawer can be pulled down */}
+        {side === "bottom" && (
+          <span aria-hidden className="pointer-events-none absolute top-1.5 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-stone-300" />
+        )}
         {children}
         {/* used by the flick gesture; works even where a drawer hides the visible button */}
         <SheetPrimitive.Close ref={closeRef} tabIndex={-1} aria-hidden className="sr-only" data-swipe-close="" />
