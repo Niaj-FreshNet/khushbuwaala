@@ -13,8 +13,11 @@ export function switchLanguage(to: Locale, pathname: string) {
   window.location.assign(target)
 }
 
-/** Small pill for the header: shows the language you can switch TO. */
-export function LanguageSwitch({ className, variant = "pill" }: { className?: string; variant?: "pill" | "row" }) {
+/**
+ * Header: a small outlined label with the language you can switch TO. The button around it is see-through
+ * and keeps a finger-sized tap area (phones force buttons to 44px tall, so the label must not be the button).
+ */
+export function LanguageSwitch({ className, variant = "label" }: { className?: string; variant?: "label" | "row" }) {
   const locale = useLocale()
   const pathname = usePlainPathname()
   const to: Locale = locale === "bn" ? "en" : "bn"
@@ -49,11 +52,13 @@ export function LanguageSwitch({ className, variant = "pill" }: { className?: st
       aria-label={to === "bn" ? "বাংলায় দেখুন (Switch to Bangla)" : "Switch to English (ইংরেজিতে দেখুন)"}
       title={to === "bn" ? "বাংলায় দেখুন" : "Switch to English"}
       className={cn(
-        "inline-flex h-8 min-w-10 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 text-[13px] font-bold leading-none text-emerald-800 transition-colors hover:bg-emerald-100",
+        "group inline-flex h-9 min-w-10 shrink-0 items-center justify-center rounded-lg px-0.5",
         className,
       )}
     >
-      {to === "bn" ? "বাংলা" : "EN"}
+      <span className="inline-flex h-5.5 items-center rounded-md border border-gray-300 px-1.5 text-[11px] font-semibold leading-none text-gray-700 transition-colors group-hover:border-emerald-600 group-hover:text-emerald-700 lg:h-6 lg:px-2 lg:text-xs">
+        {to === "bn" ? "বাংলা" : "EN"}
+      </span>
     </button>
   )
 }
