@@ -337,9 +337,9 @@ export default function ProductDetailsUI({
 
                 <div className="text-center">
                   <div className="font-bold text-sm sm:text-sm tracking-tight">{label}</div>
-                  {!discount && (
+                  {!!saving && (
                     <div className="mt-0.5 text-[11px] font-bold leading-tight text-emerald-700">
-                      {saving ? fill(p.sizeSave, { n: saving }) : "\u00a0"}
+                      {fill(p.sizeSave, { n: saving })}
                     </div>
                   )}
 
