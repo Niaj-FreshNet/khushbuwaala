@@ -120,3 +120,10 @@ The font order is written out in `globals.css`: Inter, Noto Serif Bengali, then 
 - **Search engines.** Every translated page sets `<html lang="bn">`, a Bangla title/description, `og:locale bn_BD`, a canonical to itself and hreflang en/bn/x-default (`languageAlternates()` in `src/i18n/server.ts`). Pages whose body is English only (about, policies, blog, stores, career) point their canonical to the English page. The sitemap lists both languages for translated pages; robots.txt blocks the private pages in both languages.
 - **Owner-written text** (announcement bar, home texts typed in the admin) is shown as written. Only the built-in default texts are translated (`home.known` map).
 - **Tracking is unchanged**: event names and values are the same in both languages, and still go through `kwDataLayerPush`.
+
+## Pre-order instead of "Out of stock" (2026-12-13, branch `public-stock`)
+- The backend decides per product (`availability` / `isPreOrder`). A product with the admin's "show stock" switch off always arrives as normal and looks as it always did.
+- A pre-order is never greyed out or disabled: it gets a "Pre-order" badge, the buy and add buttons say so, and the owner's shipping note (admin, storefront settings, en and bn) is shown. Components: `components/ReusableUI/PreOrder.tsx`.
+- The saved cart lives on the device and may be old, so the cart, drawer and checkout ask `/discover?ids=` again for the current answer. The server decides again when the order is placed.
+- Home rows drop `inStock=1` from saved row queries so pre-orders stay listed (last). The shop's "In stock only" filter still hides them.
+- schema.org says `PreOrder` with `availabilityStarts` or `InStock`, never `OutOfStock`.

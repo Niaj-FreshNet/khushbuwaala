@@ -711,3 +711,8 @@ How the new backend code was exercised without the database (the live database i
 
 1. Owner: restore the server-side tagging service on Google Cloud (tracking is down), answer the questions in TASKS ("Owner questions"), and give access to GTM / GA4 / Meta Events Manager / Search Console.
 2. Then continue with TASKS P1: product page "similar scents" + profile block + heart → cart tracking calls → home page product sections server-rendered → cart hydration fix.
+
+## Pre-order display (2026-12-13, branch `public-stock`, not deployed)
+Done: cards, product page and its bottom bar, quick view, search, scent guide cards, cart, checkout, thank-you, my account, track order, home rows, schema.org.
+Checked locally in the built-in browser (simulated phone 360 px and desktop 1280 px, not a real phone): card (en, bn), product page (bn), quick view, search, cart, checkout, one test order on the local database, and a switch-off product at zero stock (looks normal, InStock). `tsc` and lint pass; `next build` passes.
+Not checked in a browser: track order, my account, the scent guide card, the cart drawer.
