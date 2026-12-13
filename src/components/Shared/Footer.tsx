@@ -3,7 +3,6 @@
 import type React from "react"
 import Link from "@/i18n/client"
 import { Home, Mail, Phone, Users, MapPin } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import FooterCollapsible from "./FooterCollapsible"
 import SocialIcons from "../Icons/SocialIcons/SocialIcons"
 import Image from "next/image"
@@ -17,13 +16,11 @@ import { fill } from "@/i18n/format"
 interface FooterSection {
   id: string
   title: string
-  underlineWidth: string
   links: Array<{
     label: string
     href: string
     icon?: React.ReactNode
     external?: boolean
-    badge?: string
     description?: string
   }>
 }
@@ -38,7 +35,6 @@ export const Footer = ({ guideOpen = false }: { guideOpen?: boolean }) => {
     {
       id: "companyInfo",
       title: f.getInTouch,
-      underlineWidth: "w-12",
       links: [
         {
           label: f.visitOffice,
@@ -62,7 +58,6 @@ export const Footer = ({ guideOpen = false }: { guideOpen?: boolean }) => {
           label: f.support,
           href: "/contact#",
           icon: <Users className="h-3.5 w-3.5" />,
-          badge: "24/7",
         },
         {
           label: f.stores,
@@ -74,9 +69,8 @@ export const Footer = ({ guideOpen = false }: { guideOpen?: boolean }) => {
     {
       id: "quickLinks",
       title: f.company,
-      underlineWidth: "w-10",
       links: [
-        ...(guideOpen ? [{ label: drawer.guide, href: "/scent-guide", badge: drawer.badgeNew }] : []),
+        ...(guideOpen ? [{ label: drawer.guide, href: "/ai" }] : []),
         { label: f.about, href: "/about" },
         { label: f.blog, href: "/blog" },
         { label: f.story, href: "/manifesto" },
@@ -86,7 +80,6 @@ export const Footer = ({ guideOpen = false }: { guideOpen?: boolean }) => {
     {
       id: "policies",
       title: f.policies,
-      underlineWidth: "w-10",
       links: [
         { label: f.privacy, href: "/privacy-policy" },
         { label: f.refund, href: "/refund-policy" },
@@ -98,7 +91,6 @@ export const Footer = ({ guideOpen = false }: { guideOpen?: boolean }) => {
     {
       id: "account",
       title: f.account,
-      underlineWidth: "w-12",
       links: [
         { label: f.track, href: "/track-order" },
         { label: f.wishlist, href: "/wishlist" },
@@ -151,9 +143,6 @@ export const Footer = ({ guideOpen = false }: { guideOpen?: boolean }) => {
                     <h3 className="text-xs font-bold uppercase tracking-wider text-gray-900">
                       {section.title}
                     </h3>
-                    <div
-                      className={`h-0.5 ${section.underlineWidth} bg-linear-to-r from-red-600 to-pink-600 rounded-full mt-1.5`}
-                    />
                   </div>
 
                   <nav aria-label={fill(f.navLabel, { title: section.title })}>
@@ -163,7 +152,7 @@ export const Footer = ({ guideOpen = false }: { guideOpen?: boolean }) => {
                           {link.external ? (
                             <a
                               href={link.href}
-                              className="inline-flex items-center gap-2 py-0.5 text-xs text-gray-600 hover:text-red-600 hover:translate-x-0.5 transition-all duration-150"
+                              className="inline-flex items-center gap-2 py-0.5 text-xs text-gray-600 hover:text-emerald-800 hover:translate-x-0.5 transition-all duration-150"
                               {...(link.href.startsWith("mailto:") || link.href.startsWith("tel:")
                                 ? {}
                                 : { target: "_blank", rel: "noopener noreferrer" })}
@@ -174,16 +163,11 @@ export const Footer = ({ guideOpen = false }: { guideOpen?: boolean }) => {
                                 </span>
                               )}
                               <span>{link.label}</span>
-                              {link.badge && (
-                                <Badge variant="secondary" className="text-[11px] h-4 px-1.5 bg-red-50 text-red-700 font-semibold border-none">
-                                  {link.badge}
-                                </Badge>
-                              )}
                             </a>
                           ) : (
                             <Link
                               href={link.href}
-                              className="inline-flex items-center gap-2 py-0.5 text-xs text-gray-600 hover:text-red-600 hover:translate-x-0.5 transition-all duration-150"
+                              className="inline-flex items-center gap-2 py-0.5 text-xs text-gray-600 hover:text-emerald-800 hover:translate-x-0.5 transition-all duration-150"
                             >
                               {link.icon && (
                                 <span className="text-red-500 shrink-0">
@@ -191,11 +175,6 @@ export const Footer = ({ guideOpen = false }: { guideOpen?: boolean }) => {
                                 </span>
                               )}
                               <span>{link.label}</span>
-                              {link.badge && (
-                                <Badge variant="secondary" className="text-[11px] h-4 px-1.5 bg-red-50 text-red-700 font-semibold border-none">
-                                  {link.badge}
-                                </Badge>
-                              )}
                             </Link>
                           )}
                         </li>

@@ -5,7 +5,6 @@ type CategoryItem = {
     CategoryName: string
     CategoryImage: string
     CategoryLink: string
-    description?: string
 }
 
 // Plain markup on purpose. This grid used to be animated in with a script library: it was sent to
@@ -13,14 +12,13 @@ type CategoryItem = {
 // phone meant an empty gap where the categories should be.
 export function CategoryGridClient({ categories, locale }: { categories: CategoryItem[]; locale?: Locale }) {
     return (
-        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 sm:gap-3">
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3">
             {categories.map((category) => (
                 <div key={category.CategoryName}>
                     <CategoryCard
                         CategoryName={category.CategoryName}
                         CategoryImage={category.CategoryImage}
                         CategoryLink={category.CategoryLink}
-                        description={category.description ?? ""}
                         locale={locale}
                     />
                 </div>

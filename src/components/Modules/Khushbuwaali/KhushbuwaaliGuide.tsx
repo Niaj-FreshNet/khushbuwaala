@@ -1,85 +1,46 @@
 "use client";
 
-// The Khushbuwaala scent guide: tell it in your own words or tap through five questions, get scents from the
-// shop's shelf with the reason, and put one in the cart on the spot. Answers appear while they are written,
-// each with replies to tap. Guests are welcome; after a few answers they are invited once to sign in, and at
-// the daily guest limit they must. `children` is the page's own text, shown until the talk starts.
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+// Khushbuwaala AI, the chat page (/ai): ask in your own words or answer five questions, get scents from the
+// shop's own collection with the reason, and put one in the cart on the spot. It fills the screen like a
+// chat app: a slim header, the talk, and the question box at the bottom. Guests are welcome; after a few
+// answers they are invited once to sign in, and at the daily guest limit they must.
+// `children` is the page's own text, shown under the first screen.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link, { useLocale, useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
-import { BookOpen, Check, Loader2, MessageCircle, RotateCcw, SendHorizonal, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
+import { ArrowDown, ChevronLeft, ChevronRight, ShoppingCart, SquarePen, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LanguageSwitch } from "@/components/Shared/LanguageSwitch";
 import { useCart } from "@/redux/store/hooks/useCart";
-import { kwApi, KwApiError, loadConfig, localName, visitorId, type ChatMessage, type GuideMe, type KwConfig, type PickCard } from "@/lib/khushbuwaali";
-import { askGuide, guideEvent, rememberChat, takeStart } from "@/lib/scentGuide";
+import { kwApi, KwApiError, loadConfig, visitorId, type ChatMessage, type GuideMe, type KwConfig, type PickCard } from "@/lib/khushbuwaali";
+import { askGuide, guideEvent, hasStart, hasTalked, rememberChat, takeStart } from "@/lib/scentGuide";
 import { siteConfig } from "@/config/site";
+import { AskBox, Asks, RichText, useFlowingText, useVisibleHeight } from "./ChatParts";
 import { GuideQuiz, type Answers } from "./GuideQuiz";
 import { HomeVisitCta, PickCardView, useGuideCheckout } from "./PickCardView";
 
 const FREE_DELIVERY_FROM = 1000;
 const MAX_TEXT = 800;
+const PAGE = "ai";
+const SIGN_IN = "/login?redirect=/ai";
 
 type Turn = { key: string; question?: ChatMessage; answers: ChatMessage[] };
 
-/** **bold** and "- " lists in the guide's answers; everything else is plain text (React escapes it). */
-function RichText({ text }: { text: string }) {
-  const bold = (line: string) =>
-    line.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-      part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : <Fragment key={i}>{part.replace(/\*\*/g, "")}</Fragment>
-    );
-  const blocks: React.ReactNode[] = [];
-  let list: string[] = [];
-  const flush = () => {
-    if (list.length) blocks.push(<ul key={`l${blocks.length}`} className="my-1 list-disc space-y-1 pl-5">{list.map((l, i) => <li key={i}>{bold(l)}</li>)}</ul>);
-    list = [];
-  };
-  for (const raw of text.split("\n")) {
-    const line = raw.trimEnd();
-    if (/^\s*[-•]\s+/.test(line)) list.push(line.replace(/^\s*[-•]\s+/, ""));
-    else {
-      flush();
-      if (line.trim()) blocks.push(<p key={`p${blocks.length}`}>{bold(line)}</p>);
-    }
-  }
-  flush();
-  return <div className="space-y-2">{blocks}</div>;
-}
-
-function Avatar() {
-  return (
-    <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white">
-      <Sparkles className="h-4 w-4" />
-    </span>
-  );
-}
-
-/** Replies the visitor can tap instead of typing. */
-function Asks({ items, onPick }: { items: string[]; onPick: (text: string) => void }) {
-  if (!items.length) return null;
-  return (
-    <div className="flex flex-wrap gap-2">
-      {items.map((s) => (
-        <button
-          key={s}
-          type="button"
-          onClick={() => onPick(s)}
-          className="min-h-11 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-left text-sm font-medium text-emerald-900 hover:border-emerald-700"
-        >
-          {s}
-        </button>
-      ))}
-    </div>
-  );
-}
+const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+const iconButton = "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-700 transition-colors hover:bg-gray-100 disabled:opacity-40";
+const smallButton = "flex h-9 min-h-0! w-9 items-center justify-center rounded-lg transition-colors hover:bg-gray-100 hover:text-gray-900";
+const row = "flex min-h-13 w-full items-center justify-between gap-3 py-3 text-left text-[15px] transition-colors";
 
 export default function KhushbuwaaliGuide({ children }: { children?: React.ReactNode }) {
   const t = useT().kw;
   const locale = useLocale();
   const { cartItems } = useCart();
   const checkout = useGuideCheckout();
+  const frame = useVisibleHeight();
 
   const [config, setConfig] = useState<KwConfig | null | "failed">(null);
-  const [stage, setStage] = useState<"intro" | "quiz" | "chat">("intro");
+  // "opening": an earlier talk or a question from another page is on its way, so the first screen would only flash
+  const [stage, setStage] = useState<"intro" | "opening" | "quiz" | "chat">("intro");
   const [picks, setPicks] = useState<PickCard[] | null>(null);
   const [chatId, setChatId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -94,11 +55,15 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
   const [product, setProduct] = useState<{ slug: string; name: string } | null>(null);
   const [me, setMe] = useState<GuideMe | null>(null); // a signed-in customer
   const [live, setLive] = useState(false); // a question was asked during this visit
+  const [atEnd, setAtEnd] = useState(true);
+  const { flowing, settled } = useFlowingText(writing);
+  const scroller = useRef<HTMLElement>(null);
   const lastTurn = useRef<HTMLDivElement>(null);
+  const end = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
   const open = config !== null && config !== "failed" && config.open ? config : null;
-  const name = config && config !== "failed" ? localName(config, locale) : locale === "bn" ? "খুশবুওয়ালা" : "Khushbuwaala";
+  const closed = config === "failed" || (config !== null && !config.open);
 
   const cart = useMemo(
     () => ({
@@ -109,6 +74,9 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
     [cartItems]
   );
 
+  // the cart lives in the browser, so the header counts it only after the page has started there
+  const inCart = config === null ? 0 : cart.count;
+
   const errorText = (e: unknown) =>
     !(e instanceof KwApiError) ? t.errorGeneric : e.status === 0 ? t.errorNetwork : e.status === -1 ? t.stopped : e.status === 500 ? t.errorGeneric : e.message;
 
@@ -117,6 +85,8 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
     setChatId(id);
     rememberChat(id);
   };
+
+  const toTop = () => scroller.current?.scrollTo({ top: 0 });
 
   const send = async (question: string, opts: { chatId?: string | null; product?: string } = {}) => {
     const q = question.trim().slice(0, MAX_TEXT);
@@ -143,7 +113,7 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
           chatId: opts.chatId ?? chatId ?? undefined,
           text: q,
           lang: locale,
-          page: "scent-guide",
+          page: PAGE,
           product: opts.product ?? product?.slug,
           cart: cart.count ? { slugs: cart.slugs, total: cart.total } : undefined,
         },
@@ -155,6 +125,7 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
         setBlocked(r.mustSignIn ? "signin" : "limit");
         return;
       }
+      await settled();
       setMessages((m) => [...m.filter((x) => x.id !== mine.id), ...r.messages]);
       setAsks(r.asks ?? []);
       if (r.nudgeSignIn) setNudge(true);
@@ -167,6 +138,10 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
     }
   };
 
+  useBrowserLayoutEffect(() => {
+    if (hasTalked() || hasStart()) setStage((s) => (s === "intro" ? "opening" : s));
+  }, []);
+
   // config first, then the visitor's last chat (to continue where they left off), then what the link that
   // brought them here asked for
   useEffect(() => {
@@ -176,31 +151,32 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
     void (async () => {
       const c = await loadConfig();
       setConfig(c ?? "failed");
-      if (!c?.open) return;
+      if (!c?.open) return setStage("intro");
       guideEvent("open");
       const last = await kwApi<{ me?: GuideMe | null; chat: { id: string } | null; messages?: ChatMessage[]; picks?: PickCard[] }>(`/consultant/mine?visitorId=${visitorId()}`).catch(() => null);
       const id = last?.chat?.id ?? null;
       keepChat(id);
       setMe(last?.me ?? null);
+      let next: "intro" | "chat" = "intro";
       if (last?.messages?.length) {
         setMessages(last.messages);
         setAsks([...(last.me?.orderOnTheWay ? [t.meOrder] : []), ...t.backAsks.split("|")]);
-        setStage("chat");
+        next = "chat";
       } else if (last?.picks?.length) {
         setPicks(last.picks);
         setAsks(t.afterQuizAsks.split("|"));
-        setStage("chat");
+        next = "chat";
       }
       if (start?.product) {
         setProduct(start.product);
         setAsks(t.productAsks.split("|").map((q) => fill(t.productAsk, { name: start.product!.name, q })));
-        setStage("chat");
+        next = "chat";
       }
-      if (start?.ask) void send(start.ask, { chatId: id, product: start.product?.slug });
-      else if (start?.quiz) {
+      if (start?.ask) return void send(start.ask, { chatId: id, product: start.product?.slug });
+      if (start?.quiz) {
         setStage("quiz");
         guideEvent("quiz_start");
-      }
+      } else setStage((s) => (s === "quiz" ? s : next));
     })();
     // once per visit
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -215,12 +191,25 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
     return out;
   }, [messages]);
 
+  // from a product page: an earlier talk stays above, the questions about this product come after it
+  const aboutProduct = !!product && !live;
+
   // the visitor's question goes to the top of the screen and the answer grows under it; an earlier chat
-  // opens at its last question
+  // opens at its last question, or at the questions about the product they came from
   const count = messages.filter((m) => m.role === "USER").length;
   useEffect(() => {
-    if (stage === "chat" && count) lastTurn.current?.scrollIntoView({ behavior: live ? "smooth" : "auto", block: "start" });
-  }, [count, live, stage]);
+    if (stage !== "chat") return;
+    if (aboutProduct) end.current?.scrollIntoView({ block: "end" });
+    else if (count) lastTurn.current?.scrollIntoView({ behavior: live ? "smooth" : "auto", block: "start" });
+  }, [count, live, stage, aboutProduct]);
+
+  // the arrow back to the latest message shows only when there is something further down
+  useEffect(() => {
+    if (stage !== "chat" || !end.current) return;
+    const watch = new IntersectionObserver(([e]) => setAtEnd(e.isIntersecting), { root: scroller.current, rootMargin: "0px 0px 96px 0px" });
+    watch.observe(end.current);
+    return () => watch.disconnect();
+  }, [stage]);
 
   const runQuiz = async (a: Answers) => {
     setBusy(true);
@@ -228,16 +217,17 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
     try {
       const r = await kwApi<{ chatId: string | null; picks: PickCard[] }>("/consultant/quiz", {
         method: "POST",
-        body: { visitorId: visitorId(), answers: a, lang: locale, page: "scent-guide" },
+        body: { visitorId: visitorId(), answers: a, lang: locale, page: PAGE },
       });
       setPicks(r.picks);
       keepChat(r.chatId);
       setMessages([]);
       setProduct(null);
+      setLive(false);
       setAsks(r.picks.length ? t.afterQuizAsks.split("|") : []);
       setStage("chat");
       guideEvent("quiz_done", { picks: r.picks.length });
-      window.scrollTo({ top: 0 });
+      toTop();
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -249,7 +239,7 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
     setError("");
     setStage("quiz");
     guideEvent("quiz_start");
-    window.scrollTo({ top: 0 });
+    toTop();
   };
 
   const newChat = () => {
@@ -262,7 +252,7 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
     setError("");
     setLive(false);
     setStage("intro");
-    window.scrollTo({ top: 0 });
+    toTop();
   };
 
   const rate = (id: string, rating: 1 | -1) => {
@@ -271,92 +261,42 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
   };
 
   const whatsapp = `https://wa.me/${siteConfig.contact.whatsapp}`;
-
-  // ---------------------------------------------------------------- not open
-  if (config === "failed" || (config && !config.open)) {
-    return (
-      <div className="mx-auto min-h-[60vh] max-w-xl px-4 py-16 text-center">
-        <Sparkles className="mx-auto h-10 w-10 text-emerald-700" strokeWidth={1.5} />
-        <h1 className="mt-3 text-2xl font-bold text-gray-900">{t.closedTitle}</h1>
-        <p className="mt-2 text-gray-600">{t.closedText}</p>
-        <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-whatsapp px-6 text-sm font-semibold text-white hover:bg-whatsapp-hover">
-          <MessageCircle className="h-4 w-4" /> {t.whatsapp}
-        </a>
-      </div>
-    );
-  }
-
-  const askForm = (big: boolean) => (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        void send(text);
-      }}
-      className="flex gap-2"
-    >
-      <input
-        value={text}
-        onChange={(e) => setText(e.target.value.slice(0, MAX_TEXT))}
-        placeholder={t.askPlaceholder}
-        aria-label={t.askPlaceholder}
-        disabled={!!blocked}
-        enterKeyHint="send"
-        autoComplete="off"
-        className={`h-12 min-w-0 flex-1 rounded-xl border bg-white px-4 text-base text-gray-900 outline-none placeholder:text-gray-500 focus:border-emerald-700 disabled:bg-gray-100 ${big ? "border-white" : "border-gray-300"}`}
-      />
-      <button
-        type="submit"
-        disabled={!open || busy || !text.trim() || !!blocked}
-        aria-label={t.send}
-        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl disabled:opacity-60 ${big ? "bg-white text-emerald-800" : "bg-emerald-700 text-white hover:bg-emerald-800"}`}
-      >
-        {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <SendHorizonal className="h-5 w-5" />}
-      </button>
-    </form>
-  );
-
-  const signInButtons = (
-    <>
-      <Button asChild className="h-11 px-5"><Link href="/login?redirect=/scent-guide">{t.signIn}</Link></Button>
-      <Button asChild variant="outline" className="h-11 border-emerald-700 px-5 text-emerald-800"><Link href="/sign-up?redirect=/scent-guide">{t.signUp}</Link></Button>
-    </>
-  );
+  // the list on the first screen; a customer who is signed in starts from what they own
+  const starters = me
+    ? [...(me.orderOnTheWay ? [t.meOrder] : []), ...(me.lastBought ? t.meAsks.split("|").map((q) => fill(q, { name: me.lastBought! })) : []), t.meNew]
+    : t.suggestions.split("|");
 
   const answer = (m: ChatMessage) => (
-    <div key={m.id} className="space-y-2.5">
-      <div className="flex gap-2">
-        <Avatar />
-        <div className="min-w-0 flex-1 rounded-2xl bg-gray-100 px-4 py-3 text-[15px] leading-relaxed text-gray-900">
-          <RichText text={m.text} />
-        </div>
-      </div>
+    <div key={m.id} className="space-y-4">
+      <RichText text={m.text} />
       {!!m.picks?.length && (
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {m.picks.map((p) => (
             <PickCardView key={p.slug} p={p} chatId={chatId} homeVisit={!!open?.homeVisit} />
           ))}
         </div>
       )}
       {!!m.blogs?.length && (
-        <div className="flex flex-col gap-1.5">
+        <ul className="space-y-1">
           {m.blogs.map((b) => (
-            <Link key={b.slug} href={`/blog/${b.slug}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-[13px] font-medium text-gray-700 hover:border-emerald-700">
-              <BookOpen className="h-4 w-4 shrink-0 text-emerald-700" /> <span>{t.readBlog}: {locale === "bn" && b.titleBn ? b.titleBn : b.title}</span>
-            </Link>
+            <li key={b.slug}>
+              <Link href={`/blog/${b.slug}`} className="inline-flex min-h-9 items-center text-sm font-medium text-emerald-800 underline underline-offset-2">
+                {locale === "bn" && b.titleBn ? b.titleBn : b.title}
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-      <div className="flex items-center gap-1 text-xs text-gray-500">
+      <div className="-ml-2 flex h-9 items-center text-xs text-gray-500">
         {rated[m.id] || m.rating ? (
-          <span className="py-2">{t.thanks}</span>
+          <span className="pl-2">{t.rated}</span>
         ) : (
           <>
-            <span>{t.helpful}</span>
-            <button type="button" aria-label={`${t.helpful} 👍`} onClick={() => rate(m.id, 1)} className="min-h-0! rounded-full p-2.5 hover:bg-gray-100">
-              <ThumbsUp className="h-3.5 w-3.5" />
+            <button type="button" aria-label={t.good} title={t.good} onClick={() => rate(m.id, 1)} className={smallButton}>
+              <ThumbsUp className="h-4 w-4" />
             </button>
-            <button type="button" aria-label={`${t.helpful} 👎`} onClick={() => rate(m.id, -1)} className="min-h-0! rounded-full p-2.5 hover:bg-gray-100">
-              <ThumbsDown className="h-3.5 w-3.5" />
+            <button type="button" aria-label={t.bad} title={t.bad} onClick={() => rate(m.id, -1)} className={smallButton}>
+              <ThumbsDown className="h-4 w-4" />
             </button>
           </>
         )}
@@ -364,204 +304,207 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
     </div>
   );
 
-  // a customer who is signed in starts from what they own
-  const starters = me
-    ? [...(me.orderOnTheWay ? [t.meOrder] : []), ...(me.lastBought ? t.meAsks.split("|").map((q) => fill(q, { name: me.lastBought! })) : []), t.meNew]
-    : t.suggestions.split("|");
-
-  const points = (open ? fill(t.heroPoints, { n: open.products }) : t.heroPointsNoCount).split("|");
-
-  return (
-    <div className={`mx-auto min-h-[70vh] max-w-3xl px-3 pt-4 sm:px-4 sm:pt-6 ${stage === "chat" ? (cart.count ? "pb-40" : "pb-28") : "pb-10"}`}>
-      {open?.preview && !open.live && (
-        <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
-          <strong>{t.previewBadge}</strong> {open.verifiedProducts < open.products && t.previewResearch}
+  const notices = (
+    <>
+      {nudge && !open?.signedIn && !blocked && (
+        <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+          <p className="text-sm text-gray-700">{t.signInWhy}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button asChild className="h-11 px-5"><Link href={SIGN_IN}>{t.signIn}</Link></Button>
+            <Button type="button" variant="ghost" onClick={() => setNudge(false)} className="h-11 text-gray-700">{t.later}</Button>
+          </div>
         </div>
       )}
-
-      {/* ------------------------------------------------ first screen */}
-      {stage === "intro" && (
-        <>
-          <section className="rounded-2xl bg-emerald-800 bg-linear-to-br from-emerald-900 to-emerald-700 px-4 py-7 text-white sm:px-8 sm:py-10">
-            <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-emerald-100">
-              <Sparkles className="h-4 w-4" /> {name} · {t.online}
-            </p>
-            <h1 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl">{me ? (me.name ? fill(t.welcomeName, { name: me.name }) : t.welcome) : t.heroTitle}</h1>
-            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-emerald-50">{me ? t.welcomeText : fill(t.heroText, { name })}</p>
-            <div className="mt-5">{askForm(true)}</div>
-            <button
-              type="button"
-              disabled={!open}
-              onClick={startQuiz}
-              className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/60 px-5 text-[15px] font-semibold text-white hover:bg-white/10 disabled:opacity-70 sm:w-auto"
-            >
-              {t.startQuiz}
-            </button>
-            <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-emerald-50">
-              {points.map((p) => (
-                <li key={p} className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-emerald-200" /> {p}
-                </li>
-              ))}
-            </ul>
-          </section>
-          {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
-          <section className="mt-6">
-            {!me && <h2 className="mb-2.5 text-sm font-semibold text-gray-700">{t.popular}</h2>}
-            <Asks items={starters} onPick={(q) => open && void send(q)} />
-          </section>
-          <section className="mt-6">
-            <h2 className="mb-2.5 text-sm font-semibold text-gray-700">{t.exploreTitle}</h2>
-            <Asks items={t.explore.split("|")} onPick={(q) => open && void send(q)} />
-          </section>
-          {children}
-        </>
-      )}
-
-      {/* ------------------------------------------------ quick questions */}
-      {stage === "quiz" && open && (
-        <GuideQuiz vocab={open.vocab} busy={busy} error={error} onLeave={() => setStage(messages.length || picks ? "chat" : "intro")} onDone={runQuiz} />
-      )}
-
-      {/* ------------------------------------------------ the talk */}
-      {stage === "chat" && (
-        <>
-          <div className="flex items-center justify-between gap-2 border-b border-gray-200 pb-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <Avatar />
-              <div className="min-w-0">
-                <h1 className="truncate text-base font-bold leading-tight text-gray-900">{name}</h1>
-                <p className="text-xs text-gray-500">{t.online}</p>
-              </div>
-            </div>
-            <div className="flex shrink-0 gap-1">
-              {!picks && (
-                <Button type="button" variant="ghost" onClick={startQuiz} disabled={busy} className="h-11 px-2.5 text-[13px] text-emerald-800 max-sm:hidden">
-                  <Sparkles /> {t.startQuiz}
-                </Button>
-              )}
-              <Button type="button" variant="ghost" onClick={newChat} disabled={busy} className="h-11 px-2.5 text-[13px] text-emerald-800">
-                <RotateCcw /> {t.newChat}
-              </Button>
-            </div>
+      {blocked && (
+        <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+          <p className="text-sm text-gray-700">{blocked === "signin" ? t.mustSignIn : t.limitReached}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {blocked === "signin" && <Button asChild className="h-11 px-5"><Link href={SIGN_IN}>{t.signIn}</Link></Button>}
+            <Button type="button" variant="outline" onClick={startQuiz} className="h-11 whitespace-normal">{t.startQuiz}</Button>
           </div>
+        </div>
+      )}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    </>
+  );
 
-          {picks && (
-            <section className="mt-4">
-              <h2 className="text-lg font-bold text-gray-900 sm:text-xl">{t.resultsTitle}</h2>
-              {picks.length === 0 ? (
-                <p className="mt-2 rounded-2xl bg-gray-50 p-4 text-sm text-gray-700">{t.noPicks}</p>
-              ) : (
-                <>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {picks.map((p, i) => (
-                      <PickCardView key={p.slug} p={p} chatId={chatId} homeVisit={!!open?.homeVisit} showReasons best={i === 0} />
-                    ))}
-                  </div>
-                  {open?.homeVisit && <HomeVisitCta />}
-                  <div className="mt-5 flex gap-2">
-                    <Avatar />
-                    <p className="min-w-0 flex-1 rounded-2xl bg-gray-100 px-4 py-3 text-[15px] leading-relaxed text-gray-900">{t.afterQuiz}</p>
-                  </div>
-                </>
-              )}
-            </section>
-          )}
+  return (
+    <div ref={frame} className="fixed inset-x-0 top-0 flex h-dvh flex-col bg-white">
+      <header className="shrink-0 border-b border-gray-200">
+        <div className="mx-auto flex h-14 max-w-5xl items-center gap-0.5 px-1.5 sm:px-4">
+          <Link href="/" aria-label={t.back2shop} title={t.back2shop} className={iconButton}>
+            <ChevronLeft className="h-5 w-5" />
+          </Link>
+          <p className="min-w-0 flex-1 truncate text-base font-semibold text-gray-900">{t.name}</p>
+          <LanguageSwitch className="h-11 w-11" />
+          <button type="button" onClick={newChat} disabled={busy || stage === "intro" || stage === "opening"} aria-label={t.newChat} title={t.newChat} className={iconButton}>
+            <SquarePen className="h-5 w-5" />
+          </button>
+          <Link href="/cart" aria-label={fill(t.openCart, { n: inCart })} title={fill(t.openCart, { n: inCart })} className={`${iconButton} relative`}>
+            <ShoppingCart className="h-5 w-5" />
+            {inCart > 0 && (
+              <span aria-hidden className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-700 px-1 text-[11px] font-semibold leading-none text-white">
+                {inCart > 99 ? "99+" : inCart}
+              </span>
+            )}
+          </Link>
+        </div>
+      </header>
 
-          <div className="mt-4 space-y-5" aria-live="polite" aria-busy={busy}>
-            {turns.map((turn, i) => {
-              const last = i === turns.length - 1;
-              return (
-                // the last turn keeps a screen of room while talking, so the question can sit at the top
-                <div key={turn.key} ref={last ? lastTurn : undefined} className={`scroll-mt-24 space-y-3 ${last && live ? "min-h-[55dvh]" : ""}`}>
-                  {turn.question && (
-                    <div className="flex justify-end">
-                      <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl bg-emerald-700 px-4 py-2.5 text-[15px] text-white">{turn.question.text}</p>
-                    </div>
-                  )}
-                  {turn.answers.map(answer)}
-                  {last && writing !== null && (
-                    <div className="flex gap-2">
-                      <Avatar />
-                      <div className="min-w-0 flex-1 rounded-2xl bg-gray-100 px-4 py-3 text-[15px] leading-relaxed text-gray-900">
-                        {writing ? (
-                          <RichText text={writing} />
-                        ) : (
-                          <span className="inline-flex items-center gap-2 text-gray-600">
-                            <Loader2 className="h-4 w-4 animate-spin" /> {t.thinking}
-                          </span>
+      <main ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain [container-type:size]">
+        {closed ? (
+          <div className="mx-auto flex min-h-full max-w-md flex-col items-center justify-center px-4 text-center">
+            <h1 className="text-xl font-semibold text-gray-900">{t.name}</h1>
+            <p className="mt-2 text-[15px] leading-relaxed text-gray-600">{t.closedText}</p>
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex h-11 items-center rounded-xl bg-whatsapp px-6 text-sm font-semibold text-white hover:bg-whatsapp-hover">
+              {t.whatsapp}
+            </a>
+          </div>
+        ) : (
+          <div className={`mx-auto w-full max-w-3xl px-4 ${stage === "intro" ? "flex min-h-full flex-col" : "py-5 sm:py-6"}`}>
+            {open?.preview && !open.live && (
+              <p className="my-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+                {t.previewBadge} {open.verifiedProducts < open.products && t.previewResearch}
+              </p>
+            )}
+
+            {/* ------------------------------------------------ first screen */}
+            {stage === "intro" && (
+              <div className="my-auto py-8">
+                <h1 className="text-2xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-3xl">
+                  {me ? (me.name ? fill(t.welcomeName, { name: me.name }) : t.welcome) : t.heroTitle}
+                </h1>
+                <p className="mt-2 text-[15px] leading-relaxed text-gray-600 sm:text-base">{t.heroText}</p>
+                <div className="mt-4 space-y-3 empty:hidden">{notices}</div>
+                <ul className="mt-5 divide-y divide-gray-200 border-y border-gray-200">
+                  {starters.map((q) => (
+                    <li key={q}>
+                      <button type="button" onClick={() => open && void send(q)} className={`${row} text-gray-900 hover:text-emerald-800`}>
+                        {q}
+                        <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-gray-400" />
+                      </button>
+                    </li>
+                  ))}
+                  <li>
+                    <button type="button" onClick={() => open && startQuiz()} className={`${row} font-semibold text-emerald-800 hover:text-emerald-900`}>
+                      {t.startQuiz}
+                      <ChevronRight aria-hidden className="h-4 w-4 shrink-0" />
+                    </button>
+                  </li>
+                </ul>
+                {open && !open.signedIn && !me && !nudge && !blocked && (
+                  <p className="mt-5 text-sm leading-relaxed text-gray-600">
+                    {t.signInWhy}{" "}
+                    <Link href={SIGN_IN} className="font-semibold text-emerald-800 underline underline-offset-2">{t.signIn}</Link>
+                  </p>
+                )}
+                {children}
+              </div>
+            )}
+
+            {/* ------------------------------------------------ five questions */}
+            {stage === "quiz" && open && (
+              <GuideQuiz vocab={open.vocab} busy={busy} error={error} onLeave={() => setStage(messages.length || picks ? "chat" : "intro")} onDone={runQuiz} />
+            )}
+
+            {/* ------------------------------------------------ the talk */}
+            {stage === "chat" && (
+              <>
+                <h1 className="sr-only">{t.name}</h1>
+                {picks && (
+                  <section className="mb-8">
+                    <h2 className="text-lg font-semibold text-gray-900">{t.resultsTitle}</h2>
+                    <p className="mt-1 text-[15px] leading-relaxed text-gray-600">{picks.length ? t.afterQuiz : t.noPicks}</p>
+                    {picks.length > 0 && (
+                      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                        {picks.map((p, i) => (
+                          <PickCardView key={p.slug} p={p} chatId={chatId} homeVisit={!!open?.homeVisit} showReasons best={i === 0} />
+                        ))}
+                      </div>
+                    )}
+                    {open?.homeVisit && picks.length > 0 && <HomeVisitCta />}
+                  </section>
+                )}
+
+                <div className="space-y-8" aria-live="polite" aria-busy={busy}>
+                  {turns.map((turn, i) => {
+                    const last = i === turns.length - 1;
+                    return (
+                      // the last turn keeps a screen of room while talking, so the question can sit at the top
+                      <div key={turn.key} ref={last ? lastTurn : undefined} className={`scroll-mt-5 space-y-5 ${last && live ? "min-h-[calc(100cqh-3rem)]" : ""}`}>
+                        {turn.question && (
+                          <div className="flex justify-end">
+                            <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl bg-gray-100 px-4 py-2.5 text-[15px] leading-relaxed text-gray-900 sm:text-base">{turn.question.text}</p>
+                          </div>
+                        )}
+                        {turn.answers.map(answer)}
+                        {last &&
+                          flowing !== null &&
+                          (flowing ? <RichText text={flowing} /> : <p className="animate-pulse text-[15px] text-gray-500 motion-reduce:animate-none">{t.thinking}</p>)}
+                        {last && !busy && !aboutProduct && (
+                          <>
+                            <Asks items={asks} onPick={(q) => void send(q)} />
+                            {notices}
+                          </>
                         )}
                       </div>
+                    );
+                  })}
+
+                  {!busy && (turns.length === 0 || aboutProduct) && (
+                    <div className="space-y-3">
+                      {aboutProduct && <h2 className="text-base font-semibold text-gray-900">{fill(t.aboutProduct, { name: product.name })}</h2>}
+                      <Asks items={asks.length ? asks : t.suggestions.split("|")} onPick={(q) => void send(q)} />
+                      {notices}
                     </div>
                   )}
-                  {last && !busy && <Asks items={asks} onPick={(q) => void send(q)} />}
                 </div>
-              );
-            })}
-
-            {turns.length === 0 && !busy && (
-              <div className="space-y-2.5">
-                {product && <h2 className="text-sm font-semibold text-gray-700">{fill(t.aboutProduct, { name: product.name })}</h2>}
-                <Asks items={asks.length ? asks : t.suggestions.split("|")} onPick={(q) => void send(q)} />
-              </div>
+                <div ref={end} aria-hidden className="h-px" />
+              </>
             )}
-
-            {nudge && !open?.signedIn && (
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-                <p className="font-semibold text-emerald-900">{t.nudgeTitle}</p>
-                <p className="mt-1 text-sm text-emerald-900">{t.nudgeText}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {signInButtons}
-                  <Button type="button" variant="ghost" onClick={() => setNudge(false)} className="h-11 text-gray-700">{t.later}</Button>
-                </div>
-              </div>
-            )}
-            {blocked && (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                <p>{blocked === "signin" ? t.mustSignIn : t.limitReached}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {blocked === "signin" && signInButtons}
-                  <Button type="button" variant="ghost" onClick={startQuiz} className="h-11 text-emerald-800">{t.startQuiz}</Button>
-                </div>
-              </div>
-            )}
-            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           </div>
+        )}
+      </main>
 
-          {/* always there, never in the way */}
-          {open && !open.signedIn && !nudge && !blocked && messages.length > 1 && (
-            <p className="mt-5 text-[13px] text-gray-600">
-              {t.rememberMe}{" "}
-              <Link href="/login?redirect=/scent-guide" className="font-semibold text-emerald-800 underline underline-offset-2">{t.rememberMeLink}</Link>
-            </p>
+      {!closed && stage !== "quiz" && (
+        <div className="relative shrink-0 bg-white px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4">
+          {stage === "chat" && !atEnd && (
+            <button
+              type="button"
+              onClick={() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" })}
+              aria-label={t.toLatest}
+              title={t.toLatest}
+              className="absolute -top-14 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 shadow-lg"
+            >
+              <ArrowDown className="h-5 w-5" />
+            </button>
           )}
-          <p className="mt-5 text-xs leading-relaxed text-gray-500">
-            {fill(t.disclaimer, { name })}{" "}
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-emerald-800 underline underline-offset-2">
-              <MessageCircle className="h-3.5 w-3.5" /> {t.human}
-            </a>
-          </p>
-
-          {/* the question box stays at the bottom of the screen, the cart just above it */}
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
-            <div className="mx-auto max-w-3xl">
-              {cart.count > 0 && (
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <p className="min-w-0 text-[13px] leading-tight text-gray-700">
-                    <Link href="/cart" className="font-semibold text-gray-900 underline-offset-2 hover:underline">
-                      {fill(t.cartItems, { n: cart.count })} · ৳{cart.total}
-                    </Link>
-                    <span className="block text-xs text-emerald-800">
-                      {cart.total >= FREE_DELIVERY_FROM ? t.cartFree : fill(t.cartShort, { n: FREE_DELIVERY_FROM - cart.total })}
-                    </span>
-                  </p>
-                  <Button type="button" onClick={checkout} className="h-11 px-5">{t.checkout}</Button>
-                </div>
-              )}
-              {askForm(false)}
-            </div>
+          <div className="mx-auto max-w-3xl">
+            {stage === "chat" && cart.count > 0 && (
+              <div className="flex items-center justify-between gap-3 border-t border-gray-200 py-2">
+                <p className="min-w-0 text-[13px] leading-snug text-gray-600">
+                  <span className="font-semibold text-gray-900">{fill(t.cartItems, { n: cart.count })} · ৳{cart.total}</span>
+                  <span className="max-sm:block sm:ml-2">{cart.total >= FREE_DELIVERY_FROM ? t.cartFree : fill(t.cartShort, { n: FREE_DELIVERY_FROM - cart.total })}</span>
+                </p>
+                <Button type="button" variant="outline" onClick={checkout} className="h-11 border-emerald-700 px-5 text-emerald-800">{t.checkout}</Button>
+              </div>
+            )}
+            <AskBox
+              value={text}
+              onChange={setText}
+              onSend={() => void send(text)}
+              disabled={!!blocked}
+              waiting={!open || busy || stage === "opening"}
+              placeholder={t.askPlaceholder}
+              sendLabel={t.send}
+              max={MAX_TEXT}
+            />
+            <p className="mt-1.5 text-center text-[11px] leading-4 text-gray-500">
+              {fill(t.caution, { name: t.name })}{" "}
+              <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-gray-900">{t.human}</a>
+            </p>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

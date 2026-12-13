@@ -6,14 +6,6 @@ import React, { useState, useEffect, useRef } from "react";
 import {
   ChevronDown,
   Star,
-  Truck,
-  Clock,
-  Sparkles,
-  Banknote,
-  Eye,
-  RotateCcw,
-  Send,
-  Wind,
   ShieldCheck,
   Camera,
   X,
@@ -68,55 +60,6 @@ interface ProductAccordionProps {
   initialOpenSection?: string;
 }
 
-const parseStringList = (input?: string | string[]): string[] => {
-  if (!input) return [];
-  if (Array.isArray(input)) return input.filter(Boolean);
-  if (input.includes(",")) {
-    return input.split(",").map((s) => s.trim()).filter(Boolean);
-  }
-  return input.replace(/([A-Z])/g, " $1").trim().split(" ").filter(Boolean);
-};
-
-// How long a perfume lasts depends on skin, weather and how much is applied, so we describe it in
-// plain words and never promise hours or feet. Unknown values return null and nothing is shown.
-// (Same wording as the shop filters: backend src/modules/Discovery/taxonomy.ts.)
-type StrengthInfo = { label: string; hint: string; percent: number };
-
-const normCode = (val?: string) => (val || "").trim().toUpperCase().replace(/[^A-Z]+/g, "_");
-
-type ProductWords = Messages["product"];
-
-const getLongevityDetails = (val: string | undefined, p: ProductWords): StrengthInfo | null => {
-  switch (normCode(val)) {
-    case "ETERNAL":
-      return { ...p.longevity.ETERNAL, percent: 100 };
-    case "LONG_LASTING":
-      return { ...p.longevity.LONG_LASTING, percent: 80 };
-    case "MODERATE":
-      return { ...p.longevity.MODERATE, percent: 55 };
-    case "WEAK":
-    case "VERY_WEAK":
-      return { ...p.longevity.WEAK, percent: 30 };
-    default:
-      return null;
-  }
-};
-
-const getProjectionDetails = (val: string | undefined, p: ProductWords): StrengthInfo | null => {
-  switch (normCode(val)) {
-    case "NUCLEAR":
-    case "STRONG":
-      return { ...p.projection.STRONG, percent: 90 };
-    case "MODERATE":
-      return { ...p.projection.MODERATE, percent: 60 };
-    case "INTIMATE":
-    case "CLOSE":
-      return { ...p.projection.CLOSE, percent: 30 };
-    default:
-      return null;
-  }
-};
-
 // "male" / "Female" / "unisex" from the admin, in the page's language
 const genderLabel = (gender: string | undefined, t: Messages): string => {
   const g = (gender || "unisex").trim().toLowerCase();
@@ -142,7 +85,6 @@ const getInitialBgColor = (name: string) => {
 const AccordionItem = ({
   title,
   children,
-  icon: Icon,
   isOpen,
   onToggle,
   badge,
@@ -150,7 +92,6 @@ const AccordionItem = ({
 }: {
   title: string;
   children: React.ReactNode;
-  icon: React.ElementType;
   isOpen: boolean;
   onToggle: () => void;
   badge?: string;
@@ -158,10 +99,7 @@ const AccordionItem = ({
 }) => (
   <div
     className={cn(
-      "rounded-2xl border bg-white transition-all duration-200 overflow-hidden",
-      isOpen
-        ? "border-emerald-500/20 shadow-sm ring-1 ring-emerald-500/10"
-        : "border-gray-200/80 hover:border-gray-300"
+      "rounded-2xl border border-gray-200 bg-white overflow-hidden"
     )}
   >
     <button
@@ -175,17 +113,8 @@ const AccordionItem = ({
       )}
     >
       <div className="flex items-center gap-2.5 min-w-0">
-        <div
-          className={cn(
-            "w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors",
-            isOpen ? "bg-emerald-50 text-emerald-600" : "bg-gray-100/80 text-gray-500"
-          )}
-        >
-          <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-        </div>
-
         <div className="flex items-center gap-2 truncate">
-          <span className="text-xs sm:text-sm font-semibold text-gray-900 truncate tracking-tight">
+          <span className="text-[15px] font-semibold text-gray-900 truncate sm:text-base">
             {title}
           </span>
           {badge && (
@@ -201,11 +130,11 @@ const AccordionItem = ({
 
       <div
         className={cn(
-          "w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 bg-gray-50 text-gray-500",
-          isOpen && "rotate-180 bg-emerald-50 text-emerald-700"
+          "shrink-0 text-gray-500 transition-transform duration-200",
+          isOpen && "rotate-180"
         )}
       >
-        <ChevronDown className="w-3.5 h-3.5" />
+        <ChevronDown className="h-5 w-5" />
       </div>
     </button>
 
@@ -235,6 +164,7 @@ export default function ProductAccordion({
   const p = t.product;
   const r = p.reviews;
   const locale = useLocale();
+  const [writing, setWriting] = useState(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [hoverRating, setHoverRating] = useState<number>(0);
   const [reviewImage, setReviewImage] = useState<string>("");
@@ -360,8 +290,6 @@ export default function ProductAccordion({
     }
   };
 
-  const longevityInfo = getLongevityDetails(product.longevity, p);
-  const projectionInfo = getProjectionDetails(product.projection, p);
   const noteLayers = [
     { title: p.notes.top, when: p.notes.topWhen, notes: product.perfumeNotes?.top },
     { title: p.notes.heart, when: p.notes.heartWhen, notes: product.perfumeNotes?.middle },
@@ -369,7 +297,6 @@ export default function ProductAccordion({
   ]
     .map((l) => ({ ...l, notes: (Array.isArray(l.notes) ? l.notes : []).map((n) => String(n).trim()).filter((n) => n && n.toUpperCase() !== "N/A") }))
     .filter((l) => l.notes.length > 0);
-  const accordsList = parseStringList(product.accords);
 
   const getStarPercentage = (starCount: number) => {
     if (reviews.length === 0) return 0;
@@ -379,105 +306,19 @@ export default function ProductAccordion({
 
   return (
     <div className="space-y-2 max-w-full">
-      {/* Quick Navigation Top Tabs */}
-      <div className="p-1 rounded-2xl bg-gray-100/80 flex gap-1.5 border border-gray-200/60 overflow-x-auto no-scrollbar">
-        {[
-          { id: "description", label: p.tabs.details },
-          { id: "reviews", label: fill(p.tabs.reviews, { n: reviews.length }) },
-          { id: "shipping", label: p.tabs.delivery },
-        ].map((sec) => (
-          <button
-            key={sec.id}
-            type="button"
-            onClick={() => toggleSection(sec.id)}
-            className={cn(
-              "flex-1 py-1.5 sm:py-2 px-3 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap transition-all text-center",
-              openSection === sec.id
-                ? "bg-white text-emerald-800 shadow-sm"
-                : "text-gray-600 hover:text-gray-900"
-            )}
-          >
-            {sec.label}
-          </button>
-        ))}
-      </div>
-
       {/* 1. Description & Specifications */}
       <AccordionItem
         title={p.descTitle}
-        icon={Sparkles}
         isOpen={openSection === "description"}
         onToggle={() => toggleSection("description")}
         data-section="description"
       >
         <div className="space-y-3 pt-1">
           {/* Main Description */}
-          <div className="text-sm leading-relaxed text-gray-700 whitespace-pre-line bg-gray-50/60 p-3.5 rounded-xl border border-gray-100">
+          <div className="text-sm leading-relaxed text-gray-700 whitespace-pre-line sm:text-base">
             {product.description?.toString() ||
               fill(p.fallbackDesc, { name: product.name || p.fallbackName })}
           </div>
-
-          {/* Performance & Projection Indicators */}
-          {(longevityInfo || projectionInfo) && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {/* Longevity Card */}
-            {longevityInfo && (
-            <div className="p-3 rounded-xl bg-emerald-50/40 border border-emerald-100/90 flex flex-col justify-between">
-              <div>
-                <span className="text-xs font-bold text-emerald-900 uppercase tracking-wide flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-emerald-600" /> {p.lasts}
-                </span>
-                <div className="text-sm font-bold text-gray-900 mt-1.5">{longevityInfo.label}</div>
-                <div className="text-xs text-gray-600 mt-0.5">{longevityInfo.hint}</div>
-              </div>
-              <div className="mt-2.5 h-1.5 w-full rounded-full bg-emerald-100 overflow-hidden">
-                <div
-                  className="h-full bg-emerald-600 rounded-full transition-all duration-300"
-                  style={{ width: `${longevityInfo.percent}%` }}
-                />
-              </div>
-            </div>
-            )}
-
-            {/* Projection Card */}
-            {projectionInfo && (
-            <div className="p-3 rounded-xl bg-blue-50/40 border border-blue-100/90 flex flex-col justify-between">
-              <div>
-                <span className="text-xs font-bold text-blue-900 uppercase tracking-wide flex items-center gap-1.5">
-                  <Wind className="w-3.5 h-3.5 text-blue-600" /> {p.reaches}
-                </span>
-                <div className="text-sm font-bold text-gray-900 mt-1.5">{projectionInfo.label}</div>
-                <div className="text-xs text-gray-600 mt-0.5">{projectionInfo.hint}</div>
-              </div>
-              <div className="mt-2.5 h-1.5 w-full rounded-full bg-blue-100 overflow-hidden">
-                <div
-                  className="h-full bg-blue-600 rounded-full transition-all duration-300"
-                  style={{ width: `${projectionInfo.percent}%` }}
-                />
-              </div>
-            </div>
-            )}
-          </div>
-          )}
-
-          {/* Accords */}
-          {accordsList.length > 0 && (
-            <div className="space-y-1.5">
-              <span className="text-xs font-bold text-gray-800 uppercase tracking-wide flex items-center gap-1.5">
-                {p.accords}
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {accordsList.map((acc, idx) => (
-                  <span
-                    key={idx}
-                    className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200/70"
-                  >
-                    {acc}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* Perfume Notes */}
           {noteLayers.length > 0 && (
@@ -494,71 +335,32 @@ export default function ProductAccordion({
             </div>
           )}
 
-          {/* Quick Specs Grid */}
-          <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-3 gap-2 pt-0.5">
-            <div className="p-2.5 rounded-xl bg-gray-50/80 border border-gray-100">
-              <span className="text-[11px] uppercase font-bold text-gray-500 block tracking-wide">{p.brand}</span>
-              <span className="text-xs sm:text-sm font-semibold text-gray-900 block mt-0.5 truncate">
-                {(product.brand || "Khushbuwaala")
-                  .toLowerCase()
-                  .replace(/(^|[\s-])\w/g, (char) => char.toUpperCase())}
-              </span>
-            </div>
-
+          <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1.5 text-sm sm:grid-cols-[10rem_1fr]">
+            <dt className="text-gray-500">{p.gender}</dt>
+            <dd className="capitalize text-gray-900">{genderLabel(product.gender, t)}</dd>
             {product.origin && product.origin.trim().toUpperCase() !== "N/A" && (
-            <div className="p-2.5 rounded-xl bg-gray-50/80 border border-gray-100">
-              <span className="text-[11px] uppercase font-bold text-gray-500 block tracking-wide">{p.origin}</span>
-              <span className="text-xs sm:text-sm font-semibold text-gray-900 block mt-0.5 truncate">
-                {product.origin}
-              </span>
-            </div>
+              <>
+                <dt className="text-gray-500">{p.origin}</dt>
+                <dd className="text-gray-900">{product.origin}</dd>
+              </>
             )}
-
-            <div className="p-2.5 rounded-xl bg-gray-50/80 border border-gray-100">
-              <span className="text-[11px] uppercase font-bold text-gray-500 block tracking-wide">{p.gender}</span>
-              <span className="text-xs sm:text-sm font-semibold text-gray-900 capitalize block mt-0.5 truncate">
-                {genderLabel(product.gender, t)}
-              </span>
-            </div>
-
-            {/* <div className="p-2.5 rounded-xl bg-gray-50/80 border border-gray-100">
-              <span className="text-[11px] uppercase font-bold text-gray-500 block tracking-wide mb-1">
-                Best For
-              </span>
-              <div className="flex flex-wrap gap-1">
-                {bestForList.length > 0 ? (
-                  bestForList.map((item, i) => (
-                    <Badge
-                      key={i}
-                      variant="outline"
-                      className="text-[11px] px-1.5 py-0 bg-white font-medium text-gray-700 border-gray-200"
-                    >
-                      {item}
-                    </Badge>
-                  ))
-                ) : (
-                  <span className="text-xs text-gray-500">Not specified</span>
-                )}
-              </div>
-            </div> */}
-          </div>
+          </dl>
         </div>
       </AccordionItem>
 
       {/* 2. Customer Reviews Section */}
       <AccordionItem
         title={r.title}
-        icon={Star}
         badge={reviews.length > 0 ? `${reviews.length}` : undefined}
         isOpen={openSection === "reviews"}
         onToggle={() => toggleSection("reviews")}
       >
         <div className="space-y-2 pt-1">
           {/* Summary & Rating Breakdown Grid */}
-          <div className="p-2 sm:p-2.5 rounded-xl bg-amber-50/50 border border-amber-200/60 flex items-center justify-between gap-3">
+          <div className="py-1 flex items-center justify-between gap-3">
             {/* Left: Rating Badge & Verification Summary */}
             <div className="flex items-center gap-2.5 shrink-0">
-              <div className="w-10 h-10 rounded-lg bg-linear-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white shadow-xs shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-amber-600 flex items-center justify-center text-white shadow-xs shrink-0">
                 <span className="text-base font-bold leading-none">
                   {avgRating > 0 ? avgRating.toFixed(1) : "–"}
                 </span>
@@ -617,7 +419,12 @@ export default function ProductAccordion({
           </div>
 
           {/* Interactive Review Form */}
-          <form
+          {!writing && (
+            <Button type="button" variant="outline" onClick={() => setWriting(true)} className="h-11 w-full sm:w-auto">
+              {r.write}
+            </Button>
+          )}
+          {writing && <form
             onSubmit={handleSubmitReview}
             className="space-y-1.5 px-3.5 py-0.5 sm:py-2.5 rounded-xl border border-gray-200/80 bg-gray-50/40"
           >
@@ -771,17 +578,15 @@ export default function ProductAccordion({
             <Button
               type="submit"
               disabled={submitting}
-              className="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white text-base h-8 px-4 rounded-xl font-medium gap-2"
+              className="h-11 w-full px-6 sm:w-auto"
             >
               {submitting ? (
                 r.submitting
               ) : (
-                <>
-                  <Send className="w-3.5 h-3.5" /> {r.submit}
-                </>
+                r.submit
               )}
             </Button>
-          </form>
+          </form>}
 
           {/* Customer Reviews List */}
           <div className="space-y-1.5">
@@ -924,57 +729,24 @@ export default function ProductAccordion({
       {/* 3. Delivery & Return Policy */}
       <AccordionItem
         title={p.delivery.title}
-        icon={Truck}
         isOpen={openSection === "shipping"}
         onToggle={() => toggleSection("shipping")}
       >
         <div className="space-y-3 pt-1">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div className="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100 flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-emerald-700 text-white flex items-center justify-center shrink-0">
-                <Banknote className="w-3.5 h-3.5" />
+          <dl className="divide-y divide-gray-200 text-sm">
+            {[
+              [p.delivery.insideDhaka, `${fill(p.delivery.fee, { n: 60 })} · ${p.delivery.etaInside}`],
+              [p.delivery.outsideDhaka, `${fill(p.delivery.fee, { n: 120 })} · ${p.delivery.etaOutside}`],
+              [p.delivery.cod, p.delivery.codText],
+              [p.delivery.openBox, p.delivery.openBoxText],
+              [p.delivery.replacement, p.delivery.replacementText],
+            ].map(([title, words]) => (
+              <div key={title} className="py-2.5 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[12rem_1fr] sm:gap-4">
+                <dt className="font-semibold text-gray-900">{title}</dt>
+                <dd className="text-gray-600">{words}</dd>
               </div>
-              <div>
-                <p className="text-xs sm:text-sm font-bold text-gray-900">{p.delivery.cod}</p>
-                <p className="text-[11px] text-gray-600">{p.delivery.codText}</p>
-              </div>
-            </div>
-
-            <div className="p-2.5 rounded-xl bg-blue-50/60 border border-blue-100 flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
-                <Eye className="w-3.5 h-3.5" />
-              </div>
-              <div>
-                <p className="text-xs sm:text-sm font-bold text-gray-900">{p.delivery.openBox}</p>
-                <p className="text-[11px] text-gray-600">{p.delivery.openBoxText}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-gray-50/80 border border-gray-100">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-              <div className="border-b sm:border-b-0 sm:border-r border-gray-200/70 pb-2.5 sm:pb-0 sm:pr-3">
-                <span className="font-bold text-gray-900 block">{p.delivery.insideDhaka}</span>
-                <span className="text-emerald-700 font-bold block mt-0.5">{fill(p.delivery.fee, { n: 60 })}</span>
-                <span className="text-[11px] text-gray-500 block mt-0.5">{p.delivery.etaInside}</span>
-              </div>
-              <div>
-                <span className="font-bold text-gray-900 block">{p.delivery.outsideDhaka}</span>
-                <span className="text-emerald-700 font-bold block mt-0.5">{fill(p.delivery.fee, { n: 120 })}</span>
-                <span className="text-[11px] text-gray-500 block mt-0.5">{p.delivery.etaOutside}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xl border border-gray-100 bg-white space-y-1 text-xs sm:text-sm">
-            <div className="flex items-center gap-1.5 font-bold text-gray-900">
-              <RotateCcw className="w-3.5 h-3.5 text-emerald-600" />
-              {p.delivery.replacement}
-            </div>
-            <p className="text-xs text-gray-600 leading-relaxed">
-              {p.delivery.replacementText}
-            </p>
-          </div>
+            ))}
+          </dl>
         </div>
       </AccordionItem>
       {/* Fullscreen Image Preview Lightbox */}

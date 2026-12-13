@@ -13,12 +13,21 @@ const CHAT = "kwGuideChat";
 /** What a door to the guide hands over: a question to send at once, the product page, or the quick questions. */
 export type GuideStart = { ask?: string; product?: { slug: string; name: string }; quiz?: boolean };
 
-/** Call on the click of a link to /scent-guide. Kept on the device only, never in the address. */
+/** Call on the click of a link to /ai. Kept on the device only, never in the address. */
 export function rememberStart(start: GuideStart) {
   try {
     sessionStorage.setItem(START, JSON.stringify(start));
   } catch {
     /* storage blocked: the guide simply opens on its first screen */
+  }
+}
+
+/** Whether something was handed over (without taking it). */
+export function hasStart() {
+  try {
+    return !!sessionStorage.getItem(START);
+  } catch {
+    return false;
   }
 }
 

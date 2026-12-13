@@ -3,9 +3,8 @@
 import type React from "react"
 import Link from "@/i18n/client"
 import { usePlainPathname as usePathname, useT } from "@/i18n/client"
-import { Home, ShoppingBag, Heart, MessageCircle, Sparkles, User } from "lucide-react"
+import { Home, ShoppingBag, Heart, MessageCircle, User } from "lucide-react"
 import { cn } from "@/lib/utils"
-import SearchDrawer from "../Modules/Search/SearchDrawer"
 import { useEffect, useRef, useState } from "react"
 import { useAuth } from "@/redux/store/hooks/useAuth"
 import { useGuideOpen } from "@/lib/scentGuide"
@@ -13,12 +12,11 @@ import { useGuideOpen } from "@/lib/scentGuide"
 type NavItem = {
   key: string
   label: string
-  path?: string
+  path: string
   ariaLabel: string
   icon: React.ReactNode
   /** drawn as a filled button: the one thing on the bar we want tried */
   strong?: boolean
-  onClick?: (e: React.MouseEvent) => void
 }
 
 function useIsMobileUA() {
@@ -65,30 +63,11 @@ export default function BottomBar({ guideOpen = false }: { guideOpen?: boolean }
   const { user } = useAuth()
   const guideHere = useGuideOpen(!guideOpen) // a preview key on this device
 
-  const [searchVisible, setSearchVisible] = useState(false)
   const haptic = (ms: number) => {
     if (isMobileDevice && "vibrate" in navigator) navigator.vibrate(ms)
   }
 
-  const handleMessengerClick = (e: React.MouseEvent) => {
-    e.preventDefault()
-    haptic(70)
-
-    const messengerAppUrl = "fb-messenger://user-thread/111483794112905"
-    const messengerWebUrl = "https://m.me/111483794112905"
-
-    if (isMobileDevice) {
-      window.location.href = messengerAppUrl
-      setTimeout(() => {
-        window.open(messengerWebUrl, "_blank", "noopener noreferrer")
-      }, 450)
-    } else {
-      window.open(messengerWebUrl, "_blank", "noopener noreferrer")
-    }
-  }
-
-  const isActive = (path?: string) => {
-    if (!path) return false
+  const isActive = (path: string) => {
     if (path === "/") return pathname === "/"
     return pathname.startsWith(path)
   }
@@ -96,28 +75,26 @@ export default function BottomBar({ guideOpen = false }: { guideOpen?: boolean }
   // Determine path, icon, and label based on authentication status
   const profilePath = user ? "/my-account" : "/login"
   const profileLabel = user ? b.profile : b.login
-  const profileIcon = user ? <User className="h-5 w-5" /> : <User className="h-5 w-5" />
 
   const navItems: NavItem[] = [
       { key: "home", label: b.home, path: "/", ariaLabel: b.homeAria, icon: <Home className="h-5 w-5" /> },
       { key: "shop", label: b.shop, path: "/shop", ariaLabel: b.shopAria, icon: <ShoppingBag className="h-5 w-5" /> },
       ...(guideOpen || guideHere
-        ? [{ key: "guide", label: b.guide, path: "/scent-guide", ariaLabel: b.guideAria, icon: <Sparkles className="h-4.5 w-4.5" />, strong: true }]
+        ? [{ key: "guide", label: b.guide, path: "/ai", ariaLabel: b.guideAria, icon: <MessageCircle className="h-4.5 w-4.5" />, strong: true }]
         : []),
       { key: "wishlist", label: b.wishlist, path: "/wishlist", ariaLabel: b.wishlistAria, icon: <Heart className="h-5 w-5" /> },
-      { key: "support", label: b.support, ariaLabel: b.supportAria, icon: <MessageCircle className="h-5 w-5" />, onClick: handleMessengerClick },
       {
         key: "profile",
         label: profileLabel,
         path: profilePath,
         ariaLabel: user ? b.profileAria : b.loginAria,
-        icon: profileIcon,
+        icon: <User className="h-5 w-5" />,
       },
   ]
 
-  // Product and checkout pages have their own bottom action bar, the scent guide its question
-  // box. This check sits after every hook so the number of hooks never changes between pages.
-  if (pathname.startsWith("/product/") || pathname.startsWith("/checkout") || pathname === "/scent-guide") return null
+  // Product and checkout pages have their own bottom action bar, and the chat
+  // page (/ai) has no bar at all. This check sits after every hook so the number of hooks never changes between pages.
+  if (pathname.startsWith("/product/") || pathname.startsWith("/checkout")) return null
 
   return (
     <>
@@ -153,38 +130,22 @@ export default function BottomBar({ guideOpen = false }: { guideOpen?: boolean }
                 <span className="whitespace-nowrap text-[11px] font-semibold leading-none">{item.label}</span>
               </span>
             )
-            const cls = "min-w-0 flex-1 py-1 active:scale-[0.97] transition-transform duration-150 min-h-0!"
-            return item.path ? (
+            return (
               <Link
                 key={item.key}
                 href={item.path}
                 aria-label={item.ariaLabel}
                 aria-current={active ? "page" : undefined}
                 onClick={() => haptic(30)}
-                className={cls}
+                className={cn("min-w-0 py-1 active:scale-[0.97] transition-transform duration-150 min-h-0!", item.strong ? "flex-[1.5]" : "flex-1")}
               >
                 {inner}
               </Link>
-            ) : (
-              <button
-                key={item.key}
-                type="button"
-                onClick={(e) => {
-                  haptic(40)
-                  item.onClick?.(e)
-                }}
-                aria-label={item.ariaLabel}
-                className={cls}
-              >
-                {inner}
-              </button>
             )
           })}
         </div>
         <div className="h-[env(safe-area-inset-bottom)]" />
       </nav>
-
-      <SearchDrawer visible={searchVisible} onClose={() => setSearchVisible(false)} />
     </>
   )
 }

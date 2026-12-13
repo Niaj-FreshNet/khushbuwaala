@@ -5,7 +5,7 @@ import { ProductCardSkeleton } from "@/components/Modules/Shop/ShopListingSkelet
 // by section (see page.tsx), with the same widths, grids and heights, so nothing jumps when the
 // content arrives. When a section of the home page changes, change its twin here.
 //
-//   banner → first product row → "Not sure which perfume?" box → categories →
+//   banner → first product row → categories →
 //   the other product rows → brand story → "Why choose us" cards → customer reviews
 
 // The page width every home section uses (same string as in the sections themselves).
@@ -23,33 +23,12 @@ export default function HomeLoading() {
 
       <ProductRowSkeleton />
 
-      {/* "Not sure which perfume? Start with what you like." */}
-      <section className={`${WIDTH} mb-8 sm:mb-10`}>
-        <div className="h-[730px] min-[400px]:h-[600px] sm:h-[504px] md:h-[404px] xl:h-[312px] overflow-hidden rounded-3xl border border-stone-200 bg-stone-50/70 px-4 py-5 sm:px-8 sm:py-7">
-          <Skeleton className="h-7 w-11/12 max-w-md rounded-md sm:h-8" />
-          <Skeleton className="mt-2 h-4 w-full max-w-2xl rounded-md" />
-          <Skeleton className="mt-1.5 h-4 w-2/3 max-w-xl rounded-md" />
-          <div className="mt-5 grid gap-4 md:grid-cols-3 md:gap-6">
-            {[0, 1, 2].map((group) => (
-              <div key={group}>
-                <Skeleton className="h-4 w-32 rounded-md" />
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {["w-28", "w-20", "w-20", "w-24", "w-32", "w-28"].map((width, i) => (
-                    <Skeleton key={i} className={`h-10 ${width} rounded-full`} />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Shop by Categories: six pictures edge to edge, two per row on phones */}
+      {/* Shop by Categories: six pictures edge to edge, three per row on phones */}
       <section className={`${WIDTH} mb-8 sm:mb-10 lg:mb-12`}>
         <TitleSkeleton />
-        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 sm:gap-3">
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3">
           {[...Array(6)].map((_, i) => (
-            <Skeleton key={i} className="h-60 w-full rounded-2xl sm:h-56 md:h-60 lg:h-64" />
+            <Skeleton key={i} className="h-32 w-full rounded-2xl sm:h-48 lg:h-56" />
           ))}
         </div>
       </section>
@@ -60,26 +39,12 @@ export default function HomeLoading() {
 
       {/* Brand story: the dark green box */}
       <section className={`${WIDTH} mb-8 sm:mb-10`}>
-        <div className="h-[819px] min-[400px]:h-[657px] md:h-[472px] lg:h-[372px] overflow-hidden rounded-3xl bg-emerald-950 px-5 py-7 sm:px-10 sm:py-10">
-          <div className="grid gap-5 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-10">
-            <div>
-              <div className="h-3.5 w-40 rounded-md bg-white/15" />
-              <div className="mt-3 h-7 w-full max-w-lg rounded-md bg-white/15" />
-              <div className="mt-2 h-7 w-3/4 max-w-md rounded-md bg-white/15" />
-              <div className="mt-4 h-4 w-full max-w-xl rounded-md bg-white/10" />
-              <div className="mt-2 h-4 w-full max-w-xl rounded-md bg-white/10" />
-              <div className="mt-2 h-4 w-2/3 max-w-md rounded-md bg-white/10" />
-              <div className="mt-5 flex flex-wrap gap-2">
-                <div className="h-11 w-28 rounded-full bg-white/20" />
-                <div className="h-11 w-52 rounded-full bg-white/10" />
-              </div>
-            </div>
-            <div className="space-y-3">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-16 rounded-2xl bg-white/5" />
-              ))}
-            </div>
-          </div>
+        <div className="h-[325px] overflow-hidden rounded-2xl bg-emerald-950 px-5 py-7 sm:h-[232px] sm:px-10 sm:py-9">
+          <div className="h-7 w-full max-w-lg rounded-md bg-white/15" />
+          <div className="mt-2 h-7 w-3/4 max-w-md rounded-md bg-white/15" />
+          <div className="mt-4 h-4 w-full max-w-xl rounded-md bg-white/10" />
+          <div className="mt-2 h-4 w-full max-w-xl rounded-md bg-white/10" />
+          <div className="mt-5 h-11 w-28 rounded-lg bg-white/20" />
         </div>
       </section>
 
@@ -88,8 +53,7 @@ export default function HomeLoading() {
         <TitleSkeleton className="mt-6 sm:mt-8 lg:mt-10 mb-2 sm:mb-4" />
         <div className="grid w-full grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="flex h-[150px] flex-col items-center rounded-xl border border-emerald-200/80 bg-white p-3 min-[400px]:h-[138px] sm:h-[151px] sm:items-start sm:p-4 md:h-[142px] lg:h-[169px] xl:h-[151px]">
-              <Skeleton className="mb-2 h-9 w-9 rounded-xl sm:mb-3 sm:h-11 sm:w-11" />
+            <div key={i} className="h-[98px] rounded-2xl border border-gray-200 bg-white p-3 sm:p-4">
               <Skeleton className="h-4 w-3/4 rounded-md" />
               <Skeleton className="mt-2 h-3 w-full rounded-md" />
               <Skeleton className="mt-1.5 h-3 w-2/3 rounded-md" />
@@ -132,42 +96,35 @@ export default function HomeLoading() {
   )
 }
 
-// A section heading: one line of text, sometimes a smaller line under it, and the short green
-// rule (see SectionTitle).
-function TitleSkeleton({ className = "", subtitle = false }: { className?: string; subtitle?: boolean }) {
+// A section heading: one line of text, with the "see all" link of a product row at its right (see SectionTitle).
+function TitleSkeleton({ className = "", link = false }: { className?: string; link?: boolean }) {
   return (
-    <div className={`flex flex-col items-center px-2 pb-3 pt-1 sm:pb-4 ${className}`}>
+    <div className={`flex items-end justify-between pb-3 sm:pb-4 ${className}`}>
       <Skeleton className="h-[25px] w-44 rounded-md sm:h-[30px] sm:w-56 md:h-[35px]" />
-      {subtitle && <Skeleton className="mt-1 h-5 w-64 max-w-full rounded-md md:h-6" />}
-      <Skeleton className="mt-2 h-0.5 w-10 rounded-full" />
+      {link && <Skeleton className="h-5 w-20 rounded-md" />}
     </div>
   )
 }
 
 // One row of products: heading, the sliding row of cards (a little over two fit on a phone,
-// six on a wide screen), and the "see all" button under it. See ProductCarouselClient and
+// six on a wide screen). See ProductCarouselClient and
 // HomeProductRow.
 function ProductRowSkeleton() {
   return (
-    <div>
-      <section className={`${WIDTH} mb-8 sm:mb-10 lg:mb-12`}>
-        <TitleSkeleton />
-        <div className="overflow-hidden">
-          <div className="-ml-2 flex items-start md:-ml-3">
-            {[...Array(6)].map((_, i) => (
-              <div
-                key={i}
-                className="min-w-0 shrink-0 grow-0 basis-1/2 pl-2 min-[360px]:basis-[46%] sm:basis-1/3 md:basis-1/4 md:pl-3 lg:basis-1/5 2xl:basis-1/6"
-              >
-                <ProductCardSkeleton />
-              </div>
-            ))}
-          </div>
+    <section className={`${WIDTH} mb-8 sm:mb-10 lg:mb-12`}>
+      <TitleSkeleton link />
+      <div className="overflow-hidden">
+        <div className="-ml-2 flex items-start md:-ml-3">
+          {[...Array(6)].map((_, i) => (
+            <div
+              key={i}
+              className="min-w-0 shrink-0 grow-0 basis-1/2 pl-2 min-[360px]:basis-[46%] sm:basis-1/3 md:basis-1/4 md:pl-3 lg:basis-1/5 2xl:basis-1/6"
+            >
+              <ProductCardSkeleton />
+            </div>
+          ))}
         </div>
-      </section>
-      <div className="-mt-5 mb-8 text-center sm:-mt-6 sm:mb-10">
-        <Skeleton className="inline-block h-10 w-36 rounded-full align-top" />
       </div>
-    </div>
+    </section>
   )
 }

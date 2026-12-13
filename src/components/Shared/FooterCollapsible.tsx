@@ -5,19 +5,16 @@ import { useState } from "react"
 import Link from "@/i18n/client"
 import { Plus, Minus } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 
 interface FooterSection {
   id: string
   title: string
-  underlineWidth: string
   links: Array<{
     label: string
     href: string
     icon?: React.ReactNode
     external?: boolean
-    badge?: string
     description?: string
   }>
 }
@@ -49,9 +46,6 @@ export default function FooterCollapsible({ section }: FooterCollapsibleProps) {
             <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-1 leading-tight">
               {section.title}
             </h3>
-            <div
-              className={`h-0.5 ${section.underlineWidth} bg-linear-to-r from-red-500 to-red-600 rounded-full`}
-            />
           </div>
 
           {/* ✅ no rotate dependency on data-state; uses isOpen directly (safe) */}
@@ -88,20 +82,15 @@ export default function FooterCollapsible({ section }: FooterCollapsibleProps) {
               const content = (
                 <>
                   {link.icon && (
-                    <span className="text-red-500 group-hover:text-red-600 transition-colors">
+                    <span className="text-red-500 group-hover:text-emerald-800 transition-colors">
                       {link.icon}
                     </span>
                   )}
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-gray-900 group-hover:text-red-600 transition-colors">
+                      <span className="text-sm font-medium text-gray-900 group-hover:text-emerald-800 transition-colors">
                         {link.label}
                       </span>
-                      {link.badge && (
-                        <Badge variant="secondary" className="text-xs bg-red-100 text-red-700">
-                          {link.badge}
-                        </Badge>
-                      )}
                     </div>
                     {link.description && (
                       <p className="text-xs text-gray-500 mt-0.5">{link.description}</p>

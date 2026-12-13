@@ -2,7 +2,7 @@
 
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
 import { useState, useRef } from "react"
-import type React from "react"
+import Link from "@/i18n/client"
 import { SectionTitle } from "./SectionTitle"
 import { ProductCard } from "@/components/ReusableUI/ProductCard"
 import type { ProductCardProduct } from "@/types/product.types"
@@ -18,21 +18,13 @@ const ProductQuickView = dynamic(
 export function ProductCarouselClient({
   products,
   title,
-  titleVariant = "default",
-  titleSubtitle,
-  titleIcon,
-  titleAnimated = true,
-  titleShowDecorations = true,
-  titleUnderlineVariant = "default",
+  href,
+  linkLabel,
 }: {
   products: ProductCardProduct[]
   title: string
-  titleVariant?: "default" | "gradient" | "elegant" | "modern" | "premium"
-  titleSubtitle?: string
-  titleIcon?: React.ReactNode
-  titleAnimated?: boolean
-  titleShowDecorations?: boolean
-  titleUnderlineVariant?: "default" | "wide" | "full"
+  href: string
+  linkLabel: string
 }) {
   const [quickViewProduct, setQuickViewProduct] = useState<ProductCardProduct | null>(null)
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false)
@@ -48,12 +40,11 @@ export function ProductCarouselClient({
     <section ref={wrapRef} className="mx-auto w-full max-w-7xl 2xl:max-w-384 3xl:max-w-[1800px] px-3 sm:px-4 lg:px-6 2xl:px-8 mb-8 sm:mb-10 lg:mb-12">
       <SectionTitle
         title={title}
-        subtitle={titleSubtitle}
-        variant={titleVariant}
-        icon={titleIcon}
-        animated={titleAnimated}
-        showDecorations={titleShowDecorations}
-        underlineVariant={titleUnderlineVariant}
+        action={
+          <Link href={href} className="inline-flex min-h-11 shrink-0 items-center -my-2 text-sm font-semibold text-emerald-800 underline-offset-4 hover:underline">
+            {linkLabel}
+          </Link>
+        }
       />
 
       <div className="relative">

@@ -1,14 +1,12 @@
 import ProductGallery from "@/components/Modules/Product/ProductGallery";
 import ProductAccordion from "@/components/Modules/Product/ProductAccordion";
 import Breadcrumbs, { BreadcrumbItem } from "@/components/Shared/Breadcrumbs";
-import TrustSignals from "@/components/Modules/Product/TrustSignals";
 import StickyCartObserver from "@/components/Modules/Product/StickyCartObserver";
 import ProductDetailSection from "@/components/Modules/Product/ProductDetailSection";
 import { ProductSelectionProvider } from "@/context/ProductSelectionContext";
 import { IProduct, IProductResponse } from "@/types/product.types";
 import mapProductResponseToProduct from "@/lib/Functions/ClientFn";
 import { Suspense } from "react";
-import ProductArticles from "@/components/Modules/Blog/ProductArticles";
 import SimilarScents from "@/components/Modules/Product/SimilarScents";
 import ScentProfile, { type ProductProfile } from "@/components/Modules/Product/ScentProfile";
 import WishlistButton from "@/components/Modules/Product/WishlistButton";
@@ -87,7 +85,7 @@ const generateBreadcrumbs = (product: IProduct, locale: Locale, categoryName?: s
 function RelatedProductsLoading() {
     return (
         <div className="h-96 flex items-center justify-center">
-            <div className="animate-spin h-12 w-12 border-4 border-blue-500 border-t-transparent rounded-full"></div>
+            <div className="animate-spin h-12 w-12 border-4 border-emerald-700 border-t-transparent rounded-full"></div>
         </div>
     );
 }
@@ -118,11 +116,7 @@ export default function ProductDetailPage({ product, locale }: IProductResponseP
                     <TrackVariantChange product={mappedProduct} />
 
                     {/* Hero Section */}
-                    <section className="relative overflow-hidden">
-                        <div className="absolute inset-0 bg-linear-to-br from-gray-50/30 via-white to-blue-50/20 pointer-events-none" />
-                        <div className="absolute top-0 right-0 w-72 h-72 sm:w-96 sm:h-96 bg-linear-to-bl from-blue-50/40 to-transparent rounded-full blur-3xl pointer-events-none" />
-                        <div className="absolute bottom-0 left-0 w-72 h-72 sm:w-96 sm:h-96 bg-linear-to-tr from-purple-50/30 to-transparent rounded-full blur-3xl pointer-events-none" />
-
+                    <section>
                         {/* ✅ tighter vertical spacing + proper container padding */}
                         <div className="relative max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 xl:gap-8 items-start">
@@ -159,9 +153,6 @@ export default function ProductDetailPage({ product, locale }: IProductResponseP
                                 <ScentProfile profile={profile} name={product.name} locale={locale} />
                             </div>
                             <div className="flex items-center gap-2 sm:gap-3 mb-1">
-                                {/* <div className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 bg-linear-to-br from-blue-500 to-purple-600 rounded-lg">
-                                    <Info className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                                </div> */}
                                 <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                                     {t.product.detailsHeading}
                                 </h2>
@@ -174,34 +165,11 @@ export default function ProductDetailPage({ product, locale }: IProductResponseP
                     </section>
 
                     {/* Related Products */}
-                    <section className="bg-linear-to-b from-gray-50 to-white relative">
-                        <div className="absolute inset-0 bg-linear-to-r from-transparent via-blue-50/30 to-transparent pointer-events-none" />
-                        {/* ✅ MUCH smaller padding */}
+                    <section>
                         <div className="relative max-w-7xl mx-auto">
                             <Suspense fallback={<RelatedProductsLoading />}>
                                 <SimilarScents slug={product.slug} name={product.name} familyId={profile?.mainFamilies?.[0]?.id} familyBn={(profile?.mainFamilies?.[0] as { labelBn?: string } | undefined)?.labelBn} locale={locale} />
                             </Suspense>
-                            <Suspense fallback={null}>
-                                <ProductArticles slug={product.slug} name={product.name} locale={locale} />
-                            </Suspense>
-                        </div>
-                    </section>
-
-                    {/* Trust Signals Section */}
-                    <section>
-
-                        {/* ✅ reduced padding + reduced heading gap */}
-                        <div className="relative max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
-                            {/* <div className="text-center mb-3 sm:mb-6 mt-2 sm:mt-4">
-                                <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-2 sm:mb-3">
-                                    Why Choose Khushbuwaala?
-                                </h2>
-                                <p className="text-sm sm:text-base text-gray-600 max-w-3xl mx-auto">
-                                    Your trusted partner for authentic, premium fragrances with exceptional service
-                                </p>
-                            </div> */}
-
-                            <TrustSignals locale={locale} />
                         </div>
                     </section>
 

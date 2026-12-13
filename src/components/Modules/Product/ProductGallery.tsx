@@ -6,7 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
-  Shuffle,
 } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { IProduct } from "@/types/product.types";
@@ -55,7 +54,6 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
     if (lastVariantId.current === selectedVariantId) return;
     lastVariantId.current = selectedVariantId;
 
-    setIsRotating(false);
     const own = (variants ?? []).find((v) => v.id === selectedVariantId)?.images?.[0];
     const ownIdx = own ? images.indexOf(String(own)) : -1;
     setActiveIdx(ownIdx >= 0 ? ownIdx : 0);
@@ -64,22 +62,11 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
   // at the top where its name is written.
   const [frame, setFrame] = useState(1);
   const [lightbox, setLightbox] = useState(false);
-  const [isRotating, setIsRotating] = useState(false);
 
   // Hover zoom is switched off (photos open in the full-screen viewer instead).
   const zoomEnabled = false;
   const [isHovering, setIsHovering] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 50, y: 50 });
-
-  useEffect(() => {
-    if (!isRotating || images.length < 2) return;
-
-    const interval = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % images.length);
-    }, 800);
-
-    return () => clearInterval(interval);
-  }, [isRotating, images.length]);
 
   const nextImage = useCallback(
     () => setActiveIdx((prev) => (prev + 1) % images.length),
@@ -89,11 +76,6 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
     () => setActiveIdx((prev) => (prev - 1 + images.length) % images.length),
     [images.length]
   );
-
-  const toggleRotation = useCallback(() => {
-    setIsRotating((v) => !v);
-    if (images.length < 2) setActiveIdx(0);
-  }, [images.length]);
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -138,7 +120,7 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
               sizes="(max-width: 768px) 100vw, 50vw"
               className={`object-cover object-top transition-transform duration-500 ${
                 zoomActive ? "scale-150" : "scale-100"
-              } ${isRotating ? "animate-pulse" : ""}`}
+              }`}
               style={
                 zoomActive
                   ? { transformOrigin: `${mousePosition.x}% ${mousePosition.y}%` }
@@ -148,28 +130,6 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
               loading={activeIdx === 0 ? "eager" : "lazy"}
             />
           </div>
-
-          {/* Control Buttons anchored cleanly to bottom corner */}
-          {images.length > 1 && (
-            <div className="absolute bottom-3 right-3 flex items-center gap-2 z-20">
-              <button
-                className={`flex h-11 w-11 items-center justify-center rounded-full backdrop-blur-md transition-all shadow-md ${
-                  isRotating
-                    ? "bg-emerald-700 text-white"
-                    : "bg-white/80 text-gray-800 hover:bg-white border border-gray-200"
-                }`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleRotation();
-                }}
-                aria-label={g.toggle360}
-                title={g.view360}
-                type="button"
-              >
-                <Shuffle size={16} className={isRotating ? "animate-spin" : ""} />
-              </button>
-            </div>
-          )}
 
           {/* Save button: bottom-left, clear of the name printed at the top of the photos */}
           {corner ? (
@@ -200,7 +160,6 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
               }`}
               onClick={() => {
                 setActiveIdx(idx);
-                setIsRotating(false);
               }}
               aria-label={fill(g.show, { n: idx + 1 })}
               type="button"

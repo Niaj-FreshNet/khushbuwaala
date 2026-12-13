@@ -8,7 +8,7 @@ import { fill } from "@/i18n/format";
 import { siteConfig } from "@/config/site";
 import { toLocalBdMobile } from "@/lib/bdPhone";
 import { useAppSelector } from "@/redux/store/hooks";
-import { CheckCircle2, Home, Loader2, Sparkles, X } from "lucide-react";
+import { CheckCircle2, Home, Loader2, X } from "lucide-react";
 import { kwApi, KwApiError, localName, OTHER_AREA, readTryList, saveTryList, slotWords, visitorId, type HomeOptions, type TryItem } from "@/lib/khushbuwaali";
 
 type Done = { ref: number | string; date: string; slot: string; feeCharged: number };
@@ -213,8 +213,8 @@ export default function HomeVisitBooking() {
               ))}
             </ul>
           )}
-          <Link href="/scent-guide" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-emerald-800">
-            <Sparkles className="h-4 w-4" /> {t.addMore}
+          <Link href="/ai" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-emerald-800">
+            {t.addMore}
           </Link>
           {tryList.length > 0 && (
             <label className="mt-3 flex items-center gap-2 text-sm text-stone-700">

@@ -1,7 +1,5 @@
 import Image from "next/image"
 import Link from "@/i18n/client"
-import { ArrowRight } from "lucide-react"
-import { cn } from "@/lib/utils"
 import type { Locale } from "@/i18n/config"
 import { getDict, fill } from "@/i18n/server"
 
@@ -9,124 +7,27 @@ interface CategoryCardProps {
   CategoryName: string
   CategoryImage: string
   CategoryLink: string
-  description: string
   locale?: Locale
 }
 
-export function CategoryCard({
-  CategoryName,
-  CategoryImage,
-  CategoryLink,
-  description,
-  locale = "en",
-}: CategoryCardProps) {
+/** A picture with the name on it; the whole tile is the link. */
+export function CategoryCard({ CategoryName, CategoryImage, CategoryLink, locale = "en" }: CategoryCardProps) {
   const t = getDict(locale).home
   return (
-    <article
-      className={cn(
-        "group relative overflow-hidden",
-        "rounded-2xl",
-        "shadow-none sm:shadow-sm sm:hover:shadow-lg",
-        "transition-all duration-300",
-        "bg-black/2 border-0 sm:border border-transparent sm:border-gray-100"
-      )}
+    <Link
+      href={CategoryLink}
+      aria-label={fill(t.exploreCategory, { name: CategoryName })}
+      className="group relative block h-32 w-full overflow-hidden rounded-2xl bg-gray-100 sm:h-48 lg:h-56"
     >
-      <div className="relative w-full h-60 sm:h-56 md:h-60 lg:h-64">
-        {/* Image */}
-        <Image
-          src={CategoryImage || "/placeholder.png"}
-          alt={CategoryName}
-          fill
-          sizes="(max-width: 640px) 50vw, 17vw"
-          className={cn(
-            "object-cover",
-            "transition-transform duration-700 ease-out",
-            "sm:group-hover:scale-[1.08]"
-          )}
-          priority={false}
-        />
-
-        {/* Full-card link */}
-        <Link
-          href={CategoryLink}
-          className={cn(
-            "absolute inset-0 z-10 outline-none",
-            "focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2",
-            "focus-visible:ring-offset-white"
-          )}
-          aria-label={fill(t.exploreCategory, { name: CategoryName })}
-          title={fill(t.shopCategory, { name: CategoryName })}
-        />
-
-        {/* Darkening Overlay */}
-        <div
-          className={cn(
-            "absolute inset-0 pointer-events-none",
-            "bg-linear-to-t from-black/85 via-black/40 to-black/20",
-            "opacity-80 sm:group-hover:opacity-95 sm:group-focus-within:opacity-95",
-            "transition-opacity duration-500"
-          )}
-        />
-
-        {/* Center-aligned Content Stack */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center p-4 sm:p-5 lg:p-6 text-center pointer-events-none">
-
-          {/* Title Pill: Centered by default, glides upward on hover */}
-          <div
-            className={cn(
-              "transform transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
-              "translate-y-6 sm:translate-y-8",
-              "group-hover:translate-y-0 group-focus-within:translate-y-0"
-            )}
-          >
-            <h3
-              className={cn(
-                "text-white font-semibold tracking-wide leading-tight",
-                "text-lg sm:text-base md:text-lg lg:text-xl",
-                "px-4 py-1.5 rounded-lg",
-                "bg-white/10 backdrop-blur-md border border-white/15",
-                "shadow-[0_8px_30px_rgba(0,0,0,0.25)]"
-              )}
-            >
-              {CategoryName}
-            </h3>
-          </div>
-
-          {/* Reveal Panel: Slides up into view below the elevated title */}
-          <div
-            className={cn(
-              "flex flex-col items-center",
-              "max-h-0 opacity-0 translate-y-4",
-              "group-hover:max-h-48 group-hover:opacity-100 group-hover:translate-y-0",
-              "group-focus-within:max-h-48 group-focus-within:opacity-100 group-focus-within:translate-y-0",
-              "transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-            )}
-          >
-            <p className="mt-2 text-gray-100/90 text-xs sm:text-xs md:text-sm line-clamp-2 max-w-[90%]">
-              {description}
-            </p>
-
-            {/* CTA Button */}
-            <div className="mt-3 inline-flex items-center">
-              <div
-                className={cn(
-                  "inline-flex items-center gap-2",
-                  "px-4 h-8.5 rounded-lg text-xs font-semibold",
-                  "bg-white text-emerald-800",
-                  "shadow-md border border-white/60",
-                  "transition-transform duration-300 hover:scale-105"
-                )}
-              >
-                {t.shopNow}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Ambient Corner Accent */}
-        <div className="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/10 border border-white/10 blur-[0.5px] opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-      </div>
-    </article>
+      <Image
+        src={CategoryImage || "/placeholder.png"}
+        alt=""
+        fill
+        sizes="(max-width: 640px) 33vw, 17vw"
+        className="object-cover transition-transform duration-500 ease-out motion-reduce:transition-none sm:group-hover:scale-105"
+      />
+      <span aria-hidden className="absolute inset-0 bg-linear-to-t from-black/75 via-black/20 to-transparent" />
+      <h3 className="absolute inset-x-0 bottom-0 p-2.5 text-[13px] font-semibold leading-tight text-white sm:p-3 sm:text-base">{CategoryName}</h3>
+    </Link>
   )
 }

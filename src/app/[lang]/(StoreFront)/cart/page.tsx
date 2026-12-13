@@ -13,7 +13,6 @@ import {
   Loader2,
   ShieldCheck,
   Truck,
-  Sparkles,
   BadgeCheck,
   Tag,
   ArrowRight,
@@ -403,7 +402,6 @@ export default function CartPage() {
 
                     <div className="rounded-xl border border-gray-100 bg-gray-50/60 p-2.5">
                       <div className="flex items-center gap-1 text-xs font-bold text-gray-900">
-                        <Sparkles className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                         {c.bestSellers}
                       </div>
                       <p className="mt-0.5 text-[11px] text-gray-500 leading-tight">

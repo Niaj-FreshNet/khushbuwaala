@@ -22,7 +22,6 @@ import {
   ShoppingBag,
   Truck,
   CreditCard,
-  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import StoreContainer from "@/components/Layout/StoreContainer";
@@ -368,7 +367,7 @@ export default function ThankYouPage() {
               </div>
               <div>
                 <h1 className="text-base sm:text-lg font-bold leading-tight flex items-center gap-1.5">
-                  {paidOnline ? k.paidConfirmed : k.confirmed} <Sparkles className="h-4 w-4" />
+                  {paidOnline ? k.paidConfirmed : k.confirmed}
                 </h1>
                 <p className="text-xs text-green-100 mt-0.5">
                   {k.orderId} <span className="font-bold text-white tracking-wider">#{safeStr(orderPublicId)}</span>

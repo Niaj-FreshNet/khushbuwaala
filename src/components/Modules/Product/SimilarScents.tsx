@@ -10,7 +10,7 @@ import { getDict, fill } from "@/i18n/server";
 export default async function SimilarScents({ slug, name, familyId, familyBn, locale = "en" }: { slug: string; name: string; familyId?: string; familyBn?: string; locale?: Locale }) {
   const t = getDict(locale).product.similar;
   const family = locale === "bn" ? familyBn : familyId && FAMILY_PAGES[familyId]?.name.toLowerCase();
-  const items = (await fetchSimilar(slug, 8)).map((i) => slimItem(i, locale === "bn"));
+  const items = (await fetchSimilar(slug, 4)).map((i) => slimItem(i, locale === "bn"));
   if (!items.length) return null;
 
   return (
@@ -20,7 +20,6 @@ export default async function SimilarScents({ slug, name, familyId, familyBn, lo
           <h2 id="similar-heading" className="text-lg font-bold text-stone-900 sm:text-xl">
             {fill(t.heading, { name })}
           </h2>
-          <p className="text-[13px] text-stone-600">{t.hint}</p>
         </div>
         {familyId && (
           <Link href={FAMILY_PAGES[familyId] ? `/scents/${familyId}` : `/shop?families=${familyId}`} className="shrink-0 text-sm font-semibold text-emerald-800 underline underline-offset-2">

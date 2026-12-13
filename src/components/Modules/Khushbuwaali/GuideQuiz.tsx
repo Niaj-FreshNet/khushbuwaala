@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { useLocale, useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { KwConfig } from "@/lib/khushbuwaali";
 
@@ -39,17 +39,6 @@ const EMPTY: Answers = {
 
 /** The questions that matter most; the rest are extras. */
 const MAIN = 5;
-
-const FAMILY_ICON: Record<string, string> = {
-  fresh: "🍋",
-  floral: "🌸",
-  fruity: "🍑",
-  sweet: "🍯",
-  amber: "🕯️",
-  woody: "🪵",
-  oud: "🌳",
-  musk: "☁️",
-};
 
 function Choice({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -122,7 +111,7 @@ export function GuideQuiz({ vocab, busy, error, onLeave, onDone }: Props) {
         .filter((f) => k === "likes" || !answers.likes.includes(f.key))
         .map((f) => (
           <Choice key={f.key} active={answers[k].includes(f.key)} onClick={() => toggle(k, f.key, max)}>
-            <span aria-hidden className="mr-1">{FAMILY_ICON[f.key] ?? "•"}</span> {label(f)}
+            {label(f)}
           </Choice>
         ))}
     </div>
@@ -173,21 +162,21 @@ export function GuideQuiz({ vocab, busy, error, onLeave, onDone }: Props) {
   const current = steps[Math.min(step, steps.length - 1)];
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+    <section className="mx-auto max-w-xl pb-6">
       <div className="flex items-center justify-between text-[13px] text-gray-500">
         <button
           type="button"
           onClick={() => (step === 0 ? onLeave() : setStep((s) => s - 1))}
           className="-ml-2 inline-flex h-11 items-center gap-1 rounded-lg px-2 font-medium text-gray-700"
         >
-          <ArrowLeft className="h-4 w-4" /> {t.back}
+          {t.back}
         </button>
         <span>{fill(t.step, { n: step + 1, total })}</span>
       </div>
-      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-100">
+      <div className="mt-1 h-1 overflow-hidden rounded-full bg-gray-100">
         <div className="h-full rounded-full bg-emerald-700 transition-all" style={{ width: `${((step + 1) / total) * 100}%` }} />
       </div>
-      <h2 className="mt-5 text-lg font-bold text-gray-900 sm:text-xl">{current.title}</h2>
+      <h2 className="mt-7 text-xl font-semibold tracking-tight text-gray-900 sm:text-2xl">{current.title}</h2>
       {current.hint && <p className="mt-0.5 text-sm text-gray-500">{current.hint}</p>}
       <div className="mt-4">{current.body()}</div>
       {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}

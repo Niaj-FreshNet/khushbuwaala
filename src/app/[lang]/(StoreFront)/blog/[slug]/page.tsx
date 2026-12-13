@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ChevronRight, MessageCircle, Sparkles } from "lucide-react";
+import { ChevronRight, MessageCircle } from "lucide-react";
 import Link from "@/i18n/client";
 import { siteConfig } from "@/config/site";
 import { ProductCard } from "@/components/ReusableUI/ProductCard";
@@ -187,8 +187,8 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
                   <MessageCircle className="h-4 w-4" /> {t.ctaWhatsapp}
                 </a>
                 {guideOpen && (
-                  <Link href="/scent-guide" className="inline-flex items-center gap-2 rounded-lg border border-emerald-700 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100">
-                    <Sparkles className="h-4 w-4" /> {t.ctaGuide}
+                  <Link href="/ai" className="inline-flex items-center gap-2 rounded-lg border border-emerald-700 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100">
+                    {t.ctaGuide}
                   </Link>
                 )}
               </div>

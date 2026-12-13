@@ -13,7 +13,6 @@ import {
   ChevronDown,
   Navigation,
   User,
-  Star,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -129,20 +128,16 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000, guideOpen
               }}
             >
               <div className="relative flex items-center justify-center gap-2 text-[11px] sm:text-xs min-h-5 sm:min-h-6">
-                <Star className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-amber-300" />
                 <span
                   key={currentNoticeIndex}
                   className="truncate text-center font-medium tracking-wide text-white"
                 >
                   {notices[currentNoticeIndex % Math.max(1, notices.length)] === guideNotice ? (
-                    <Link href="/scent-guide" className="underline underline-offset-2">{guideNotice}</Link>
+                    <Link href="/ai" className="underline underline-offset-2">{guideNotice}</Link>
                   ) : (
                     notices[currentNoticeIndex % Math.max(1, notices.length)]
                   )}
                 </span>
-                <Star
-                  className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-amber-300"
-                />
               </div>
             </div>
 
@@ -315,7 +310,7 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000, guideOpen
                       </Link>
                     </li>
 
-                    <NavGuideLink known={guideOpen} className="block px-1.5 xl:px-2.5 2xl:px-3.5 py-1.5 rounded-lg hover:bg-emerald-50 transition-colors" />
+                    <NavGuideLink known={guideOpen} className="block px-1.5 xl:px-2.5 2xl:px-3.5 py-1.5 rounded-lg text-emerald-700 hover:bg-gray-50 transition-colors" />
 
                     <li className="hidden xl:block">
                       <Link

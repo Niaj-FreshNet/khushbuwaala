@@ -48,9 +48,12 @@ const nextConfig: NextConfig = {
       { source: "/naturalAttar/:slug", destination: "/product/:slug", permanent: true },
       // The scent guide's first preview addresses (renamed 2026-12-05 to "Khushbuwaala"); the preview key carries over.
       { source: "/khushbuwaali/at-home", destination: "/try-at-home", permanent: false },
-      { source: "/khushbuwaali", destination: "/scent-guide", permanent: false },
+      { source: "/khushbuwaali", destination: "/ai", permanent: true },
       { source: "/bn/khushbuwaali/at-home", destination: "/bn/try-at-home", permanent: false },
-      { source: "/bn/khushbuwaali", destination: "/bn/scent-guide", permanent: false },
+      { source: "/bn/khushbuwaali", destination: "/bn/ai", permanent: true },
+      // Renamed to Khushbuwaala AI (2026-12-14)
+      { source: "/scent-guide", destination: "/ai", permanent: true },
+      { source: "/bn/scent-guide", destination: "/bn/ai", permanent: true },
     ];
   },
 };

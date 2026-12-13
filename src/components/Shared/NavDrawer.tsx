@@ -19,8 +19,8 @@ import {
   Gift,
   Heart,
   ChevronRight,
+  MessageCircle,
   Sparkles,
-  WandSparkles,
   Star,
   Search,
   User,
@@ -112,11 +112,10 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
     ...(guideOpen
       ? [
           {
-            key: "scent-guide",
+            key: "ai",
             label: t.drawer.guide,
-            href: "/scent-guide",
-            icon: <WandSparkles className="h-5 w-5" />,
-            badge: t.drawer.badgeGuide,
+            href: "/ai",
+            icon: <MessageCircle className="h-5 w-5" />,
             description: t.drawer.guideDesc,
           },
         ]

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link, { useLocale, useLocaleRouter, useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
-import { BadgeCheck, Check, Heart, Home, ShoppingBag } from "lucide-react";
+import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PreOrderLine } from "@/components/ReusableUI/PreOrder";
 import { useCart } from "@/redux/store/hooks/useCart";
@@ -110,20 +110,16 @@ export function PickCardView({ p, chatId, homeVisit, showReasons, best }: { p: P
             {[p.family, ...p.accords.slice(0, 2)].map((w) => (locale === "bn" ? w.bn : w.en)).join(" · ")}
           </p>
           {p.verified && !p.gift && (
-            <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800">
-              <BadgeCheck className="h-3.5 w-3.5" /> {t.checked}
-            </p>
+            <p className="mt-1 text-[11px] font-semibold text-emerald-800">{t.checked}</p>
           )}
           <PreOrderLine show={p.isPreOrder} className="mt-1" />
         </div>
       </div>
 
       {reasons.length > 0 && (
-        <ul className="mt-2.5 space-y-1 text-[13px] text-gray-700">
+        <ul className="mt-2.5 list-disc space-y-1 pl-4 text-[13px] text-gray-700 marker:text-gray-400">
           {reasons.slice(0, 3).map((r) => (
-            <li key={r} className="flex gap-1.5">
-              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" /> {r}
-            </li>
+            <li key={r}>{r}</li>
           ))}
         </ul>
       )}
@@ -170,11 +166,11 @@ export function PickCardView({ p, chatId, homeVisit, showReasons, best }: { p: P
             </Button>
             {inCart ? (
               <Button type="button" variant="outline" onClick={checkout} className="h-11 border-emerald-700 text-emerald-800">
-                <Check /> {t.added} · {t.checkout}
+                {t.checkout}
               </Button>
             ) : (
               <Button type="button" onClick={add} className="h-11">
-                <ShoppingBag /> {p.isPreOrder ? t.preOrder : t.addToCart}
+                {p.isPreOrder ? t.preOrder : t.addToCart}
               </Button>
             )}
             </div>
@@ -189,7 +185,7 @@ export function PickCardView({ p, chatId, homeVisit, showReasons, best }: { p: P
               inList ? "border-emerald-700 bg-emerald-50 text-emerald-800" : "border-gray-200 text-gray-700"
             }`}
           >
-            {inList ? <Check className="h-4 w-4" /> : <Home className="h-4 w-4" />} {inList ? t.inTryList : t.tryHome}
+            {inList ? t.inTryList : t.tryHome}
           </button>
         )}
       </div>

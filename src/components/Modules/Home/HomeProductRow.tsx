@@ -1,4 +1,3 @@
-import Link from "@/i18n/client"
 import { fetchDiscovery, parseShopState, slimItem } from "@/lib/discovery"
 import { ProductCarouselClient } from "./ProductCarouselClient"
 import type { Locale } from "@/i18n/config"
@@ -29,17 +28,5 @@ export async function HomeProductRow({
   const products = [...items.filter((p) => !p.isPreOrder), ...items.filter((p) => p.isPreOrder)].map((p) => slimItem(p, locale === "bn"))
   if (products.length < 2) return null
 
-  return (
-    <div>
-      <ProductCarouselClient products={products} title={title} titleVariant="premium" />
-      <div className="-mt-5 mb-8 text-center sm:-mt-6 sm:mb-10">
-        <Link
-          href={href}
-          className="inline-flex h-10 items-center rounded-lg border border-stone-300 px-5 text-sm font-semibold text-stone-800 hover:border-emerald-600 hover:text-emerald-900"
-        >
-          {linkLabel}
-        </Link>
-      </div>
-    </div>
-  )
+  return <ProductCarouselClient products={products} title={title} href={href} linkLabel={linkLabel} />
 }

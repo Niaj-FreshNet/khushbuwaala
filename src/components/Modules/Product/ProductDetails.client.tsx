@@ -82,31 +82,6 @@ export default function ProductDetailsClient({
   const onQtyDec = useCallback(() => setQuantity((q) => Math.max(1, q - 1)), [setQuantity]);
   const onQtyInc = useCallback(() => setQuantity((q) => Math.min(10, q + 1)), [setQuantity]);
 
-  const onReadMore = useCallback(() => {
-    const el = document.getElementById("product-accordion");
-
-    // If not found, just open description (fallback)
-    if (!el) {
-      window.dispatchEvent(new Event("kw:open-description"));
-      return;
-    }
-
-    // ✅ offset for sticky navbar (adjust if needed)
-    const offset = 10;
-
-    const top = el.getBoundingClientRect().top + window.scrollY - offset;
-
-    // ✅ scroll first
-    window.scrollTo({ top, behavior: "smooth" });
-
-    // ✅ then open after scroll begins (prevents layout shift cancelling scroll)
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        window.dispatchEvent(new Event("kw:open-description"));
-      }, 500);
-    });
-  }, []);
-
   const onAddToCart = useCallback(
     async (e: React.MouseEvent<HTMLButtonElement>) => {
       if (isAddingToCart || isBuyingNow) return;
@@ -190,7 +165,6 @@ export default function ProductDetailsClient({
       quantity={quantity}
       selectedSizeLabel={selectedSizeLabel}
       availableVariants={availableVariants}
-      onReadMore={onReadMore}
       onSelectVariant={onSelectVariant}
       onQtyDec={onQtyDec}
       onQtyInc={onQtyInc}

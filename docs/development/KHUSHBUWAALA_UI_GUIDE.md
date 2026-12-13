@@ -6,6 +6,14 @@ Decided 2026-12-13. Basis: WCAG 2.2 (contrast, target size), Nielsen Norman Grou
 ## The one rule
 Change the look in **one place** (theme values in `src/app/globals.css`, or a shared part in `src/components/ui`), never page by page. If you need something the guide does not cover, add it here first.
 
+## Formal and uncluttered (owner's rule, 2026-12-14)
+The shop must look like a professional shop, not like something made by an AI tool.
+- An icon only where it helps to use the page (cart, search, back, send). No sparkles, emojis, stars or "New" badges as decoration.
+- Say a thing once. No second button, box or section for something that is already on the page.
+- Plain headings on the left (`SectionTitle`, with a "see all" link at the right). No lines under headings, no coloured glows.
+- Short, formal words. No slogans, no chatty helper lines under every heading.
+- Product page: nothing that leads away from Add to Cart and Buy Now above the details. Home page: products first, few other sections.
+
 ## Colour
 | Use | Class | Note |
 | --- | --- | --- |

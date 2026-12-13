@@ -726,3 +726,11 @@ Ways in: phone bottom bar (filled green button), floating button on computers (`
 Signed-in customers get a welcome by first name and questions made from their last purchase (`me` in `/consultant/mine`). Guests see one quiet "remember me next time" line, and one invitation card after a few answers. Sign-up brings them back to the guide (`?redirect=`).
 People who only look: "Just looking around?" questions on the first screen, a heart on every recommended card, "Continue our talk" on the home section.
 Checked in a browser simulation (360 and 1280 wide, English and Bangla). Not checked: a real phone, My Account while signed in, the empty cart card.
+
+## Khushbuwaala AI at /ai, cleaner home and product pages (2026-12-14)
+- The scent guide is now called **Khushbuwaala AI** and lives at `/ai` (`app/[lang]/(Chat)/ai`, outside the `(StoreFront)` group: own slim header, no menu, footer or bottom bar). `/scent-guide` and `/khushbuwaali` redirect, Bangla too. The notes above that say `/scent-guide`, "home section" or "product page card" describe the version before this.
+- Chat page: `KhushbuwaaliGuide` (state and layout) and `ChatParts` (answer text, reply buttons, question box, even text flow, height above the phone keyboard). There is no Stop button on purpose: the server finishes and saves an answer anyway.
+- Phone bottom bar: Home, Shop, Khushbuwaala AI, Wishlist, Profile. Support was removed.
+- Home page: the AI section and "Start with what you like" were removed, brand story shortened, "see all" moved beside the headings, smaller category tiles (three per row). On a 390 px phone about 6,300 px → 4,150 px.
+- Product page: removed the description preview, share icon row (now one Share button), 360 button, tab row above the details, repeated strength and accord boxes, articles and the help box; similar perfumes 8 → 4; the review form opens on a tap; "at a glance" is four short lines (links kept).
+- Checked in a browser simulation (360, 390, 1280 wide; English and Bangla). Not checked: a real phone.

@@ -1,6 +1,5 @@
 "use client"
 
-import { Package, LifeBuoy, RefreshCcw, Lock } from "lucide-react"
 import { SectionTitle } from "./SectionTitle"
 import { useT } from "@/i18n/client"
 
@@ -11,22 +10,18 @@ export function ServicesSection() {
     {
       title: h.services[0][0],
       description: h.services[0][1],
-      icon: <Package className="h-5 w-5 sm:h-6 sm:w-6" />,
     },
     {
       title: h.services[1][0],
       description: h.services[1][1],
-      icon: <LifeBuoy className="h-5 w-5 sm:h-6 sm:w-6" />,
     },
     {
       title: h.services[2][0],
       description: h.services[2][1],
-      icon: <RefreshCcw className="h-5 w-5 sm:h-6 sm:w-6" />,
     },
     {
       title: h.services[3][0],
       description: h.services[3][1],
-      icon: <Lock className="h-5 w-5 sm:h-6 sm:w-6" />,
     },
   ]
 
@@ -44,13 +39,9 @@ export function ServicesSection() {
         {services.map((service, index) => (
           <div
             key={index}
-            className="group rounded-xl border border-emerald-200/80 bg-white shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all"
+            className="rounded-2xl border border-gray-200 bg-white"
           >
-            <div className="p-3 sm:p-4 flex flex-col items-center sm:items-start text-center sm:text-left h-full">
-              {/* Icon badge */}
-              <div className="shrink-0 rounded-xl bg-linear-to-br from-rose-50 to-pink-50 border border-rose-100 p-2 sm:p-2.5 text-emerald-600 group-hover:scale-105 transition-transform mb-2 sm:mb-3">
-                {service.icon}
-              </div>
+            <div className="p-3 sm:p-4 h-full">
 
               <div>
                 <h3 className="text-xs sm:text-sm font-semibold text-gray-900 leading-snug">

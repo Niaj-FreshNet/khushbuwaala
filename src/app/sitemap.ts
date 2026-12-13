@@ -90,7 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     // the journal is listed only while it has published articles
     ...(blogs.length > 0 ? [{ url: `${BASE_URL}/blog`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 }] : []),
-    ...(guideOpen ? [{ url: `${BASE_URL}/scent-guide`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.8 }] : []),
+    ...(guideOpen ? [{ url: `${BASE_URL}/ai`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.8 }] : []),
     { url: `${BASE_URL}/contact`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
     { url: `${BASE_URL}/track-order`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE_URL}/shipping-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
@@ -125,7 +125,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...Object.keys(NOTE_PAGES).map((id) => `${BASE_URL}/notes/${id}`),
   ].map((url) => ({ url, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 }));
 
-  const bilingual = new Set([BASE_URL, `${BASE_URL}/scent-guide`, `${BASE_URL}/contact`, `${BASE_URL}/track-order`, ...(blogs.some((b) => b.hasBn) ? [`${BASE_URL}/blog`] : [])]);
+  const bilingual = new Set([BASE_URL, `${BASE_URL}/ai`, `${BASE_URL}/contact`, `${BASE_URL}/track-order`, ...(blogs.some((b) => b.hasBn) ? [`${BASE_URL}/blog`] : [])]);
   return [
     ...withBangla(staticPages.filter((e) => bilingual.has(e.url))),
     ...staticPages.filter((e) => !bilingual.has(e.url)),
