@@ -49,7 +49,7 @@ export const bn: Messages = {
     allCollections: "সব কালেকশন",
     allCollectionsDesc: "পুরো সংগ্রহ দেখুন",
     myAccount: "আমার অ্যাকাউন্ট",
-    loginRegister: "লগইন / রেজিস্টার",
+    loginRegister: "লগইন",
     blogs: "ব্লগ",
     about: "আমাদের কথা",
     contact: "যোগাযোগ করুন",

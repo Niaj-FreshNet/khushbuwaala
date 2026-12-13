@@ -48,7 +48,7 @@ export const en = {
     allCollections: "All collections",
     allCollectionsDesc: "Browse complete catalog",
     myAccount: "My account",
-    loginRegister: "Log in / Register",
+    loginRegister: "Log in",
     blogs: "Blogs",
     about: "About us",
     contact: "Contact us",
