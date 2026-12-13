@@ -1,62 +1,31 @@
 "use client";
 
-// The Khushbuwaala scent guide: a one-minute tap quiz picks from the shop's shelf by fixed rules, then the
-// visitor can ask the AI anything. Guests are welcome; after a few answers they are invited once to sign
-// in, and at the daily guest limit they must. Products are bought on their own pages (no cart here).
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+// The Khushbuwaala scent guide: tell it in your own words or tap through five questions, get scents from the
+// shop's shelf with the reason, and put one in the cart on the spot. Answers appear while they are written,
+// each with replies to tap. Guests are welcome; after a few answers they are invited once to sign in, and at
+// the daily guest limit they must. `children` is the page's own text, shown until the talk starts.
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link, { useLocale, useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
-import { ArrowLeft, Loader2, RotateCcw, SendHorizonal, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
-import { kwApi, KwApiError, visitorId, type ChatMessage, type KwConfig, type PickCard, localName } from "@/lib/khushbuwaali";
-import { PickCardView, HomeVisitCta } from "./PickCardView";
+import { BookOpen, Check, Loader2, MessageCircle, RotateCcw, SendHorizonal, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useCart } from "@/redux/store/hooks/useCart";
+import { kwApi, KwApiError, loadConfig, localName, visitorId, type ChatMessage, type KwConfig, type PickCard } from "@/lib/khushbuwaali";
+import { askGuide, guideEvent, rememberChat, takeStart } from "@/lib/scentGuide";
 import { siteConfig } from "@/config/site";
+import { GuideQuiz, type Answers } from "./GuideQuiz";
+import { HomeVisitCta, PickCardView, useGuideCheckout } from "./PickCardView";
 
-type Answers = {
-  forWhom: "me" | "gift";
-  gender: "MALE" | "FEMALE" | "ANY";
-  occasions: string[];
-  likes: string[];
-  dislikes: string[];
-  strength: number | null;
-  sweetness: number | null;
-  season: string | null;
-  budget: number | null;
-  level: "new" | "some" | "expert";
-  loves: string;
-};
+const FREE_DELIVERY_FROM = 1000;
+const MAX_TEXT = 800;
 
-const EMPTY: Answers = {
-  forWhom: "me",
-  gender: "ANY",
-  occasions: [],
-  likes: [],
-  dislikes: [],
-  strength: null,
-  sweetness: null,
-  season: null,
-  budget: null,
-  level: "some",
-  loves: "",
-};
-
-const FAMILY_ICON: Record<string, string> = {
-  fresh: "🍋",
-  floral: "🌸",
-  fruity: "🍑",
-  sweet: "🍯",
-  amber: "🕯️",
-  woody: "🪵",
-  oud: "🌳",
-  musk: "☁️",
-};
-
-const PICKS_KEY = "kwLastPicks";
+type Turn = { key: string; question?: ChatMessage; answers: ChatMessage[] };
 
 /** **bold** and "- " lists in the guide's answers; everything else is plain text (React escapes it). */
 function RichText({ text }: { text: string }) {
   const bold = (line: string) =>
     line.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-      part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : <Fragment key={i}>{part}</Fragment>
+      part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : <Fragment key={i}>{part.replace(/\*\*/g, "")}</Fragment>
     );
   const blocks: React.ReactNode[] = [];
   let list: string[] = [];
@@ -66,7 +35,7 @@ function RichText({ text }: { text: string }) {
   };
   for (const raw of text.split("\n")) {
     const line = raw.trimEnd();
-    if (/^\s*[-•*]\s+/.test(line)) list.push(line.replace(/^\s*[-•*]\s+/, ""));
+    if (/^\s*[-•]\s+/.test(line)) list.push(line.replace(/^\s*[-•]\s+/, ""));
     else {
       flush();
       if (line.trim()) blocks.push(<p key={`p${blocks.length}`}>{bold(line)}</p>);
@@ -76,74 +45,179 @@ function RichText({ text }: { text: string }) {
   return <div className="space-y-2">{blocks}</div>;
 }
 
-function Choice({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function Avatar() {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`min-h-12 rounded-2xl border px-4 py-3 text-left text-[15px] font-medium transition ${
-        active ? "border-emerald-700 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-700" : "border-stone-200 bg-white text-stone-800 hover:border-stone-400"
-      }`}
-    >
-      {children}
-    </button>
+    <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white">
+      <Sparkles className="h-4 w-4" />
+    </span>
   );
 }
 
-export default function KhushbuwaaliGuide() {
+/** Replies the visitor can tap instead of typing. */
+function Asks({ items, onPick }: { items: string[]; onPick: (text: string) => void }) {
+  if (!items.length) return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {items.map((s) => (
+        <button
+          key={s}
+          type="button"
+          onClick={() => onPick(s)}
+          className="min-h-11 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-left text-sm font-medium text-emerald-900 hover:border-emerald-700"
+        >
+          {s}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function KhushbuwaaliGuide({ children }: { children?: React.ReactNode }) {
   const t = useT().kw;
   const locale = useLocale();
+  const { cartItems } = useCart();
+  const checkout = useGuideCheckout();
+
   const [config, setConfig] = useState<KwConfig | null | "failed">(null);
   const [stage, setStage] = useState<"intro" | "quiz" | "chat">("intro");
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<Answers>(EMPTY);
   const [picks, setPicks] = useState<PickCard[] | null>(null);
   const [chatId, setChatId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [asks, setAsks] = useState<string[]>([]);
+  const [writing, setWriting] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [nudge, setNudge] = useState(false);
   const [blocked, setBlocked] = useState<"signin" | "limit" | null>(null);
   const [rated, setRated] = useState<Record<string, number>>({});
-  const endRef = useRef<HTMLDivElement>(null);
+  const [product, setProduct] = useState<{ slug: string; name: string } | null>(null);
+  const [live, setLive] = useState(false); // a question was asked during this visit
+  const lastTurn = useRef<HTMLDivElement>(null);
+  const started = useRef(false);
 
+  const open = config !== null && config !== "failed" && config.open ? config : null;
   const name = config && config !== "failed" ? localName(config, locale) : locale === "bn" ? "খুশবুওয়ালা" : "Khushbuwaala";
 
-  // config first, then the visitor's last chat (to continue where they left off)
-  useEffect(() => {
-    let stop = false;
-    kwApi<KwConfig>("/consultant/config")
-      .then(async (c) => {
-        if (stop) return;
-        setConfig(c);
-        if (!c.open) return;
-        try {
-          const saved = sessionStorage.getItem(PICKS_KEY);
-          if (saved) setPicks(JSON.parse(saved) as PickCard[]);
-        } catch {
-          /* nothing saved */
-        }
-        const mine = await kwApi<{ chat: { id: string } | null; messages?: ChatMessage[] }>(`/consultant/mine?visitorId=${visitorId()}`).catch(() => null);
-        if (stop || !mine?.chat) return;
-        setChatId(mine.chat.id);
-        if (mine.messages?.length) {
-          setMessages(mine.messages);
-          setStage("chat");
-        }
-      })
-      .catch(() => !stop && setConfig("failed"));
-    return () => {
-      stop = true;
+  const cart = useMemo(
+    () => ({
+      count: cartItems.reduce((n, i) => n + Number(i.quantity || 0), 0),
+      total: Math.round(cartItems.reduce((n, i) => n + Number(i.selectedPrice || 0) * Number(i.quantity || 0), 0)),
+      slugs: [...new Set(cartItems.map((i) => i.product?.slug).filter((s): s is string => !!s))].slice(0, 20),
+    }),
+    [cartItems]
+  );
+
+  const errorText = (e: unknown) =>
+    !(e instanceof KwApiError) ? t.errorGeneric : e.status === 0 ? t.errorNetwork : e.status === -1 ? t.stopped : e.status === 500 ? t.errorGeneric : e.message;
+
+  const keepChat = (id: string | null) => {
+    if (!id) return;
+    setChatId(id);
+    rememberChat(id);
+  };
+
+  const send = async (question: string, opts: { chatId?: string | null; product?: string } = {}) => {
+    const q = question.trim().slice(0, MAX_TEXT);
+    if (!q || busy || blocked) return;
+    const before = asks;
+    setBusy(true);
+    setError("");
+    setText("");
+    setAsks([]);
+    setWriting("");
+    setStage("chat");
+    setLive(true);
+    const mine: ChatMessage = { id: `tmp-${Date.now()}`, role: "USER", text: q };
+    setMessages((m) => [...m, mine]);
+    guideEvent("message");
+    const undo = () => {
+      setMessages((m) => m.filter((x) => x.id !== mine.id));
+      setText(q);
+      setAsks(before);
     };
+    try {
+      const r = await askGuide(
+        {
+          chatId: opts.chatId ?? chatId ?? undefined,
+          text: q,
+          lang: locale,
+          page: "scent-guide",
+          product: opts.product ?? product?.slug,
+          cart: cart.count ? { slugs: cart.slugs, total: cart.total } : undefined,
+        },
+        setWriting
+      );
+      keepChat(r.chatId);
+      if (r.mustSignIn || r.limitReached) {
+        undo();
+        setBlocked(r.mustSignIn ? "signin" : "limit");
+        return;
+      }
+      setMessages((m) => [...m.filter((x) => x.id !== mine.id), ...r.messages]);
+      setAsks(r.asks ?? []);
+      if (r.nudgeSignIn) setNudge(true);
+    } catch (e) {
+      undo();
+      setError(errorText(e));
+    } finally {
+      setWriting(null);
+      setBusy(false);
+    }
+  };
+
+  // config first, then the visitor's last chat (to continue where they left off), then what the link that
+  // brought them here asked for
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const start = takeStart();
+    void (async () => {
+      const c = await loadConfig();
+      setConfig(c ?? "failed");
+      if (!c?.open) return;
+      guideEvent("open");
+      const last = await kwApi<{ chat: { id: string } | null; messages?: ChatMessage[]; picks?: PickCard[] }>(`/consultant/mine?visitorId=${visitorId()}`).catch(() => null);
+      const id = last?.chat?.id ?? null;
+      keepChat(id);
+      if (last?.messages?.length) {
+        setMessages(last.messages);
+        setStage("chat");
+      } else if (last?.picks?.length) {
+        setPicks(last.picks);
+        setAsks(t.afterQuizAsks.split("|"));
+        setStage("chat");
+      }
+      if (start?.product) {
+        setProduct(start.product);
+        setAsks(t.productAsks.split("|").map((q) => fill(t.productAsk, { name: start.product!.name, q })));
+        setStage("chat");
+      }
+      if (start?.ask) void send(start.ask, { chatId: id, product: start.product?.slug });
+      else if (start?.quiz) {
+        setStage("quiz");
+        guideEvent("quiz_start");
+      }
+    })();
+    // once per visit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    if (messages.length) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages.length, busy]);
+  const turns = useMemo(() => {
+    const out: Turn[] = [];
+    for (const m of messages) {
+      if (m.role === "USER" || !out.length) out.push({ key: m.id, question: m.role === "USER" ? m : undefined, answers: m.role === "USER" ? [] : [m] });
+      else out[out.length - 1].answers.push(m);
+    }
+    return out;
+  }, [messages]);
 
-  const errorText = (e: unknown) => (e instanceof KwApiError && e.status === 0 ? t.errorNetwork : e instanceof KwApiError && e.status !== 500 ? e.message : t.errorGeneric);
+  // the visitor's question goes to the top of the screen and the answer grows under it; an earlier chat
+  // opens at its last question
+  const count = messages.filter((m) => m.role === "USER").length;
+  useEffect(() => {
+    if (stage === "chat" && count) lastTurn.current?.scrollIntoView({ behavior: live ? "smooth" : "auto", block: "start" });
+  }, [count, live, stage]);
 
   const runQuiz = async (a: Answers) => {
     setBusy(true);
@@ -154,15 +228,13 @@ export default function KhushbuwaaliGuide() {
         body: { visitorId: visitorId(), answers: a, lang: locale, page: "scent-guide" },
       });
       setPicks(r.picks);
-      try {
-        sessionStorage.setItem(PICKS_KEY, JSON.stringify(r.picks));
-      } catch {
-        /* not kept */
-      }
-      if (r.chatId) setChatId(r.chatId);
+      keepChat(r.chatId);
       setMessages([]);
+      setProduct(null);
+      setAsks(r.picks.length ? t.afterQuizAsks.split("|") : []);
       setStage("chat");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      guideEvent("quiz_done", { picks: r.picks.length });
+      window.scrollTo({ top: 0 });
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -170,498 +242,303 @@ export default function KhushbuwaaliGuide() {
     }
   };
 
-  const send = useCallback(
-    async (question: string) => {
-      const q = question.trim();
-      if (!q || busy || blocked) return;
-      setBusy(true);
-      setError("");
-      setText("");
-      setStage("chat");
-      const temp: ChatMessage = { id: `tmp-${Date.now()}`, role: "USER", text: q };
-      setMessages((m) => [...m, temp]);
-      try {
-        const r = await kwApi<{ chatId: string | null; nudgeSignIn?: boolean; mustSignIn?: boolean; limitReached?: boolean; messages: ChatMessage[] }>("/consultant/chat", {
-          method: "POST",
-          body: { visitorId: visitorId(), chatId: chatId ?? undefined, text: q, lang: locale, page: "scent-guide" },
-        });
-        if (r.chatId) setChatId(r.chatId);
-        if (r.mustSignIn || r.limitReached) {
-          setMessages((m) => m.filter((x) => x.id !== temp.id));
-          setText(q);
-          setBlocked(r.mustSignIn ? "signin" : "limit");
-          return;
-        }
-        setMessages((m) => [...m.filter((x) => x.id !== temp.id), ...r.messages]);
-        if (r.nudgeSignIn) setNudge(true);
-      } catch (e) {
-        setMessages((m) => m.filter((x) => x.id !== temp.id));
-        setText(q);
-        setError(errorText(e));
-      } finally {
-        setBusy(false);
-      }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [busy, blocked, chatId, locale]
-  );
+  const startQuiz = () => {
+    setError("");
+    setStage("quiz");
+    guideEvent("quiz_start");
+    window.scrollTo({ top: 0 });
+  };
+
+  const newChat = () => {
+    setChatId(null);
+    setMessages([]);
+    setPicks(null);
+    setAsks([]);
+    setProduct(null);
+    setNudge(false);
+    setError("");
+    setLive(false);
+    setStage("intro");
+    window.scrollTo({ top: 0 });
+  };
 
   const rate = (id: string, rating: 1 | -1) => {
     setRated((r) => ({ ...r, [id]: rating }));
     kwApi(`/consultant/messages/${id}/feedback`, { method: "POST", body: { visitorId: visitorId(), rating } }).catch(() => undefined);
   };
 
-  // ---------------------------------------------------------------- not open / loading
-  if (config === null) {
+  const whatsapp = `https://wa.me/${siteConfig.contact.whatsapp}`;
+
+  // ---------------------------------------------------------------- not open
+  if (config === "failed" || (config && !config.open)) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-stone-400" />
-      </div>
-    );
-  }
-  if (config === "failed" || !config.open) {
-    return (
-      <div className="container mx-auto min-h-[60vh] max-w-xl px-4 py-16 text-center">
-        <Sparkles className="mx-auto h-10 w-10 text-amber-500" strokeWidth={1.5} />
-        <h1 className="mt-3 text-2xl font-bold text-stone-900">{t.closedTitle}</h1>
-        <p className="mt-2 text-stone-600">{t.closedText}</p>
-        <a
-          href={`https://wa.me/${siteConfig.contact.whatsapp}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-5 inline-flex h-11 items-center rounded-lg bg-emerald-700 px-6 text-sm font-semibold text-white"
-        >
-          {t.whatsapp}
+      <div className="mx-auto min-h-[60vh] max-w-xl px-4 py-16 text-center">
+        <Sparkles className="mx-auto h-10 w-10 text-emerald-700" strokeWidth={1.5} />
+        <h1 className="mt-3 text-2xl font-bold text-gray-900">{t.closedTitle}</h1>
+        <p className="mt-2 text-gray-600">{t.closedText}</p>
+        <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-whatsapp px-6 text-sm font-semibold text-white hover:bg-whatsapp-hover">
+          <MessageCircle className="h-4 w-4" /> {t.whatsapp}
         </a>
       </div>
     );
   }
 
-  const v = config.vocab;
-  const label = (w: { en: string; bn: string }) => (locale === "bn" ? w.bn : w.en);
-  const set = <K extends keyof Answers>(k: K, val: Answers[K]) => setAnswers((a) => ({ ...a, [k]: val }));
-  const toggle = (k: "occasions" | "likes" | "dislikes", key: string, max: number) =>
-    setAnswers((a) => {
-      const list = a[k];
-      if (list.includes(key)) return { ...a, [k]: list.filter((x) => x !== key) };
-      if (list.length >= max) return a;
-      // a liked family cannot also be disliked
-      const other = k === "likes" ? { dislikes: a.dislikes.filter((x) => x !== key) } : k === "dislikes" ? { likes: a.likes.filter((x) => x !== key) } : {};
-      return { ...a, ...other, [k]: [...list, key] };
-    });
+  const askForm = (big: boolean) => (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void send(text);
+      }}
+      className="flex gap-2"
+    >
+      <input
+        value={text}
+        onChange={(e) => setText(e.target.value.slice(0, MAX_TEXT))}
+        placeholder={t.askPlaceholder}
+        aria-label={t.askPlaceholder}
+        disabled={!!blocked}
+        enterKeyHint="send"
+        autoComplete="off"
+        className={`h-12 min-w-0 flex-1 rounded-xl border bg-white px-4 text-base text-gray-900 outline-none placeholder:text-gray-500 focus:border-emerald-700 disabled:bg-gray-100 ${big ? "border-white" : "border-gray-300"}`}
+      />
+      <button
+        type="submit"
+        disabled={!open || busy || !text.trim() || !!blocked}
+        aria-label={t.send}
+        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl disabled:opacity-60 ${big ? "bg-white text-emerald-800" : "bg-emerald-700 text-white hover:bg-emerald-800"}`}
+      >
+        {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <SendHorizonal className="h-5 w-5" />}
+      </button>
+    </form>
+  );
 
-  type Step = { title: string; hint?: string; body: React.ReactNode; single?: boolean };
-  const pickOne = <K extends keyof Answers>(k: K, val: Answers[K]) => {
-    set(k, val);
-    // a single choice moves on by itself
-    setTimeout(() => setStep((s) => s + 1), 120);
-  };
-  const seasonWords: Record<string, string> = { summer: t.seasonSummer, monsoon: t.seasonMonsoon, winter: t.seasonWinter, all: t.seasonAll };
-  const steps: Step[] = [
-    {
-      title: t.qForWhom,
-      single: true,
-      body: (
-        <div className="grid grid-cols-2 gap-2">
-          <Choice active={answers.forWhom === "me"} onClick={() => pickOne("forWhom", "me")}>🙋 {t.forMe}</Choice>
-          <Choice active={answers.forWhom === "gift"} onClick={() => pickOne("forWhom", "gift")}>🎁 {t.forGift}</Choice>
-        </div>
-      ),
-    },
-    {
-      title: t.qGender,
-      single: true,
-      body: (
-        <div className="grid gap-2 sm:grid-cols-3">
-          <Choice active={answers.gender === "MALE"} onClick={() => pickOne("gender", "MALE")}>{t.genderMale}</Choice>
-          <Choice active={answers.gender === "FEMALE"} onClick={() => pickOne("gender", "FEMALE")}>{t.genderFemale}</Choice>
-          <Choice active={answers.gender === "ANY"} onClick={() => pickOne("gender", "ANY")}>{t.genderAny}</Choice>
-        </div>
-      ),
-    },
-    {
-      title: t.qOccasions,
-      hint: fill(t.upTo, { n: 4 }),
-      body: (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {v.occasions.map((o) => (
-            <Choice key={o.key} active={answers.occasions.includes(o.key)} onClick={() => toggle("occasions", o.key, 4)}>{label(o)}</Choice>
-          ))}
-        </div>
-      ),
-    },
-    {
-      title: t.qLikes,
-      hint: fill(t.upTo, { n: 3 }),
-      body: (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {v.families.map((f) => (
-            <Choice key={f.key} active={answers.likes.includes(f.key)} onClick={() => toggle("likes", f.key, 3)}>
-              <span className="mr-1">{FAMILY_ICON[f.key] ?? "•"}</span> {label(f)}
-            </Choice>
-          ))}
-        </div>
-      ),
-    },
-    {
-      title: t.qDislikes,
-      hint: t.optional,
-      body: (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {v.families.filter((f) => !answers.likes.includes(f.key)).map((f) => (
-            <Choice key={f.key} active={answers.dislikes.includes(f.key)} onClick={() => toggle("dislikes", f.key, 4)}>
-              <span className="mr-1">{FAMILY_ICON[f.key] ?? "•"}</span> {label(f)}
-            </Choice>
-          ))}
-        </div>
-      ),
-    },
-    {
-      title: t.qStrength,
-      single: true,
-      body: (
-        <div className="grid gap-2 sm:grid-cols-2">
-          {([
-            [2, t.strengthLight],
-            [3, t.strengthMedium],
-            [5, t.strengthStrong],
-            [null, t.noPreference],
-          ] as const).map(([val, word]) => (
-            <Choice key={String(val)} active={answers.strength === val} onClick={() => pickOne("strength", val)}>{word}</Choice>
-          ))}
-        </div>
-      ),
-    },
-    {
-      title: t.qSweet,
-      single: true,
-      body: (
-        <div className="grid gap-2 sm:grid-cols-2">
-          {([
-            [1, t.sweetLow],
-            [3, t.sweetMid],
-            [5, t.sweetHigh],
-            [null, t.noPreference],
-          ] as const).map(([val, word]) => (
-            <Choice key={String(val)} active={answers.sweetness === val} onClick={() => pickOne("sweetness", val)}>{word}</Choice>
-          ))}
-        </div>
-      ),
-    },
-    {
-      title: t.qSeason,
-      single: true,
-      body: (
-        <div className="grid grid-cols-2 gap-2">
-          {v.seasons.map((s) => (
-            <Choice key={s.key} active={answers.season === s.key} onClick={() => pickOne("season", s.key)}>{seasonWords[s.key] ?? s.key}</Choice>
-          ))}
-        </div>
-      ),
-    },
-    {
-      title: t.qBudget,
-      single: true,
-      body: (
-        <div className="grid grid-cols-2 gap-2">
-          {[200, 300, 500, 1000].map((n) => (
-            <Choice key={n} active={answers.budget === n} onClick={() => pickOne("budget", n)}>{fill(t.budgetUpTo, { n })}</Choice>
-          ))}
-          <Choice active={answers.budget === null} onClick={() => pickOne("budget", null)}>{t.budgetAny}</Choice>
-        </div>
-      ),
-    },
-    {
-      title: t.qLevel,
-      single: true,
-      body: (
-        <div className="grid gap-2 sm:grid-cols-3">
-          <Choice active={answers.level === "new"} onClick={() => pickOne("level", "new")}>{t.levelNew}</Choice>
-          <Choice active={answers.level === "some"} onClick={() => pickOne("level", "some")}>{t.levelSome}</Choice>
-          <Choice active={answers.level === "expert"} onClick={() => pickOne("level", "expert")}>{t.levelExpert}</Choice>
-        </div>
-      ),
-    },
-    {
-      title: t.qLoves,
-      hint: t.optional,
-      body: (
-        <input
-          value={answers.loves}
-          onChange={(e) => set("loves", e.target.value.slice(0, 80))}
-          onKeyDown={(e) => e.key === "Enter" && runQuiz(answers)}
-          placeholder={t.lovesPlaceholder}
-          className="h-12 w-full rounded-2xl border border-stone-300 px-4 text-base outline-none focus:border-emerald-700"
-        />
-      ),
-    },
-  ];
-  const last = step >= steps.length - 1;
-  const current = steps[Math.min(step, steps.length - 1)];
+  const signInButtons = (
+    <>
+      <Button asChild className="h-11 px-5"><Link href="/login?redirect=/scent-guide">{t.signIn}</Link></Button>
+      <Button asChild variant="outline" className="h-11 border-emerald-700 px-5 text-emerald-800"><Link href="/sign-up">{t.signUp}</Link></Button>
+    </>
+  );
 
-  const suggestions = t.suggestions.split("|");
+  const answer = (m: ChatMessage) => (
+    <div key={m.id} className="space-y-2.5">
+      <div className="flex gap-2">
+        <Avatar />
+        <div className="min-w-0 flex-1 rounded-2xl bg-gray-100 px-4 py-3 text-[15px] leading-relaxed text-gray-900">
+          <RichText text={m.text} />
+        </div>
+      </div>
+      {!!m.picks?.length && (
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          {m.picks.map((p) => (
+            <PickCardView key={p.slug} p={p} chatId={chatId} homeVisit={!!open?.homeVisit} />
+          ))}
+        </div>
+      )}
+      {!!m.blogs?.length && (
+        <div className="flex flex-col gap-1.5">
+          {m.blogs.map((b) => (
+            <Link key={b.slug} href={`/blog/${b.slug}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-[13px] font-medium text-gray-700 hover:border-emerald-700">
+              <BookOpen className="h-4 w-4 shrink-0 text-emerald-700" /> <span>{t.readBlog}: {locale === "bn" && b.titleBn ? b.titleBn : b.title}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+      <div className="flex items-center gap-1 text-xs text-gray-500">
+        {rated[m.id] || m.rating ? (
+          <span className="py-2">{t.thanks}</span>
+        ) : (
+          <>
+            <span>{t.helpful}</span>
+            <button type="button" aria-label={`${t.helpful} 👍`} onClick={() => rate(m.id, 1)} className="min-h-0! rounded-full p-2.5 hover:bg-gray-100">
+              <ThumbsUp className="h-3.5 w-3.5" />
+            </button>
+            <button type="button" aria-label={`${t.helpful} 👎`} onClick={() => rate(m.id, -1)} className="min-h-0! rounded-full p-2.5 hover:bg-gray-100">
+              <ThumbsDown className="h-3.5 w-3.5" />
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+
+  const points = (open ? fill(t.heroPoints, { n: open.products }) : t.heroPointsNoCount).split("|");
 
   return (
-    <div className="container mx-auto min-h-[70vh] max-w-3xl px-3 pb-28 pt-4 sm:px-4 sm:pt-6">
-      {config.preview && !config.live && (
-        <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
-          <strong>{t.previewBadge}</strong> {config.verifiedProducts < config.products && t.previewResearch}
+    <div className={`mx-auto min-h-[70vh] max-w-3xl px-3 pt-4 sm:px-4 sm:pt-6 ${stage === "chat" ? (cart.count ? "pb-40" : "pb-28") : "pb-10"}`}>
+      {open?.preview && !open.live && (
+        <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+          <strong>{t.previewBadge}</strong> {open.verifiedProducts < open.products && t.previewResearch}
         </div>
       )}
 
-      {/* ------------------------------------------------ intro */}
+      {/* ------------------------------------------------ first screen */}
       {stage === "intro" && (
-        <section className="rounded-3xl bg-gradient-to-br from-emerald-900 to-emerald-700 px-5 py-8 text-white sm:px-8 sm:py-10">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-2xl">✨</div>
-          <h1 className="mt-4 text-2xl font-bold sm:text-3xl">{fill(t.heroTitle, { name })}</h1>
-          <p className="mt-2 max-w-xl text-[15px] text-emerald-50">{t.heroText}</p>
-          <button
-            type="button"
-            onClick={() => {
-              setStage("quiz");
-              setStep(0);
-            }}
-            className="mt-6 inline-flex h-12 items-center gap-2 rounded-lg bg-white px-6 text-[15px] font-semibold text-emerald-900 shadow"
-          >
-            <Sparkles className="h-4 w-4" /> {t.startQuiz}
-          </button>
-          <p className="mt-6 text-sm font-medium text-emerald-100">{t.orAsk}</p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              send(text);
-            }}
-            className="mt-2 flex gap-2"
-          >
-            <input
-              value={text}
-              onChange={(e) => setText(e.target.value.slice(0, 800))}
-              placeholder={t.askPlaceholder}
-              className="h-12 min-w-0 flex-1 rounded-lg border-0 bg-white px-4 text-base text-stone-900 outline-none"
-            />
-            <button type="submit" aria-label={t.send} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-400 text-emerald-950">
-              <SendHorizonal className="h-5 w-5" />
-            </button>
-          </form>
-        </section>
-      )}
-
-      {/* ------------------------------------------------ quiz */}
-      {stage === "quiz" && (
-        <section className="rounded-3xl border border-stone-200 bg-white p-4 sm:p-6">
-          <div className="flex items-center justify-between text-[13px] text-stone-500">
+        <>
+          <section className="rounded-2xl bg-emerald-800 bg-linear-to-br from-emerald-900 to-emerald-700 px-4 py-7 text-white sm:px-8 sm:py-10">
+            <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-emerald-100">
+              <Sparkles className="h-4 w-4" /> {name} · {t.online}
+            </p>
+            <h1 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl">{t.heroTitle}</h1>
+            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-emerald-50">{fill(t.heroText, { name })}</p>
+            <div className="mt-5">{askForm(true)}</div>
             <button
               type="button"
-              onClick={() => (step === 0 ? setStage("intro") : setStep((s) => s - 1))}
-              className="min-h-0! inline-flex items-center gap-1 font-medium text-stone-600"
+              disabled={!open}
+              onClick={startQuiz}
+              className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/60 px-5 text-[15px] font-semibold text-white hover:bg-white/10 disabled:opacity-70 sm:w-auto"
             >
-              <ArrowLeft className="h-4 w-4" /> {t.back}
+              {t.startQuiz}
             </button>
-            <span>{fill(t.step, { n: step + 1, total: steps.length })}</span>
-          </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-100">
-            <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
-          </div>
-          <h2 className="mt-5 text-xl font-bold text-stone-900">{current.title}</h2>
-          {current.hint && <p className="mt-0.5 text-sm text-stone-500">{current.hint}</p>}
-          <div className="mt-4">{current.body}</div>
-          {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
-          <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
-            {/* after the main questions the rest are extras: the visitor can see picks straight away */}
-            {!last && step >= 4 && (
-              <button type="button" disabled={busy} onClick={() => runQuiz(answers)} className="mr-auto h-11 text-sm font-semibold text-emerald-800 underline-offset-2 hover:underline disabled:opacity-60">
-                {t.quizNow}
-              </button>
-            )}
-            {!last && !current.single && (
-              <button type="button" onClick={() => setStep((s) => s + 1)} className="h-11 rounded-lg px-4 text-sm font-semibold text-stone-600">
-                {t.skip}
-              </button>
-            )}
-            {last ? (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => runQuiz(answers)}
-                className="inline-flex h-11 items-center gap-2 rounded-lg bg-emerald-700 px-6 text-sm font-semibold text-white disabled:opacity-60"
-              >
-                {busy && <Loader2 className="h-4 w-4 animate-spin" />} {t.seeResults}
-              </button>
-            ) : (
-              <button type="button" onClick={() => setStep((s) => s + 1)} className="h-11 rounded-lg bg-emerald-700 px-6 text-sm font-semibold text-white">
-                {t.next}
-              </button>
-            )}
-          </div>
-        </section>
+            <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-emerald-50">
+              {points.map((p) => (
+                <li key={p} className="inline-flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-emerald-200" /> {p}
+                </li>
+              ))}
+            </ul>
+          </section>
+          {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+          <section className="mt-6">
+            <h2 className="mb-2.5 text-sm font-semibold text-gray-700">{t.popular}</h2>
+            <Asks items={t.suggestions.split("|")} onPick={(q) => open && void send(q)} />
+          </section>
+          {children}
+        </>
       )}
 
-      {/* ------------------------------------------------ picks + chat */}
+      {/* ------------------------------------------------ quick questions */}
+      {stage === "quiz" && open && (
+        <GuideQuiz vocab={open.vocab} busy={busy} error={error} onLeave={() => setStage(messages.length || picks ? "chat" : "intro")} onDone={runQuiz} />
+      )}
+
+      {/* ------------------------------------------------ the talk */}
       {stage === "chat" && (
         <>
-          {picks && (
-            <section>
-              <div className="flex items-center justify-between gap-2">
-                <h1 className="text-xl font-bold text-stone-900 sm:text-2xl">{t.resultsTitle}</h1>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAnswers(EMPTY);
-                    setStep(0);
-                    setStage("quiz");
-                  }}
-                  className="min-h-0! inline-flex items-center gap-1 text-[13px] font-semibold text-emerald-800"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" /> {t.restart}
-                </button>
+          <div className="flex items-center justify-between gap-2 border-b border-gray-200 pb-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Avatar />
+              <div className="min-w-0">
+                <h1 className="truncate text-base font-bold leading-tight text-gray-900">{name}</h1>
+                <p className="text-xs text-gray-500">{t.online}</p>
               </div>
-              {picks.length === 0 ? (
-                <p className="mt-2 rounded-2xl bg-stone-50 p-4 text-sm text-stone-700">{t.noPicks}</p>
-              ) : (
-                <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                  {picks.map((p) => (
-                    <PickCardView key={p.slug} p={p} homeVisit={config.homeVisit} showReasons />
-                  ))}
-                </div>
+            </div>
+            <div className="flex shrink-0 gap-1">
+              {!picks && (
+                <Button type="button" variant="ghost" onClick={startQuiz} disabled={busy} className="h-11 px-2.5 text-[13px] text-emerald-800 max-sm:hidden">
+                  <Sparkles /> {t.startQuiz}
+                </Button>
               )}
-              {config.homeVisit && picks.length > 0 && <HomeVisitCta />}
+              <Button type="button" variant="ghost" onClick={newChat} disabled={busy} className="h-11 px-2.5 text-[13px] text-emerald-800">
+                <RotateCcw /> {t.newChat}
+              </Button>
+            </div>
+          </div>
+
+          {picks && (
+            <section className="mt-4">
+              <h2 className="text-lg font-bold text-gray-900 sm:text-xl">{t.resultsTitle}</h2>
+              {picks.length === 0 ? (
+                <p className="mt-2 rounded-2xl bg-gray-50 p-4 text-sm text-gray-700">{t.noPicks}</p>
+              ) : (
+                <>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    {picks.map((p, i) => (
+                      <PickCardView key={p.slug} p={p} chatId={chatId} homeVisit={!!open?.homeVisit} showReasons best={i === 0} />
+                    ))}
+                  </div>
+                  {open?.homeVisit && <HomeVisitCta />}
+                  <div className="mt-5 flex gap-2">
+                    <Avatar />
+                    <p className="min-w-0 flex-1 rounded-2xl bg-gray-100 px-4 py-3 text-[15px] leading-relaxed text-gray-900">{t.afterQuiz}</p>
+                  </div>
+                </>
+              )}
             </section>
           )}
 
-          <section className="mt-6">
-            {!picks && (
-              <button
-                type="button"
-                onClick={() => {
-                  setAnswers(EMPTY);
-                  setStep(0);
-                  setStage("quiz");
-                }}
-                className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-700 px-4 text-sm font-semibold text-emerald-800"
-              >
-                <Sparkles className="h-4 w-4" /> {t.takeQuiz}
-              </button>
-            )}
-            <h2 className="text-lg font-bold text-stone-900">{fill(t.chatTitle, { name })}</h2>
-            <div className="mt-3 space-y-4">
-              {messages.map((m) =>
-                m.role === "USER" ? (
-                  <div key={m.id} className="flex justify-end">
-                    <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-emerald-700 px-4 py-2.5 text-[15px] text-white">{m.text}</p>
-                  </div>
-                ) : (
-                  <div key={m.id} className="flex gap-2">
-                    <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm">✨</div>
-                    <div className="min-w-0 flex-1">
-                      <div className="rounded-2xl rounded-tl-md bg-stone-100 px-4 py-3 text-[15px] leading-relaxed text-stone-900">
-                        <RichText text={m.text} />
-                      </div>
-                      {!!m.picks?.length && (
-                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                          {m.picks.map((p) => (
-                            <PickCardView key={p.slug} p={p} homeVisit={config.homeVisit} compact />
-                          ))}
-                        </div>
-                      )}
-                      {!!m.blogs?.length && (
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {m.blogs.map((b) => (
-                            <Link key={b.slug} href={`/blog/${b.slug}`} className="rounded-lg border border-stone-300 px-3 py-1.5 text-[13px] font-medium text-stone-700 hover:border-emerald-700">
-                              📖 {t.readBlog}: {b.title}
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                      {!m.id.startsWith("tmp-") && (
-                        <div className="mt-1.5 flex items-center gap-1 text-[12px] text-stone-500">
-                          {rated[m.id] || m.rating ? (
-                            <span>{t.thanks}</span>
-                          ) : (
-                            <>
-                              <span>{t.helpful}</span>
-                              <button type="button" aria-label="👍" onClick={() => rate(m.id, 1)} className="min-h-0! rounded-full p-1.5 hover:bg-stone-100">
-                                <ThumbsUp className="h-3.5 w-3.5" />
-                              </button>
-                              <button type="button" aria-label="👎" onClick={() => rate(m.id, -1)} className="min-h-0! rounded-full p-1.5 hover:bg-stone-100">
-                                <ThumbsDown className="h-3.5 w-3.5" />
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )
-              )}
-              {busy && (
-                <div className="flex items-center gap-2 text-sm text-stone-500">
-                  <Loader2 className="h-4 w-4 animate-spin" /> {fill(t.thinking, { name })}
-                </div>
-              )}
-              {nudge && !config.signedIn && (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-                  <p className="font-semibold text-emerald-900">{t.nudgeTitle}</p>
-                  <p className="mt-1 text-sm text-emerald-900/80">{t.nudgeText}</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Link href="/login?redirect=/scent-guide" className="inline-flex h-10 items-center rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white">{t.signIn}</Link>
-                    <Link href="/sign-up" className="inline-flex h-10 items-center rounded-lg border border-emerald-700 px-5 text-sm font-semibold text-emerald-800">{t.signUp}</Link>
-                    <button type="button" onClick={() => setNudge(false)} className="h-10 px-3 text-sm font-medium text-stone-600">{t.later}</button>
-                  </div>
-                </div>
-              )}
-              {blocked && (
-                <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-                  <p>{blocked === "signin" ? t.mustSignIn : t.limitReached}</p>
-                  {blocked === "signin" && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <Link href="/login?redirect=/scent-guide" className="inline-flex h-10 items-center rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white">{t.signIn}</Link>
-                      <Link href="/sign-up" className="inline-flex h-10 items-center rounded-lg border border-emerald-700 px-5 text-sm font-semibold text-emerald-800">{t.signUp}</Link>
+          <div className="mt-4 space-y-5" aria-live="polite" aria-busy={busy}>
+            {turns.map((turn, i) => {
+              const last = i === turns.length - 1;
+              return (
+                // the last turn keeps a screen of room while talking, so the question can sit at the top
+                <div key={turn.key} ref={last ? lastTurn : undefined} className={`scroll-mt-24 space-y-3 ${last && live ? "min-h-[55dvh]" : ""}`}>
+                  {turn.question && (
+                    <div className="flex justify-end">
+                      <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl bg-emerald-700 px-4 py-2.5 text-[15px] text-white">{turn.question.text}</p>
                     </div>
                   )}
+                  {turn.answers.map(answer)}
+                  {last && writing !== null && (
+                    <div className="flex gap-2">
+                      <Avatar />
+                      <div className="min-w-0 flex-1 rounded-2xl bg-gray-100 px-4 py-3 text-[15px] leading-relaxed text-gray-900">
+                        {writing ? (
+                          <RichText text={writing} />
+                        ) : (
+                          <span className="inline-flex items-center gap-2 text-gray-600">
+                            <Loader2 className="h-4 w-4 animate-spin" /> {t.thinking}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {last && !busy && <Asks items={asks} onPick={(q) => void send(q)} />}
                 </div>
-              )}
-              <div ref={endRef} />
-            </div>
+              );
+            })}
 
-            {messages.length === 0 && !busy && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {suggestions.map((s) => (
-                  <button key={s} type="button" onClick={() => send(s)} className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-[13px] font-medium text-stone-700 hover:border-emerald-700">
-                    {s}
-                  </button>
-                ))}
+            {turns.length === 0 && !busy && (
+              <div className="space-y-2.5">
+                {product && <h2 className="text-sm font-semibold text-gray-700">{fill(t.aboutProduct, { name: product.name })}</h2>}
+                <Asks items={asks.length ? asks : t.suggestions.split("|")} onPick={(q) => void send(q)} />
               </div>
             )}
-            {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
-            <p className="mt-4 text-[12px] text-stone-500">{fill(t.disclaimer, { name })}</p>
-          </section>
 
-          {/* the question box stays at the bottom of the screen */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              send(text);
-            }}
-            className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white/95 px-3 py-2 backdrop-blur pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-          >
-            <div className="mx-auto flex max-w-3xl gap-2">
-              <input
-                value={text}
-                onChange={(e) => setText(e.target.value.slice(0, 800))}
-                placeholder={t.askPlaceholder}
-                disabled={!!blocked}
-                className="h-12 min-w-0 flex-1 rounded-lg border border-stone-300 px-4 text-base outline-none focus:border-emerald-700 disabled:bg-stone-100"
-              />
-              <button
-                type="submit"
-                disabled={busy || !text.trim() || !!blocked}
-                aria-label={t.send}
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white disabled:opacity-50"
-              >
-                {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <SendHorizonal className="h-5 w-5" />}
-              </button>
+            {nudge && !open?.signedIn && (
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                <p className="font-semibold text-emerald-900">{t.nudgeTitle}</p>
+                <p className="mt-1 text-sm text-emerald-900">{t.nudgeText}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {signInButtons}
+                  <Button type="button" variant="ghost" onClick={() => setNudge(false)} className="h-11 text-gray-700">{t.later}</Button>
+                </div>
+              </div>
+            )}
+            {blocked && (
+              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <p>{blocked === "signin" ? t.mustSignIn : t.limitReached}</p>
+                {blocked === "signin" && <div className="mt-3 flex flex-wrap gap-2">{signInButtons}</div>}
+              </div>
+            )}
+            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+          </div>
+
+          <p className="mt-5 text-xs leading-relaxed text-gray-500">
+            {fill(t.disclaimer, { name })}{" "}
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-emerald-800 underline underline-offset-2">
+              <MessageCircle className="h-3.5 w-3.5" /> {t.human}
+            </a>
+          </p>
+
+          {/* the question box stays at the bottom of the screen, the cart just above it */}
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+            <div className="mx-auto max-w-3xl">
+              {cart.count > 0 && (
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <p className="min-w-0 text-[13px] leading-tight text-gray-700">
+                    <Link href="/cart" className="font-semibold text-gray-900 underline-offset-2 hover:underline">
+                      {fill(t.cartItems, { n: cart.count })} · ৳{cart.total}
+                    </Link>
+                    <span className="block text-xs text-emerald-800">
+                      {cart.total >= FREE_DELIVERY_FROM ? t.cartFree : fill(t.cartShort, { n: FREE_DELIVERY_FROM - cart.total })}
+                    </span>
+                  </p>
+                  <Button type="button" onClick={checkout} className="h-11 px-5">{t.checkout}</Button>
+                </div>
+              )}
+              {askForm(false)}
             </div>
-          </form>
+          </div>
         </>
       )}
     </div>

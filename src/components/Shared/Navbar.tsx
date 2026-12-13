@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge"
 import { NavbarClientWrapper } from "./NavbarClientWrapper"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/redux/store/hooks/useAuth"
+import { NavGuideLink } from "@/components/Modules/Khushbuwaali/GuideDoors"
 
 const navigationStructuredData = {
   "@context": "https://schema.org",
@@ -232,7 +233,7 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000 }: NavbarP
                     <li>
                       <Link
                         href="/"
-                        className="px-2.5 xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
+                        className="px-1.5 xl:px-2.5 2xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
                       >
                         {t.nav.home}
                       </Link>
@@ -241,7 +242,7 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000 }: NavbarP
                     <li>
                       <Link
                         href="/new-arrivals"
-                        className="px-2.5 xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
+                        className="px-1.5 xl:px-2.5 2xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
                       >
                         {t.nav.newIn}
                       </Link>
@@ -250,7 +251,7 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000 }: NavbarP
                     <li>
                       <Link
                         href="/shop"
-                        className="px-2.5 xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
+                        className="px-1.5 xl:px-2.5 2xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
                       >
                         {t.nav.shop}
                       </Link>
@@ -260,7 +261,7 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000 }: NavbarP
                     <li className="relative group">
                       <button
                         type="button"
-                        className="flex items-center gap-1 px-2.5 xl:px-3.5 py-1.5 text-xs xl:text-sm font-semibold rounded-lg text-gray-800 hover:text-emerald-700 focus-visible:text-emerald-700 focus-visible:outline-none group-hover:text-emerald-700 group-hover:bg-emerald-50/50 transition-colors duration-200"
+                        className="flex items-center gap-1 px-1.5 xl:px-2.5 2xl:px-3.5 py-1.5 text-xs xl:text-sm font-semibold rounded-lg text-gray-800 hover:text-emerald-700 focus-visible:text-emerald-700 focus-visible:outline-none group-hover:text-emerald-700 group-hover:bg-emerald-50/50 transition-colors duration-200"
                         aria-haspopup="true"
                         aria-expanded="false"
                       >
@@ -288,7 +289,7 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000 }: NavbarP
                     <li>
                       <Link
                         href="/womens-perfume"
-                        className="px-2.5 xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
+                        className="px-1.5 xl:px-2.5 2xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
                       >
                         {t.nav.forWomen}
                       </Link>
@@ -297,16 +298,18 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000 }: NavbarP
                     <li>
                       <Link
                         href="/gifts-and-packages"
-                        className="px-2.5 xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
+                        className="px-1.5 xl:px-2.5 2xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
                       >
                         {t.nav.combo}
                       </Link>
                     </li>
 
-                    <li>
+                    <NavGuideLink className="block px-1.5 xl:px-2.5 2xl:px-3.5 py-1.5 rounded-lg hover:bg-emerald-50 transition-colors" />
+
+                    <li className="hidden xl:block">
                       <Link
                         href="/contact"
-                        className="px-2.5 xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
+                        className="px-1.5 xl:px-2.5 2xl:px-3.5 py-1.5 rounded-lg hover:text-emerald-700 hover:bg-gray-50 transition-colors"
                       >
                         {t.nav.contact}
                       </Link>

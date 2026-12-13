@@ -3,6 +3,7 @@
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
 import { useCallback } from "react";
+import { trackGuideOrder } from "@/lib/scentGuide";
 
 import { setOrder, selectOrderLoading } from "../features/orders/ordersSlice";
 import { type CreateOrderPayload, useCreateOrderMutation } from "../api/order/ordersApi";
@@ -19,6 +20,7 @@ export const useOrder = () => {
       try {
         const res = await createOrder(payload).unwrap();
         dispatch(setOrder(res));
+        trackGuideOrder(res?.data?.id);
         // The success message is shown by the checkout page (it depends on the payment method).
         return res;
       } catch (err) {

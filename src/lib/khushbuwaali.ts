@@ -47,13 +47,19 @@ export class KwApiError extends Error {
   }
 }
 
-/** Calls the backend with the sign-in token and the preview key; returns `data` or throws KwApiError. */
-export async function kwApi<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+/** The sign-in token and the preview key of this device, when there are any. */
+export function kwHeaders(): Record<string, string> {
   const headers: Record<string, string> = {};
   const key = previewKey();
   if (key) headers["x-preview-key"] = key;
   const token = browser() ? localStorage.getItem("accessToken") : null;
   if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+/** Calls the backend with the sign-in token and the preview key; returns `data` or throws KwApiError. */
+export async function kwApi<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  const headers = kwHeaders();
   if (init.body !== undefined) headers["content-type"] = "application/json";
   let res: Response;
   try {
@@ -76,13 +82,19 @@ export async function kwApi<T>(path: string, init: { method?: string; body?: unk
 export type Word = { key: string; en: string; bn: string };
 export type Reason = { en: string; bn: string };
 export type PickCard = {
+  id: string;
   slug: string;
   name: string;
   nameBn: string | null;
   image: string;
   minPrice: number;
-  sizes: { size: number; unit: string; price: number }[];
+  /** price = what is paid now (a running sale taken off), was = the normal price when on sale */
+  sizes: { id: string; size: number; unit: string; price: number; was: number | null; isDefault: boolean }[];
+  /** the size the guide recommended starting with, when it named one */
+  startSize?: string | null;
   inStock: boolean;
+  /** a ready gift set, not a single perfume */
+  gift?: boolean;
   isPreOrder?: boolean;
   verified: boolean;
   inspiredBy: string | null;
@@ -90,7 +102,7 @@ export type PickCard = {
   accords: Word[];
   reasons: Reason[];
 };
-export type BlogLink = { slug: string; title: string };
+export type BlogLink = { slug: string; title: string; titleBn?: string | null };
 export type ChatMessage = {
   id: string;
   role: "USER" | "ASSISTANT";

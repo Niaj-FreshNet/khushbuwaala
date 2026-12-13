@@ -23,6 +23,7 @@ import {
 } from "@/lib/discovery";
 import { kwPushSearch, kwPushSelectItem, kwPushViewItemList } from "@/lib/Analytics/kwEcom";
 import { siteConfig } from "@/config/site";
+import { GuideCard } from "@/components/Modules/Khushbuwaali/GuideDoors";
 import { FilterPanel } from "./FilterPanel";
 
 type Locked = Partial<Record<FacetGroup, string[]>>;
@@ -343,6 +344,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
                   {s.askWhatsapp}
                 </a>
               </div>
+              <GuideCard kind="empty" className="mx-auto mt-6 max-w-md" />
             </div>
           ) : (
             <>

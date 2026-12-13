@@ -20,6 +20,7 @@ import {
   Heart,
   ChevronRight,
   Sparkles,
+  WandSparkles,
   Star,
   Search,
   User,
@@ -28,6 +29,7 @@ import {
   PhoneCall,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useGuideOpen } from "@/lib/scentGuide"
 import { useAuth } from "@/redux/store/hooks/useAuth"
 import { RiBloggerFill } from "react-icons/ri"
 
@@ -98,6 +100,7 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
     }
   }
 
+  const guideOpen = useGuideOpen(open)
   const menuItems: MenuItem[] = [
     {
       key: "home",
@@ -106,6 +109,18 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
       icon: <Home className="h-5 w-5" />,
       description: t.drawer.homeDesc,
     },
+    ...(guideOpen
+      ? [
+          {
+            key: "scent-guide",
+            label: t.drawer.guide,
+            href: "/scent-guide",
+            icon: <WandSparkles className="h-5 w-5" />,
+            badge: t.drawer.badgeGuide,
+            description: t.drawer.guideDesc,
+          },
+        ]
+      : []),
     {
       key: "categories",
       label: t.nav.categories,

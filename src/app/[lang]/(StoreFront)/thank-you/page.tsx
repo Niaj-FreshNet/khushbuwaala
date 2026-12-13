@@ -8,6 +8,7 @@ import type { Messages } from "@/i18n/messages/en";
 import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
+import { GuideCard } from "@/components/Modules/Khushbuwaali/GuideDoors";
 import { Separator } from "@/components/ui/separator";
 import { useAppSelector } from "@/redux/store/hooks";
 import { selectLastOrder, selectOrderById } from "@/redux/store/features/orders/ordersSlice";
@@ -575,6 +576,7 @@ export default function ThankYouPage() {
                   <Link href="/shop">{k.continueShopping2}</Link>
                 </Button>
               </div>
+              <GuideCard kind="thanks" />
             </div>
 
             {/* Right Summary Column (Desktop) */}

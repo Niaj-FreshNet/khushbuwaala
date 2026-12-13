@@ -6,6 +6,8 @@ import { HomeProductRow } from "@/components/Modules/Home/HomeProductRow"
 import { HomeDiscovery } from "@/components/Modules/Home/HomeDiscovery"
 import { BrandStory } from "@/components/Modules/Home/BrandStory"
 import { HomeReviews } from "@/components/Modules/Home/HomeReviews"
+import { HomeGuide } from "@/components/Modules/Khushbuwaali/GuideDoors"
+import { scentGuideOpen } from "@/lib/blog"
 import { getStorefrontSettings } from "@/lib/storefrontSettings"
 import { absoluteUrl, languageAlternates, ogLocale, pageLang } from "@/i18n/server"
 
@@ -34,7 +36,7 @@ export default async function HomePage({ params }: Props) {
   // banners and product rows are edited in the admin panel (Storefront → Home page content).
   // Bangla pages show the built-in texts in Bangla; text the owner wrote stays as written.
   const tr = (text: string) => (locale === "bn" ? t.home.known[text] ?? text : text)
-  const settings = await getStorefrontSettings()
+  const [settings, guideOpen] = await Promise.all([getStorefrontSettings(), scentGuideOpen()])
   const hero = settings.hero.map((slide) => ({ ...slide, alt: tr(slide.alt), buttonText: slide.buttonText && tr(slide.buttonText) }))
   const rows = settings.homeRows
     .filter((row) => row.enabled)
@@ -50,6 +52,8 @@ export default async function HomePage({ params }: Props) {
       {/* No loading placeholders here on purpose: the page is built ahead of time and refreshed
           every minute, so a placeholder would only add markup that no visitor ever sees. */}
       {firstRow && <HomeProductRow {...firstRow} />}
+
+      <HomeGuide open={guideOpen} />
 
       <HomeDiscovery locale={locale} />
 
