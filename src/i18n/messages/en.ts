@@ -1106,7 +1106,7 @@ export const en = {
   /** The Khushbuwaala scent guide and Khushbuwaala at Home ({name} = the name set in the admin). */
   kw: {
     metaTitle: "AI Scent Guide: Find Your Perfume or Attar | Free",
-    metaDescription: "Tell Khushbuwaala's scent guide what you like, in Bangla or English. It picks from our own shelf, explains why, and helps you choose the size. Free, no sign-in.",
+    metaDescription: "Tell Khushbuwaala's scent guide what you like, in Bangla or English. It picks from our own shelf, explains why, and helps you choose the size. Free, no sign-in to start.",
     previewBadge: "Preview: only you can see this. Customers can't yet.",
     previewResearch: "Scents without the \"Checked\" mark use our research notes until you approve them.",
     closedTitle: "Coming soon",
@@ -1231,8 +1231,8 @@ export const en = {
     fixAddress: "Write your full address",
     fixSlot: "Pick a day and time",
     online: "AI scent guide",
-    heroPoints: "Knows all {n} scents on our shelf|Free, no sign-in|Cash on delivery",
-    heroPointsNoCount: "Knows every scent on our shelf|Free, no sign-in|Cash on delivery",
+    heroPoints: "Knows all {n} scents on our shelf|Free, no sign-in to start|Cash on delivery",
+    heroPointsNoCount: "Knows every scent on our shelf|Free, no sign-in to start|Cash on delivery",
     popular: "People often ask",
     checked: "Checked by us",
     addToCart: "Add to cart",
