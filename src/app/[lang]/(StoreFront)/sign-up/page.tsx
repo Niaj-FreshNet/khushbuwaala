@@ -49,7 +49,9 @@ export default function SignUp() {
     try {
       await registerUser({ name, email, phone: phone?.trim() || undefined, password }).unwrap();
       toast.success(a.created);
-      router.push(`/verify-email?email=${encodeURIComponent(email)}`);
+      // back to where they came from after the code (only pages of this shop)
+      const back = new URLSearchParams(window.location.search).get('redirect') ?? '';
+      router.push(`/verify-email?email=${encodeURIComponent(email)}${/^\/(?![/\\])/.test(back) ? `&redirect=${encodeURIComponent(back)}` : ''}`);
     } catch (error) {
       toast.error(apiErrorMessage(error, a.signUpFailed));
     }

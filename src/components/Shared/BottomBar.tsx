@@ -3,11 +3,12 @@
 import type React from "react"
 import Link from "@/i18n/client"
 import { usePlainPathname as usePathname, useT } from "@/i18n/client"
-import { Home, ShoppingBag, Heart, MessageCircle, User } from "lucide-react"
+import { Home, ShoppingBag, Heart, MessageCircle, Sparkles, User } from "lucide-react"
 import { cn } from "@/lib/utils"
 import SearchDrawer from "../Modules/Search/SearchDrawer"
 import { useEffect, useRef, useState } from "react"
 import { useAuth } from "@/redux/store/hooks/useAuth"
+import { useGuideOpen } from "@/lib/scentGuide"
 
 type NavItem = {
   key: string
@@ -15,6 +16,8 @@ type NavItem = {
   path?: string
   ariaLabel: string
   icon: React.ReactNode
+  /** drawn as a filled button: the one thing on the bar we want tried */
+  strong?: boolean
   onClick?: (e: React.MouseEvent) => void
 }
 
@@ -53,12 +56,14 @@ function useHideOnScroll() {
   return visible
 }
 
-export default function BottomBar() {
+/** `guideOpen` comes from the server, so the scent guide is on the bar from the first frame. */
+export default function BottomBar({ guideOpen = false }: { guideOpen?: boolean }) {
   const pathname = usePathname()
   const b = useT().bottomBar
   const isMobileDevice = useIsMobileUA()
   const isVisible = useHideOnScroll()
   const { user } = useAuth()
+  const guideHere = useGuideOpen(!guideOpen) // a preview key on this device
 
   const [searchVisible, setSearchVisible] = useState(false)
   const haptic = (ms: number) => {
@@ -96,6 +101,9 @@ export default function BottomBar() {
   const navItems: NavItem[] = [
       { key: "home", label: b.home, path: "/", ariaLabel: b.homeAria, icon: <Home className="h-5 w-5" /> },
       { key: "shop", label: b.shop, path: "/shop", ariaLabel: b.shopAria, icon: <ShoppingBag className="h-5 w-5" /> },
+      ...(guideOpen || guideHere
+        ? [{ key: "guide", label: b.guide, path: "/scent-guide", ariaLabel: b.guideAria, icon: <Sparkles className="h-4.5 w-4.5" />, strong: true }]
+        : []),
       { key: "wishlist", label: b.wishlist, path: "/wishlist", ariaLabel: b.wishlistAria, icon: <Heart className="h-5 w-5" /> },
       { key: "support", label: b.support, ariaLabel: b.supportAria, icon: <MessageCircle className="h-5 w-5" />, onClick: handleMessengerClick },
       {
@@ -130,18 +138,19 @@ export default function BottomBar() {
               <span
                 className={cn(
                   "flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-xl transition-colors duration-150",
-                  active ? "text-emerald-700" : "text-gray-600"
+                  active || item.strong ? "text-emerald-700" : "text-gray-600"
                 )}
               >
                 <span
                   className={cn(
                     "flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150",
-                    active && "bg-emerald-50"
+                    active && "bg-emerald-50",
+                    item.strong && "w-10 rounded-lg bg-emerald-700 text-white"
                   )}
                 >
                   {item.icon}
                 </span>
-                <span className="text-[11px] font-semibold leading-none">{item.label}</span>
+                <span className="whitespace-nowrap text-[11px] font-semibold leading-none">{item.label}</span>
               </span>
             )
             const cls = "min-w-0 flex-1 py-1 active:scale-[0.97] transition-transform duration-150 min-h-0!"

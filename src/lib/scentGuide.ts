@@ -115,6 +115,15 @@ export function rememberChat(chatId: string) {
   }
 }
 
+/** Whether this device already had a talk with the guide. */
+export function hasTalked() {
+  try {
+    return !!localStorage.getItem(CHAT);
+  } catch {
+    return false;
+  }
+}
+
 const quietly = (body: Record<string, unknown>) =>
   void kwApi("/consultant/track", { method: "POST", body: { visitorId: visitorId(), ...body } }).catch(() => undefined);
 

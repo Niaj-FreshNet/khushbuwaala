@@ -6,10 +6,11 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link, { useLocale, useLocaleRouter, useT } from "@/i18n/client";
 import { fill } from "@/i18n/format";
-import { BadgeCheck, Check, Home, ShoppingBag } from "lucide-react";
+import { BadgeCheck, Check, Heart, Home, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PreOrderLine } from "@/components/ReusableUI/PreOrder";
 import { useCart } from "@/redux/store/hooks/useCart";
+import { useWishlist } from "@/redux/store/hooks/useWishlist";
 import { kwCartItems, kwPushAddToCart, kwPushBeginCheckout } from "@/lib/Analytics/kwEcom";
 import { offeredVariants, pickStartingVariant } from "@/lib/productPricing";
 import { readTryList, toggleTry, type PickCard } from "@/lib/khushbuwaali";
@@ -51,6 +52,8 @@ export function PickCardView({ p, chatId, homeVisit, showReasons, best }: { p: P
   const locale = useLocale();
   const cart = useCart();
   const checkout = useGuideCheckout();
+  const wishlist = useWishlist();
+  const saved = wishlist.isInWishlist(p.id);
   const [inList] = useInTryList(p.slug);
   const sizes = useMemo(() => {
     const offered = offeredVariants(p.sizes);
@@ -153,6 +156,18 @@ export function PickCardView({ p, chatId, homeVisit, showReasons, best }: { p: P
                 </s>
               )}
             </p>
+            <div className="flex shrink-0 items-center gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              aria-pressed={saved}
+              aria-label={saved ? t.saved : t.save}
+              title={saved ? t.saved : t.save}
+              onClick={() => (saved ? wishlist.removeFromWishlist(p.id) : wishlist.addToWishlist({ id: p.id, name: p.name, slug: p.slug, primaryImage: p.image, minPrice: p.minPrice }))}
+              className="h-11 w-11 px-0"
+            >
+              <Heart className={saved ? "fill-emerald-700 text-emerald-700" : "text-gray-600"} />
+            </Button>
             {inCart ? (
               <Button type="button" variant="outline" onClick={checkout} className="h-11 border-emerald-700 text-emerald-800">
                 <Check /> {t.added} · {t.checkout}
@@ -162,6 +177,7 @@ export function PickCardView({ p, chatId, homeVisit, showReasons, best }: { p: P
                 <ShoppingBag /> {p.isPreOrder ? t.preOrder : t.addToCart}
               </Button>
             )}
+            </div>
           </div>
         )}
         {homeVisit && !p.gift && (

@@ -53,6 +53,7 @@ import { PlainImage } from "@/components/ui/plain-image";
 import { apiErrorMessage } from "@/lib/apiError";
 import { PreOrderBadge } from "@/components/ReusableUI/PreOrder";
 import type { Order } from "@/types/order.types";
+import { GuideCard } from "@/components/Modules/Khushbuwaali/GuideDoors";
 
 type TabType = "current-orders" | "purchase-history" | "edit";
 
@@ -706,6 +707,8 @@ export default function ProfileClient() {
                         </div>
                     </div>
                 </div>
+
+                <GuideCard kind="account" />
 
                 {/* 2. Navigation Pills */}
                 <div className="flex items-center gap-1 p-1 rounded-xl bg-gray-100 border border-gray-200/60">

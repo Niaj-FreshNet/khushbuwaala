@@ -10,7 +10,7 @@ import { fill } from "@/i18n/format";
 import { BookOpen, Check, Loader2, MessageCircle, RotateCcw, SendHorizonal, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/redux/store/hooks/useCart";
-import { kwApi, KwApiError, loadConfig, localName, visitorId, type ChatMessage, type KwConfig, type PickCard } from "@/lib/khushbuwaali";
+import { kwApi, KwApiError, loadConfig, localName, visitorId, type ChatMessage, type GuideMe, type KwConfig, type PickCard } from "@/lib/khushbuwaali";
 import { askGuide, guideEvent, rememberChat, takeStart } from "@/lib/scentGuide";
 import { siteConfig } from "@/config/site";
 import { GuideQuiz, type Answers } from "./GuideQuiz";
@@ -92,6 +92,7 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
   const [blocked, setBlocked] = useState<"signin" | "limit" | null>(null);
   const [rated, setRated] = useState<Record<string, number>>({});
   const [product, setProduct] = useState<{ slug: string; name: string } | null>(null);
+  const [me, setMe] = useState<GuideMe | null>(null); // a signed-in customer
   const [live, setLive] = useState(false); // a question was asked during this visit
   const lastTurn = useRef<HTMLDivElement>(null);
   const started = useRef(false);
@@ -177,11 +178,13 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
       setConfig(c ?? "failed");
       if (!c?.open) return;
       guideEvent("open");
-      const last = await kwApi<{ chat: { id: string } | null; messages?: ChatMessage[]; picks?: PickCard[] }>(`/consultant/mine?visitorId=${visitorId()}`).catch(() => null);
+      const last = await kwApi<{ me?: GuideMe | null; chat: { id: string } | null; messages?: ChatMessage[]; picks?: PickCard[] }>(`/consultant/mine?visitorId=${visitorId()}`).catch(() => null);
       const id = last?.chat?.id ?? null;
       keepChat(id);
+      setMe(last?.me ?? null);
       if (last?.messages?.length) {
         setMessages(last.messages);
+        setAsks([...(last.me?.orderOnTheWay ? [t.meOrder] : []), ...t.backAsks.split("|")]);
         setStage("chat");
       } else if (last?.picks?.length) {
         setPicks(last.picks);
@@ -315,7 +318,7 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
   const signInButtons = (
     <>
       <Button asChild className="h-11 px-5"><Link href="/login?redirect=/scent-guide">{t.signIn}</Link></Button>
-      <Button asChild variant="outline" className="h-11 border-emerald-700 px-5 text-emerald-800"><Link href="/sign-up">{t.signUp}</Link></Button>
+      <Button asChild variant="outline" className="h-11 border-emerald-700 px-5 text-emerald-800"><Link href="/sign-up?redirect=/scent-guide">{t.signUp}</Link></Button>
     </>
   );
 
@@ -361,6 +364,11 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
     </div>
   );
 
+  // a customer who is signed in starts from what they own
+  const starters = me
+    ? [...(me.orderOnTheWay ? [t.meOrder] : []), ...(me.lastBought ? t.meAsks.split("|").map((q) => fill(q, { name: me.lastBought! })) : []), t.meNew]
+    : t.suggestions.split("|");
+
   const points = (open ? fill(t.heroPoints, { n: open.products }) : t.heroPointsNoCount).split("|");
 
   return (
@@ -378,8 +386,8 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
             <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-emerald-100">
               <Sparkles className="h-4 w-4" /> {name} · {t.online}
             </p>
-            <h1 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl">{t.heroTitle}</h1>
-            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-emerald-50">{fill(t.heroText, { name })}</p>
+            <h1 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl">{me ? (me.name ? fill(t.welcomeName, { name: me.name }) : t.welcome) : t.heroTitle}</h1>
+            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-emerald-50">{me ? t.welcomeText : fill(t.heroText, { name })}</p>
             <div className="mt-5">{askForm(true)}</div>
             <button
               type="button"
@@ -399,8 +407,12 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
           </section>
           {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
           <section className="mt-6">
-            <h2 className="mb-2.5 text-sm font-semibold text-gray-700">{t.popular}</h2>
-            <Asks items={t.suggestions.split("|")} onPick={(q) => open && void send(q)} />
+            {!me && <h2 className="mb-2.5 text-sm font-semibold text-gray-700">{t.popular}</h2>}
+            <Asks items={starters} onPick={(q) => open && void send(q)} />
+          </section>
+          <section className="mt-6">
+            <h2 className="mb-2.5 text-sm font-semibold text-gray-700">{t.exploreTitle}</h2>
+            <Asks items={t.explore.split("|")} onPick={(q) => open && void send(q)} />
           </section>
           {children}
         </>
@@ -507,12 +519,22 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
             {blocked && (
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 <p>{blocked === "signin" ? t.mustSignIn : t.limitReached}</p>
-                {blocked === "signin" && <div className="mt-3 flex flex-wrap gap-2">{signInButtons}</div>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {blocked === "signin" && signInButtons}
+                  <Button type="button" variant="ghost" onClick={startQuiz} className="h-11 text-emerald-800">{t.startQuiz}</Button>
+                </div>
               </div>
             )}
             {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           </div>
 
+          {/* always there, never in the way */}
+          {open && !open.signedIn && !nudge && !blocked && messages.length > 1 && (
+            <p className="mt-5 text-[13px] text-gray-600">
+              {t.rememberMe}{" "}
+              <Link href="/login?redirect=/scent-guide" className="font-semibold text-emerald-800 underline underline-offset-2">{t.rememberMeLink}</Link>
+            </p>
+          )}
           <p className="mt-5 text-xs leading-relaxed text-gray-500">
             {fill(t.disclaimer, { name })}{" "}
             <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-emerald-800 underline underline-offset-2">

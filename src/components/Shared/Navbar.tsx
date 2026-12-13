@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import Link, { useT } from "@/i18n/client"
 import { fill } from "@/i18n/format"
 import { LanguageSwitch } from "./LanguageSwitch"
@@ -64,6 +64,8 @@ const navigationStructuredData = {
 interface NavbarProps {
   notices?: string[]
   noticeInterval?: number
+  /** the scent guide is open to customers: it gets a line on the announcement bar */
+  guideOpen?: boolean
 }
 
 // Only collections that have products. /niche-perfumes and /accessories still exist for later
@@ -77,9 +79,14 @@ const categories = [
   { key: "gifts-and-packages", href: "/gifts-and-packages" },
 ] as const
 
-export function Navbar({ notices: ownerNotices, noticeInterval = 4000 }: NavbarProps) {
+export function Navbar({ notices: ownerNotices, noticeInterval = 4000, guideOpen = false }: NavbarProps) {
   const t = useT()
-  const notices = ownerNotices ?? t.nav.defaultNotices
+  const guideNotice = t.kw.notice
+  // an owner who cleared every message wants no bar at all
+  const notices = useMemo(() => {
+    const own = ownerNotices ?? t.nav.defaultNotices
+    return guideOpen && own.length ? [guideNotice, ...own] : own
+  }, [ownerNotices, t, guideOpen, guideNotice])
   const { user } = useAuth()
   const [currentNoticeIndex, setCurrentNoticeIndex] = useState(0)
 
@@ -127,7 +134,11 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000 }: NavbarP
                   key={currentNoticeIndex}
                   className="truncate text-center font-medium tracking-wide text-white"
                 >
-                  {notices[currentNoticeIndex % Math.max(1, notices.length)]}
+                  {notices[currentNoticeIndex % Math.max(1, notices.length)] === guideNotice ? (
+                    <Link href="/scent-guide" className="underline underline-offset-2">{guideNotice}</Link>
+                  ) : (
+                    notices[currentNoticeIndex % Math.max(1, notices.length)]
+                  )}
                 </span>
                 <Star
                   className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-amber-300"
@@ -304,7 +315,7 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000 }: NavbarP
                       </Link>
                     </li>
 
-                    <NavGuideLink className="block px-1.5 xl:px-2.5 2xl:px-3.5 py-1.5 rounded-lg hover:bg-emerald-50 transition-colors" />
+                    <NavGuideLink known={guideOpen} className="block px-1.5 xl:px-2.5 2xl:px-3.5 py-1.5 rounded-lg hover:bg-emerald-50 transition-colors" />
 
                     <li className="hidden xl:block">
                       <Link

@@ -33,6 +33,7 @@ import { DesktopCartTable } from "@/components/Modules/Cart/DesktopCartTable";
 import { kwPushBeginCheckout, kwCartItems, kwTrackViewCart } from "@/lib/Analytics/kwEcom";
 import { useApplyDiscountMutation } from "@/redux/store/api/discount/discountApi";
 import { useCartPreOrders } from "@/components/ReusableUI/PreOrder";
+import { GuideCard } from "@/components/Modules/Khushbuwaali/GuideDoors";
 import { toast } from "sonner";
 
 type DiscountLabel =
@@ -81,6 +82,7 @@ function EmptyCartIllustration() {
         </Link>
       </Button>
     </div>
+    <GuideCard kind="empty" className="mt-8 w-full max-w-xl" />
   </div>
 );
 }

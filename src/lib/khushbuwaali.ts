@@ -102,6 +102,9 @@ export type PickCard = {
   accords: Word[];
   reasons: Reason[];
 };
+/** What the first screen says to a signed-in customer. */
+export type GuideMe = { name: string | null; lastBought: string | null; orderOnTheWay: boolean };
+
 export type BlogLink = { slug: string; title: string; titleBn?: string | null };
 export type ChatMessage = {
   id: string;

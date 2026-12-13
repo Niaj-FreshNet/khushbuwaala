@@ -8,6 +8,7 @@ import { Heart, Trash2 } from "lucide-react";
 import { useWishlist } from "@/context/WishlistContext";
 import { ProductCard } from "@/components/ReusableUI/ProductCard";
 import { ShopProductsSkeletonGrid } from "@/components/Modules/Shop/ShopProductsSkeletonGrid";
+import { GuideCard } from "@/components/Modules/Khushbuwaali/GuideDoors";
 import type { DiscoveryItem } from "@/lib/discovery";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
@@ -75,6 +76,7 @@ export default function WishlistPage() {
         {loading ? (
           <ShopProductsSkeletonGrid count={4} colsClass={GRID} />
         ) : count === 0 ? (
+          <>
           <div className="rounded-2xl border border-stone-200 px-6 py-14 text-center">
             <Heart className="mx-auto h-10 w-10 text-stone-300" strokeWidth={1.5} />
             <h2 className="mt-3 text-lg font-semibold text-stone-900">{w.nothing}</h2>
@@ -88,6 +90,8 @@ export default function WishlistPage() {
               {w.find}
             </Link>
           </div>
+          <GuideCard kind="empty" className="mt-4" />
+          </>
         ) : failed ? (
           <div className="rounded-2xl border border-stone-200 px-6 py-10 text-center">
             <h2 className="text-lg font-semibold text-stone-900">{w.loadFailed}</h2>

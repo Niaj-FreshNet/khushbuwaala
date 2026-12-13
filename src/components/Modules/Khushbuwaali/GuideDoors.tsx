@@ -1,11 +1,11 @@
 "use client";
 
 // Doors to the scent guide outside the product page. Each draws nothing while the guide is closed.
-import { useState } from "react";
-import Link, { useLocaleRouter, useT } from "@/i18n/client";
+import { useEffect, useState } from "react";
+import Link, { useLocaleRouter, usePlainPathname, useT } from "@/i18n/client";
 import { SendHorizonal, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { rememberStart, useGuideOpen, type GuideStart } from "@/lib/scentGuide";
+import { hasTalked, rememberStart, useGuideOpen, type GuideStart } from "@/lib/scentGuide";
 
 /** Home page: ask right there. `open` comes from the server, so the section is in the page from the start. */
 export function HomeGuide({ open }: { open: boolean }) {
@@ -13,6 +13,8 @@ export function HomeGuide({ open }: { open: boolean }) {
   const router = useLocaleRouter();
   const here = useGuideOpen(!open); // a preview key on this device
   const [text, setText] = useState("");
+  const [back, setBack] = useState(false);
+  useEffect(() => setBack(hasTalked()), []);
   if (!open && !here) return null;
   const go = (start: GuideStart) => {
     rememberStart(start);
@@ -59,6 +61,11 @@ export function HomeGuide({ open }: { open: boolean }) {
             </button>
           </form>
           <div className="mt-3 flex flex-wrap gap-2">
+            {back && (
+              <button type="button" onClick={() => go({})} className="min-h-11 rounded-xl bg-white px-3 py-2 text-left text-[13px] font-semibold text-emerald-900 hover:bg-emerald-50">
+                {t.continueTalk}
+              </button>
+            )}
             {t.suggestions.split("|").map((q) => (
               <button key={q} type="button" onClick={() => go({ ask: q })} className="min-h-11 rounded-xl border border-white/40 px-3 py-2 text-left text-[13px] font-medium text-white hover:bg-white/10">
                 {q}
@@ -78,18 +85,18 @@ export function HomeGuide({ open }: { open: boolean }) {
   );
 }
 
-/** A small card with one button: after an empty search, or on the thank-you page. */
-export function GuideCard({ kind, className = "" }: { kind: "empty" | "thanks"; className?: string }) {
+/** A small card with one button: after an empty search, in an empty cart or wishlist, on the thank-you page, in the account. */
+export function GuideCard({ kind, className = "" }: { kind: "empty" | "thanks" | "account"; className?: string }) {
   const t = useT().kw;
   const open = useGuideOpen();
   if (!open) return null;
-  const thanks = kind === "thanks";
+  const [title, words, ask] = kind === "thanks" ? [t.thanksTitle, t.thanksText, t.thanksAsk] : kind === "account" ? [t.accountTitle, t.accountText, t.accountAsk] : [t.emptyTitle, t.emptyText, undefined];
   return (
     <div className={`rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-left ${className}`}>
-      <p className="text-sm font-bold text-emerald-900">{thanks ? t.thanksTitle : t.emptyTitle}</p>
-      <p className="mt-1 text-sm leading-relaxed text-emerald-900">{thanks ? t.thanksText : t.emptyText}</p>
+      <p className="text-sm font-bold text-emerald-900">{title}</p>
+      <p className="mt-1 text-sm leading-relaxed text-emerald-900">{words}</p>
       <Button asChild className="mt-3 h-11">
-        <Link href="/scent-guide" onClick={() => rememberStart(thanks ? { ask: t.thanksAsk } : {})}>
+        <Link href="/scent-guide" onClick={() => rememberStart(ask ? { ask } : {})}>
           <Sparkles /> {t.emptyButton}
         </Link>
       </Button>
@@ -97,16 +104,37 @@ export function GuideCard({ kind, className = "" }: { kind: "empty" | "thanks"; 
   );
 }
 
+/** Pages with their own bar at the bottom, or where nothing should draw the shopper away. */
+const NO_FLOAT = ["/scent-guide", "/product/", "/cart", "/checkout", "/login", "/sign-up", "/verify-email", "/auth"];
+
+/** A button that stays at the bottom right on computers (phones have the guide on their bottom bar). */
+export function GuideFloat({ open }: { open: boolean }) {
+  const t = useT().kw;
+  const path = usePlainPathname();
+  const here = useGuideOpen(!open);
+  if ((!open && !here) || NO_FLOAT.some((p) => path.startsWith(p))) return null;
+  return (
+    <Link
+      href="/scent-guide"
+      className="fixed bottom-6 right-6 z-40 hidden h-12 items-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white shadow-lg hover:bg-emerald-800 lg:inline-flex"
+    >
+      <Sparkles className="h-5 w-5" /> {t.floatLabel}
+      <span className="rounded-md bg-white px-1.5 py-0.5 text-[11px] font-bold leading-none text-emerald-800">{t.newTag}</span>
+    </Link>
+  );
+}
+
 /** The guide in the desktop menu. */
-export function NavGuideLink({ className }: { className?: string }) {
+export function NavGuideLink({ known = false, className }: { known?: boolean; className?: string }) {
   const t = useT().drawer;
-  const open = useGuideOpen();
-  if (!open) return null;
+  const here = useGuideOpen(!known);
+  if (!known && !here) return null;
   return (
     <li>
       <Link href="/scent-guide" className={className}>
         <span className="inline-flex items-center gap-1 text-emerald-700">
           <Sparkles className="h-3.5 w-3.5" /> {t.guide}
+          <span className="hidden rounded-md bg-emerald-700 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white 2xl:inline">{t.badgeGuide}</span>
         </span>
       </Link>
     </li>

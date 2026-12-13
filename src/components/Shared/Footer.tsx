@@ -28,9 +28,10 @@ interface FooterSection {
   }>
 }
 
-export const Footer = () => {
+export const Footer = ({ guideOpen = false }: { guideOpen?: boolean }) => {
   const pathname = usePathname()
   const f = useT().footer
+  const drawer = useT().drawer
   const isCheckoutPage = pathname?.startsWith("/checkout")
 
   const footerSections: FooterSection[] = [
@@ -75,6 +76,7 @@ export const Footer = () => {
       title: f.company,
       underlineWidth: "w-10",
       links: [
+        ...(guideOpen ? [{ label: drawer.guide, href: "/scent-guide", badge: drawer.badgeNew }] : []),
         { label: f.about, href: "/about" },
         { label: f.blog, href: "/blog" },
         { label: f.story, href: "/manifesto" },
