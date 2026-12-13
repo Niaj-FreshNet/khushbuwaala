@@ -189,7 +189,7 @@ export default function ProductDetailsUI({
         {/* Product Name */}
         <div className="space-y-1">
           {(product.salesCount ?? 0) >= BEST_SELLER_UNITS && (
-            <span className="inline-block rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-xs sm:text-sm font-bold text-amber-800">
+            <span className="inline-block rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-xs sm:text-sm font-bold text-amber-800">
               ★ {p.bestSeller}
             </span>
           )}
@@ -593,7 +593,7 @@ export default function ProductDetailsUI({
             onClick={handleCopyLink}
             aria-label={p.copyLinkAria}
             className={cn(
-              "h-7.5 sm:h-8 px-2.5 rounded-full border text-xs font-medium flex items-center gap-1.5 transition-all duration-200 active:scale-95 cursor-pointer",
+              "h-7.5 sm:h-8 px-2.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-all duration-200 active:scale-95 cursor-pointer",
               copied
                 ? "bg-emerald-50 border-emerald-300 text-emerald-700"
                 : "bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700"

@@ -129,4 +129,4 @@ The font order is written out in `globals.css`: Inter, Noto Serif Bengali, then 
 - schema.org says `PreOrder` with `availabilityStarts` or `InStock`, never `OutOfStock`.
 
 ## SF-031 — One UI guide (2026-12-13)
-Colours, corners, buttons, type, shadows and states follow `KHUSHBUWAALA_UI_GUIDE.md`. Theme values in `globals.css` enforce most of it (green = emerald, stone/neutral = gray, four corner sizes, two shadows). Home category tiles are now rounded with a small gap.
+Colours, corners, buttons, type, shadows and states follow `KHUSHBUWAALA_UI_GUIDE.md`. Theme values in `globals.css` enforce most of it (green = emerald, stone/neutral = gray, gentle corners of 6, 8 and 12px with no pill-shaped controls, two shadows). Home category tiles are now rounded with a small gap.

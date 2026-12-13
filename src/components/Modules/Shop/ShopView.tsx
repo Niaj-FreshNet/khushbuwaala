@@ -168,7 +168,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
-            className="min-h-0! inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-stone-300 bg-white px-3.5 text-sm font-semibold text-stone-900 lg:hidden"
+            className="min-h-0! inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3.5 text-sm font-semibold text-stone-900 lg:hidden"
             aria-haspopup="dialog"
           >
             <SlidersHorizontal className="h-4 w-4" />
@@ -190,7 +190,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
               onChange={(e) => setSearchText(e.target.value)}
               placeholder={s.searchPlaceholder}
               aria-label={s.searchAria}
-              className="h-10 w-full rounded-full border border-stone-300 bg-white pl-9 pr-9 text-base! text-stone-900 placeholder:text-stone-400 focus:border-emerald-700 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              className="h-10 w-full rounded-lg border border-stone-300 bg-white pl-9 pr-9 text-base! text-stone-900 placeholder:text-stone-400 focus:border-emerald-700 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {searchText && (
               <button
@@ -210,7 +210,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
               value={sortValue}
               onChange={(e) => change({ sort: e.target.value })}
               aria-label={t.shop.sortAria}
-              className="h-10 rounded-full border border-stone-300 bg-white px-3 text-sm! font-medium text-stone-900 focus:border-emerald-700 focus:outline-none"
+              className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm! font-medium text-stone-900 focus:border-emerald-700 focus:outline-none"
             >
               {state.q && <option value="relevance">{t.shop.bestMatch}</option>}
               {SORT_OPTIONS.map((o) => (
@@ -244,7 +244,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
             value={sortValue}
             onChange={(e) => change({ sort: e.target.value })}
             aria-label={t.shop.sortAria}
-            className="h-8 max-w-[52%] rounded-full border border-stone-300 bg-white px-2.5 text-[13px]! font-medium text-stone-900 focus:outline-none sm:hidden"
+            className="h-8 max-w-[52%] rounded-lg border border-stone-300 bg-white px-2.5 text-[13px]! font-medium text-stone-900 focus:outline-none sm:hidden"
           >
             {state.q && <option value="relevance">{t.shop.bestMatch}</option>}
             {SORT_OPTIONS.map((o) => (
@@ -263,7 +263,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
                 type="button"
                 onClick={chip.remove}
                 aria-label={fill(s.removeFilter, { label: chip.label })}
-                className="min-h-0! inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-emerald-50 pl-3 pr-2 text-[13px] font-medium text-emerald-900"
+                className="min-h-0! inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-emerald-50 pl-3 pr-2 text-[13px] font-medium text-emerald-900"
               >
                 {chip.label}
                 <X className="h-3.5 w-3.5" />
@@ -300,7 +300,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
               <button
                 type="button"
                 onClick={() => router.refresh()}
-                className="mt-4 inline-flex h-10 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white"
+                className="mt-4 inline-flex h-10 items-center rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white"
               >
                 {s.tryAgain}
               </button>
@@ -320,7 +320,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
                       key={chip.key}
                       type="button"
                       onClick={chip.remove}
-                      className="min-h-0! inline-flex h-9 items-center gap-1 rounded-full border border-stone-300 bg-white pl-3 pr-2 text-[13px] font-medium text-stone-800"
+                      className="min-h-0! inline-flex h-9 items-center gap-1 rounded-lg border border-stone-300 bg-white pl-3 pr-2 text-[13px] font-medium text-stone-800"
                     >
                       {chip.label}
                       <X className="h-3.5 w-3.5" />
@@ -332,13 +332,13 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="inline-flex h-10 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white"
+                  className="inline-flex h-10 items-center rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white"
                 >
                   {s.seeAll}
                 </button>
                 <a
                   href={`https://wa.me/${siteConfig.contact.whatsapp}`}
-                  className="inline-flex h-10 items-center rounded-full border border-stone-300 px-5 text-sm font-semibold text-stone-800"
+                  className="inline-flex h-10 items-center rounded-lg border border-stone-300 px-5 text-sm font-semibold text-stone-800"
                 >
                   {s.askWhatsapp}
                 </a>
@@ -391,7 +391,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
                         aria-current={p === result.meta.page ? "page" : undefined}
                         aria-label={fill(s.page, { n: p })}
                         className={cn(
-                          "inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-sm font-semibold",
+                          "inline-flex h-10 min-w-10 items-center justify-center rounded-lg px-3 text-sm font-semibold",
                           p === result.meta.page ? "bg-emerald-700 text-white" : "border border-stone-200 bg-white text-stone-800 hover:border-emerald-600"
                         )}
                       >
@@ -418,14 +418,14 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
               type="button"
               onClick={clearAll}
               disabled={activeCount === 0 && !state.q}
-              className="h-11 flex-1 rounded-full border border-stone-300 text-sm font-semibold text-stone-800 disabled:opacity-40"
+              className="h-11 flex-1 rounded-lg border border-stone-300 text-sm font-semibold text-stone-800 disabled:opacity-40"
             >
               {t.shop.clearAll}
             </button>
             <button
               type="button"
               onClick={() => setSheetOpen(false)}
-              className="h-11 flex-[2] rounded-full bg-emerald-700 text-sm font-semibold text-white"
+              className="h-11 flex-[2] rounded-lg bg-emerald-700 text-sm font-semibold text-white"
             >
               {pending ? s.updating : fill(s.show, { count: plural(total, s.countOne, s.countMany) })}
             </button>

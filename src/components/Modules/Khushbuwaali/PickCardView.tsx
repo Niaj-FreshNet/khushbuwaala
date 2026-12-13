@@ -65,7 +65,7 @@ export function PickCardView({ p, homeVisit, showReasons, compact }: { p: PickCa
         )}
         {!p.verified && <p className="mt-1.5 text-[11px] font-medium text-amber-700">{t.unverified}</p>}
         <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
-          <Link href={`/product/${p.slug}`} className="inline-flex h-9 items-center rounded-full bg-emerald-700 px-3.5 text-[13px] font-semibold text-white">
+          <Link href={`/product/${p.slug}`} className="inline-flex h-9 items-center rounded-lg bg-emerald-700 px-3.5 text-[13px] font-semibold text-white">
             {t.view}
           </Link>
           {homeVisit && (
@@ -73,7 +73,7 @@ export function PickCardView({ p, homeVisit, showReasons, compact }: { p: PickCa
               type="button"
               onClick={() => toggleTry({ slug: p.slug, name: p.name })}
               aria-pressed={inList}
-              className={`min-h-0! inline-flex h-9 items-center gap-1 rounded-full border px-3 text-[13px] font-semibold ${
+              className={`min-h-0! inline-flex h-9 items-center gap-1 rounded-lg border px-3 text-[13px] font-semibold ${
                 inList ? "border-emerald-700 bg-emerald-50 text-emerald-800" : "border-stone-300 text-stone-700"
               }`}
             >
@@ -106,7 +106,7 @@ export function HomeVisitCta() {
         <p className="font-semibold text-stone-900">🏠 {t.homeCtaTitle}</p>
         <p className="mt-0.5 text-sm text-stone-700">{t.homeCtaText}</p>
       </div>
-      <Link href="/try-at-home" className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-stone-900 px-5 text-sm font-semibold text-white">
+      <Link href="/try-at-home" className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-stone-900 px-5 text-sm font-semibold text-white">
         {t.homeCtaButton}
         {list.length > 0 && <span className="ml-2 rounded-full bg-white/20 px-2 text-[12px]">{list.length}</span>}
       </Link>

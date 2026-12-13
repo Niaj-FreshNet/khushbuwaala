@@ -229,7 +229,7 @@ export default function KhushbuwaaliGuide() {
           href={`https://wa.me/${siteConfig.contact.whatsapp}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-5 inline-flex h-11 items-center rounded-full bg-emerald-700 px-6 text-sm font-semibold text-white"
+          className="mt-5 inline-flex h-11 items-center rounded-lg bg-emerald-700 px-6 text-sm font-semibold text-white"
         >
           {t.whatsapp}
         </a>
@@ -421,7 +421,7 @@ export default function KhushbuwaaliGuide() {
               setStage("quiz");
               setStep(0);
             }}
-            className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-emerald-900 shadow"
+            className="mt-6 inline-flex h-12 items-center gap-2 rounded-lg bg-white px-6 text-[15px] font-semibold text-emerald-900 shadow"
           >
             <Sparkles className="h-4 w-4" /> {t.startQuiz}
           </button>
@@ -437,7 +437,7 @@ export default function KhushbuwaaliGuide() {
               value={text}
               onChange={(e) => setText(e.target.value.slice(0, 800))}
               placeholder={t.askPlaceholder}
-              className="h-12 min-w-0 flex-1 rounded-full border-0 bg-white px-4 text-base text-stone-900 outline-none"
+              className="h-12 min-w-0 flex-1 rounded-lg border-0 bg-white px-4 text-base text-stone-900 outline-none"
             />
             <button type="submit" aria-label={t.send} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-400 text-emerald-950">
               <SendHorizonal className="h-5 w-5" />
@@ -474,7 +474,7 @@ export default function KhushbuwaaliGuide() {
               </button>
             )}
             {!last && !current.single && (
-              <button type="button" onClick={() => setStep((s) => s + 1)} className="h-11 rounded-full px-4 text-sm font-semibold text-stone-600">
+              <button type="button" onClick={() => setStep((s) => s + 1)} className="h-11 rounded-lg px-4 text-sm font-semibold text-stone-600">
                 {t.skip}
               </button>
             )}
@@ -483,12 +483,12 @@ export default function KhushbuwaaliGuide() {
                 type="button"
                 disabled={busy}
                 onClick={() => runQuiz(answers)}
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-emerald-700 px-6 text-sm font-semibold text-white disabled:opacity-60"
+                className="inline-flex h-11 items-center gap-2 rounded-lg bg-emerald-700 px-6 text-sm font-semibold text-white disabled:opacity-60"
               >
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />} {t.seeResults}
               </button>
             ) : (
-              <button type="button" onClick={() => setStep((s) => s + 1)} className="h-11 rounded-full bg-emerald-700 px-6 text-sm font-semibold text-white">
+              <button type="button" onClick={() => setStep((s) => s + 1)} className="h-11 rounded-lg bg-emerald-700 px-6 text-sm font-semibold text-white">
                 {t.next}
               </button>
             )}
@@ -537,7 +537,7 @@ export default function KhushbuwaaliGuide() {
                   setStep(0);
                   setStage("quiz");
                 }}
-                className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-emerald-700 px-4 text-sm font-semibold text-emerald-800"
+                className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-700 px-4 text-sm font-semibold text-emerald-800"
               >
                 <Sparkles className="h-4 w-4" /> {t.takeQuiz}
               </button>
@@ -566,7 +566,7 @@ export default function KhushbuwaaliGuide() {
                       {!!m.blogs?.length && (
                         <div className="mt-2 flex flex-wrap gap-2">
                           {m.blogs.map((b) => (
-                            <Link key={b.slug} href={`/blog/${b.slug}`} className="rounded-full border border-stone-300 px-3 py-1.5 text-[13px] font-medium text-stone-700 hover:border-emerald-700">
+                            <Link key={b.slug} href={`/blog/${b.slug}`} className="rounded-lg border border-stone-300 px-3 py-1.5 text-[13px] font-medium text-stone-700 hover:border-emerald-700">
                               📖 {t.readBlog}: {b.title}
                             </Link>
                           ))}
@@ -603,8 +603,8 @@ export default function KhushbuwaaliGuide() {
                   <p className="font-semibold text-emerald-900">{t.nudgeTitle}</p>
                   <p className="mt-1 text-sm text-emerald-900/80">{t.nudgeText}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <Link href="/login?redirect=/scent-guide" className="inline-flex h-10 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white">{t.signIn}</Link>
-                    <Link href="/sign-up" className="inline-flex h-10 items-center rounded-full border border-emerald-700 px-5 text-sm font-semibold text-emerald-800">{t.signUp}</Link>
+                    <Link href="/login?redirect=/scent-guide" className="inline-flex h-10 items-center rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white">{t.signIn}</Link>
+                    <Link href="/sign-up" className="inline-flex h-10 items-center rounded-lg border border-emerald-700 px-5 text-sm font-semibold text-emerald-800">{t.signUp}</Link>
                     <button type="button" onClick={() => setNudge(false)} className="h-10 px-3 text-sm font-medium text-stone-600">{t.later}</button>
                   </div>
                 </div>
@@ -614,8 +614,8 @@ export default function KhushbuwaaliGuide() {
                   <p>{blocked === "signin" ? t.mustSignIn : t.limitReached}</p>
                   {blocked === "signin" && (
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <Link href="/login?redirect=/scent-guide" className="inline-flex h-10 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white">{t.signIn}</Link>
-                      <Link href="/sign-up" className="inline-flex h-10 items-center rounded-full border border-emerald-700 px-5 text-sm font-semibold text-emerald-800">{t.signUp}</Link>
+                      <Link href="/login?redirect=/scent-guide" className="inline-flex h-10 items-center rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white">{t.signIn}</Link>
+                      <Link href="/sign-up" className="inline-flex h-10 items-center rounded-lg border border-emerald-700 px-5 text-sm font-semibold text-emerald-800">{t.signUp}</Link>
                     </div>
                   )}
                 </div>
@@ -626,7 +626,7 @@ export default function KhushbuwaaliGuide() {
             {messages.length === 0 && !busy && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {suggestions.map((s) => (
-                  <button key={s} type="button" onClick={() => send(s)} className="rounded-full border border-stone-300 bg-white px-3 py-2 text-[13px] font-medium text-stone-700 hover:border-emerald-700">
+                  <button key={s} type="button" onClick={() => send(s)} className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-[13px] font-medium text-stone-700 hover:border-emerald-700">
                     {s}
                   </button>
                 ))}
@@ -650,7 +650,7 @@ export default function KhushbuwaaliGuide() {
                 onChange={(e) => setText(e.target.value.slice(0, 800))}
                 placeholder={t.askPlaceholder}
                 disabled={!!blocked}
-                className="h-12 min-w-0 flex-1 rounded-full border border-stone-300 px-4 text-base outline-none focus:border-emerald-700 disabled:bg-stone-100"
+                className="h-12 min-w-0 flex-1 rounded-lg border border-stone-300 px-4 text-base outline-none focus:border-emerald-700 disabled:bg-stone-100"
               />
               <button
                 type="submit"

@@ -19,12 +19,12 @@ export function BrandStory({ locale = "en" }: { locale?: Locale }) {
             {t.storyText}
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Link href="/about" className="inline-flex h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-emerald-950">
+            <Link href="/about" className="inline-flex h-11 items-center rounded-lg bg-white px-5 text-sm font-semibold text-emerald-950">
               {t.ourStory}
             </Link>
             <a
               href={`https://wa.me/${siteConfig.contact.whatsapp}`}
-              className="inline-flex h-11 items-center rounded-full border border-emerald-300/50 px-5 text-sm font-semibold text-white"
+              className="inline-flex h-11 items-center rounded-lg border border-emerald-300/50 px-5 text-sm font-semibold text-white"
             >
               {t.askRecommend}
             </a>

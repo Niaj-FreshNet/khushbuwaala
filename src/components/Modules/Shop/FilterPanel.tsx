@@ -48,7 +48,7 @@ function Chip({ option, group, onToggle, showHint }: { option: FacetOption; grou
       aria-pressed={option.selected}
       title={hint}
       className={cn(
-        "min-h-0! inline-flex items-center gap-1.5 rounded-full border px-3 text-left text-[13px] leading-tight transition-colors",
+        "min-h-0! inline-flex items-center gap-1.5 rounded-lg border px-3 text-left text-[13px] leading-tight transition-colors",
         showHint && hint ? "py-1.5" : "h-9",
         option.selected
           ? "border-emerald-700 bg-emerald-700 text-white"
@@ -172,7 +172,7 @@ export function FilterPanel({
                 aria-pressed={selected}
                 onClick={() => onChange({ minPrice: undefined, maxPrice: selected ? undefined : max })}
                 className={cn(
-                  "min-h-0! h-9 rounded-full border px-3 text-[13px] font-medium transition-colors",
+                  "min-h-0! h-9 rounded-lg border px-3 text-[13px] font-medium transition-colors",
                   selected ? "border-emerald-700 bg-emerald-700 text-white" : "border-stone-200 bg-white text-stone-800 hover:border-emerald-600"
                 )}
               >
@@ -191,7 +191,7 @@ export function FilterPanel({
             aria-pressed={state.inStock}
             onClick={() => onChange({ inStock: !state.inStock })}
             className={cn(
-              "min-h-0! h-9 rounded-full border px-3 text-[13px] font-medium transition-colors",
+              "min-h-0! h-9 rounded-lg border px-3 text-[13px] font-medium transition-colors",
               state.inStock ? "border-emerald-700 bg-emerald-700 text-white" : "border-stone-200 bg-white text-stone-800 hover:border-emerald-600"
             )}
           >
@@ -203,7 +203,7 @@ export function FilterPanel({
               aria-pressed={state.onSale}
               onClick={() => onChange({ onSale: !state.onSale })}
               className={cn(
-                "min-h-0! h-9 rounded-full border px-3 text-[13px] font-medium transition-colors",
+                "min-h-0! h-9 rounded-lg border px-3 text-[13px] font-medium transition-colors",
                 state.onSale ? "border-emerald-700 bg-emerald-700 text-white" : "border-stone-200 bg-white text-stone-800 hover:border-emerald-600"
               )}
             >

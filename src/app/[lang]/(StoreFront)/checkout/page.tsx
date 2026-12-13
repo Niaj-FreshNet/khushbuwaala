@@ -970,7 +970,7 @@ export default function CheckoutPage() {
             >
               <div className="flex items-center gap-2 text-left">
                 <span className="text-xs font-semibold text-gray-700">{k.itemsSummary}</span>
-                <span className="text-xs bg-gray-100 text-gray-700 font-semibold px-2 py-0.5 rounded-full">
+                <span className="text-xs bg-gray-100 text-gray-700 font-semibold px-2 py-0.5 rounded-md">
                   {itemCountLabel}
                 </span>
               </div>
@@ -1484,7 +1484,7 @@ export default function CheckoutPage() {
               <div className="sticky top-20 bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm space-y-4">
                 <div className="flex items-center justify-between pb-2 border-b border-gray-100">
                   <h3 className="text-sm font-bold text-gray-900">{t.cart.summary}</h3>
-                  <span className="text-xs bg-gray-100 text-gray-700 font-semibold px-2 py-0.5 rounded-full">
+                  <span className="text-xs bg-gray-100 text-gray-700 font-semibold px-2 py-0.5 rounded-md">
                     {itemCountLabel}
                   </span>
                 </div>

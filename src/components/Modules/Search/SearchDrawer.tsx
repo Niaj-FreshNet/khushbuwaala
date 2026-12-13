@@ -151,7 +151,7 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
               onChange={(e) => setText(e.target.value)}
               placeholder={w.placeholder}
               aria-label={w.title}
-              className="h-11 w-full rounded-full border border-stone-300 bg-white pl-10 pr-10 text-base! text-stone-900 placeholder:text-stone-400 focus:border-emerald-700 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              className="h-11 w-full rounded-lg border border-stone-300 bg-white pl-10 pr-10 text-base! text-stone-900 placeholder:text-stone-400 focus:border-emerald-700 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {text && (
               <button
@@ -186,7 +186,7 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
                         key={r}
                         type="button"
                         onClick={() => seeAll(r)}
-                        className="min-h-0! inline-flex h-9 items-center gap-1.5 rounded-full border border-stone-200 px-3 text-[13px] text-stone-800"
+                        className="min-h-0! inline-flex h-9 items-center gap-1.5 rounded-lg border border-stone-200 px-3 text-[13px] text-stone-800"
                       >
                         <Clock className="h-3.5 w-3.5 text-stone-400" />
                         {r}
@@ -204,7 +204,7 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
                       key={s.href}
                       href={s.href}
                       onClick={close}
-                      className="inline-flex h-9 items-center rounded-full bg-stone-100 px-3.5 text-[13px] font-medium text-stone-800 hover:bg-emerald-50 hover:text-emerald-900"
+                      className="inline-flex h-9 items-center rounded-lg bg-stone-100 px-3.5 text-[13px] font-medium text-stone-800 hover:bg-emerald-50 hover:text-emerald-900"
                     >
                       {w.starts[i] ?? s.label}
                     </Link>
@@ -247,7 +247,7 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
                           remember(query);
                           close();
                         }}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 text-[13px] font-medium text-emerald-900"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-[13px] font-medium text-emerald-900"
                       >
                         {(bangla && f.labelBn) || f.label}
                         <span className="text-[11px] font-normal text-emerald-700">
@@ -307,7 +307,7 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
             <button
               type="button"
               onClick={() => seeAll(query)}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-emerald-700 text-sm font-semibold text-white"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 text-sm font-semibold text-white"
             >
               {plural(result.total, w.seeAllOne, w.seeAllMany)}
               <ArrowRight className="h-4 w-4" />

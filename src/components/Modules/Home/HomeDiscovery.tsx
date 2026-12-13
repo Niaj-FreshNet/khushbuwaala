@@ -66,7 +66,7 @@ export function HomeDiscovery({ locale = "en" }: { locale?: Locale }) {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="inline-flex h-10 items-center rounded-full border border-stone-200 bg-white px-3.5 text-sm font-medium text-stone-800 hover:border-emerald-600 hover:text-emerald-900"
+                      className="inline-flex h-10 items-center rounded-lg border border-stone-200 bg-white px-3.5 text-sm font-medium text-stone-800 hover:border-emerald-600 hover:text-emerald-900"
                     >
                       {item.label}
                     </Link>

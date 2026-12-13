@@ -180,7 +180,7 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
 
           {/* Zoom Instruction */}
           {zoomActive && (
-            <div className="hidden sm:block absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-gray-900/90 text-white px-3 py-1 rounded-full text-xs font-medium shadow-md">
+            <div className="hidden sm:block absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-gray-900/90 text-white px-3 py-1 rounded-lg text-xs font-medium shadow-md">
               {g.zoomHint}
             </div>
           )}
@@ -236,7 +236,7 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
               <X size={24} />
             </button>
 
-            <div className="absolute top-4 left-4 z-10 bg-black/60 text-white px-4 py-2 rounded-full text-sm font-medium">
+            <div className="absolute top-4 left-4 z-10 bg-black/60 text-white px-4 py-2 rounded-lg text-sm font-medium">
               {activeIdx + 1} / {images.length}
             </div>
 

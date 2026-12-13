@@ -397,7 +397,7 @@ export default function ThankYouPage() {
             >
               <div className="flex items-center gap-2 text-left">
                 <span className="text-xs font-semibold text-gray-700">{k.itemsSummary}</span>
-                <span className="text-xs bg-gray-100 text-gray-700 font-semibold px-2 py-0.5 rounded-full">
+                <span className="text-xs bg-gray-100 text-gray-700 font-semibold px-2 py-0.5 rounded-md">
                   {itemCountLabel}
                 </span>
               </div>
@@ -515,7 +515,7 @@ export default function ThankYouPage() {
 
                   <div className="p-3 bg-gray-50/70 border border-gray-100 rounded-xl">
                     <span className="text-[11px] font-medium text-gray-500 block">{k.currentStatus}</span>
-                    <span className="text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full inline-flex mt-0.5 items-center gap-1">
+                    <span className="text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md inline-flex mt-0.5 items-center gap-1">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
                       {safeStr(order.status, "CONFIRMED")}
                     </span>
@@ -582,7 +582,7 @@ export default function ThankYouPage() {
               <div className="sticky top-24 bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm space-y-4">
                 <div className="flex items-center justify-between pb-2 border-b border-gray-100">
                   <h3 className="text-sm font-bold text-gray-900">{t.cart.summary}</h3>
-                  <span className="text-xs bg-gray-100 text-gray-700 font-semibold px-2 py-0.5 rounded-full">
+                  <span className="text-xs bg-gray-100 text-gray-700 font-semibold px-2 py-0.5 rounded-md">
                     {itemCountLabel}
                   </span>
                 </div>

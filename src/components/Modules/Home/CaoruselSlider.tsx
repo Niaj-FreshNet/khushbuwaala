@@ -105,7 +105,7 @@ export function CarouselSlider({ slides }: { slides: HeroSlide[] }) {
                           href={slide.link}
                           tabIndex={active === index ? 0 : -1}
                           className={[
-                            "inline-flex items-center rounded-full border border-white/40 bg-black/25 text-white backdrop-blur-md",
+                            "inline-flex items-center rounded-lg border border-white/40 bg-black/25 text-white backdrop-blur-md",
                             "h-9 px-5 text-xs font-semibold md:h-10 md:px-6 md:text-sm",
                             "shadow-[0_4px_16px_rgba(0,0,0,0.25)] hover:bg-black/40",
                             "transition-opacity duration-300 motion-reduce:transition-none",

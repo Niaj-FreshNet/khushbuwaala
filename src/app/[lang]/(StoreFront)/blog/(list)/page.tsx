@@ -58,7 +58,7 @@ export default async function BlogPage({ params, searchParams }: Props) {
   const totalPage = data?.meta.totalPage ?? 1;
 
   const chip = (active: boolean) =>
-    `inline-flex shrink-0 items-center rounded-full border px-3.5 py-1.5 text-[13px] font-medium ${active ? "border-emerald-800 bg-emerald-800 text-white" : "border-neutral-300 bg-white text-neutral-800 hover:border-neutral-500"}`;
+    `inline-flex shrink-0 items-center rounded-lg border px-3.5 py-1.5 text-[13px] font-medium ${active ? "border-emerald-800 bg-emerald-800 text-white" : "border-neutral-300 bg-white text-neutral-800 hover:border-neutral-500"}`;
 
   return (
     <main className="min-h-screen bg-white pb-16 text-[#1A1A1A]">

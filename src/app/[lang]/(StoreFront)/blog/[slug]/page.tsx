@@ -183,11 +183,11 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
               <p className="text-base font-bold text-emerald-950">{t.ctaTitle}</p>
               <p className="mt-1 text-[14px] leading-relaxed text-emerald-950/80">{t.ctaText}</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">
+                <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">
                   <MessageCircle className="h-4 w-4" /> {t.ctaWhatsapp}
                 </a>
                 {guideOpen && (
-                  <Link href="/scent-guide" className="inline-flex items-center gap-2 rounded-full border border-emerald-700 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100">
+                  <Link href="/scent-guide" className="inline-flex items-center gap-2 rounded-lg border border-emerald-700 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100">
                     <Sparkles className="h-4 w-4" /> {t.ctaGuide}
                   </Link>
                 )}

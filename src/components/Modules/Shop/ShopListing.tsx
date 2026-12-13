@@ -156,7 +156,7 @@ export async function ShopListing({ config, searchParams }: { config: ShopListin
             </p>
             <Link
               href="/shop"
-              className="mt-4 inline-flex h-10 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white"
+              className="mt-4 inline-flex h-10 items-center rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white"
             >
               {t.shop.browseAll}
             </Link>

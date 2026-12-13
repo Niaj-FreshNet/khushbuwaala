@@ -27,7 +27,7 @@ export type ProductProfile = {
 };
 
 const chip =
-  "inline-flex h-9 items-center rounded-full border border-stone-200 bg-white px-3 text-[13px] font-medium text-stone-800 hover:border-emerald-600 hover:text-emerald-900";
+  "inline-flex h-9 items-center rounded-lg border border-stone-200 bg-white px-3 text-[13px] font-medium text-stone-800 hover:border-emerald-600 hover:text-emerald-900";
 
 function Row({ title, children }: { title: string; children: React.ReactNode }) {
   return (

@@ -111,7 +111,7 @@ export function CategoryCard({
               <div
                 className={cn(
                   "inline-flex items-center gap-2",
-                  "px-4 h-8.5 rounded-full text-xs font-semibold",
+                  "px-4 h-8.5 rounded-lg text-xs font-semibold",
                   "bg-white text-emerald-800",
                   "shadow-md border border-white/60",
                   "transition-transform duration-300 hover:scale-105"

@@ -35,7 +35,7 @@ export async function HomeProductRow({
       <div className="-mt-5 mb-8 text-center sm:-mt-6 sm:mb-10">
         <Link
           href={href}
-          className="inline-flex h-10 items-center rounded-full border border-stone-300 px-5 text-sm font-semibold text-stone-800 hover:border-emerald-600 hover:text-emerald-900"
+          className="inline-flex h-10 items-center rounded-lg border border-stone-300 px-5 text-sm font-semibold text-stone-800 hover:border-emerald-600 hover:text-emerald-900"
         >
           {linkLabel}
         </Link>

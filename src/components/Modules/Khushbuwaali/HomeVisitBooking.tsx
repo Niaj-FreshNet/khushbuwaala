@@ -62,7 +62,7 @@ export default function HomeVisitBooking() {
         <Home className="mx-auto h-10 w-10 text-amber-500" strokeWidth={1.5} />
         <h1 className="mt-3 text-2xl font-bold text-stone-900">{t.closedTitle}</h1>
         <p className="mt-2 text-stone-600">{t.closedText}</p>
-        <a href={`https://wa.me/${siteConfig.contact.whatsapp}`} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex h-11 items-center rounded-full bg-emerald-700 px-6 text-sm font-semibold text-white">
+        <a href={`https://wa.me/${siteConfig.contact.whatsapp}`} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex h-11 items-center rounded-lg bg-emerald-700 px-6 text-sm font-semibold text-white">
           {t.whatsapp}
         </a>
       </div>
@@ -144,7 +144,7 @@ export default function HomeVisitBooking() {
           <br />
           {done.feeCharged > 0 ? fill(t.doneFee, { n: done.feeCharged }) : t.feeFree} · {t.noAdvance}
         </p>
-        <Link href="/shop" className="mt-6 inline-flex h-11 items-center rounded-full bg-emerald-700 px-6 text-sm font-semibold text-white">
+        <Link href="/shop" className="mt-6 inline-flex h-11 items-center rounded-lg bg-emerald-700 px-6 text-sm font-semibold text-white">
           {t.backToShop}
         </Link>
       </div>
@@ -195,7 +195,7 @@ export default function HomeVisitBooking() {
           ) : (
             <ul className="mt-2 flex flex-wrap gap-2">
               {tryList.slice(0, o.maxTryItems).map((x) => (
-                <li key={x.slug} className="inline-flex items-center gap-1 rounded-full bg-emerald-50 py-1 pl-3 pr-1 text-[13px] font-medium text-emerald-900">
+                <li key={x.slug} className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 py-1 pl-3 pr-1 text-[13px] font-medium text-emerald-900">
                   {x.name}
                   <button
                     type="button"
@@ -319,7 +319,7 @@ export default function HomeVisitBooking() {
           </ul>
         )}
 
-        <button type="submit" disabled={sending || o.days.length === 0} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-emerald-700 text-[15px] font-semibold text-white disabled:opacity-60">
+        <button type="submit" disabled={sending || o.days.length === 0} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 text-[15px] font-semibold text-white disabled:opacity-60">
           {sending && <Loader2 className="h-4 w-4 animate-spin" />} {sending ? t.sending : t.submit}
         </button>
         <p className="text-center text-[12px] text-stone-500">{t.noAdvance}</p>

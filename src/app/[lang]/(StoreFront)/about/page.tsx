@@ -83,13 +83,13 @@ export default function AboutPage() {
           before you buy.
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Link href="/shop" className="inline-flex h-11 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white">
+          <Link href="/shop" className="inline-flex h-11 items-center rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white">
             Find a perfume
           </Link>
-          <Link href="/stores" className="inline-flex h-11 items-center rounded-full border border-stone-300 px-5 text-sm font-semibold text-stone-800">
+          <Link href="/stores" className="inline-flex h-11 items-center rounded-lg border border-stone-300 px-5 text-sm font-semibold text-stone-800">
             Visit the showroom
           </Link>
-          <Link href="/contact" className="inline-flex h-11 items-center rounded-full border border-stone-300 px-5 text-sm font-semibold text-stone-800">
+          <Link href="/contact" className="inline-flex h-11 items-center rounded-lg border border-stone-300 px-5 text-sm font-semibold text-stone-800">
             Contact us
           </Link>
         </div>

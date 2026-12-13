@@ -64,7 +64,7 @@ export default function WishlistPage() {
           <button
             type="button"
             onClick={clearWishlist}
-            className="min-h-0! inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-stone-300 px-3 text-[13px] font-semibold text-stone-700 hover:border-red-300 hover:text-red-700"
+            className="min-h-0! inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-stone-300 px-3 text-[13px] font-semibold text-stone-700 hover:border-red-300 hover:text-red-700"
           >
             <Trash2 className="h-3.5 w-3.5" /> {w.clearAll}
           </button>
@@ -83,7 +83,7 @@ export default function WishlistPage() {
             </p>
             <Link
               href="/shop"
-              className="mt-4 inline-flex h-10 items-center rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white"
+              className="mt-4 inline-flex h-10 items-center rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white"
             >
               {w.find}
             </Link>
@@ -132,7 +132,7 @@ export default function WishlistPage() {
                       <button
                         type="button"
                         onClick={() => removeFromWishlist(i.product.id)}
-                        className="min-h-0! h-9 shrink-0 rounded-full border border-stone-300 px-3 text-[13px] font-semibold text-stone-700"
+                        className="min-h-0! h-9 shrink-0 rounded-lg border border-stone-300 px-3 text-[13px] font-semibold text-stone-700"
                       >
                         {w.remove}
                       </button>

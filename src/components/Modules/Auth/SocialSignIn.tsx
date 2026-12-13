@@ -106,7 +106,7 @@ export default function SocialSignIn({ dividerText }: { dividerText?: string }) 
               {isAndroid(ua) && (
                 <a
                   href={chromeIntent()}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-amber-900 px-3.5 py-2 text-xs font-semibold text-white"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-900 px-3.5 py-2 text-xs font-semibold text-white"
                 >
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden /> {a.openInChrome}
                 </a>
@@ -114,7 +114,7 @@ export default function SocialSignIn({ dividerText }: { dividerText?: string }) 
               <button
                 type="button"
                 onClick={copyLink}
-                className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-amber-900 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-amber-900 cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5" aria-hidden /> {a.copyLink}
               </button>

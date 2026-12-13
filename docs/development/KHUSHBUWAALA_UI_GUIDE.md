@@ -22,14 +22,16 @@ Change the look in **one place** (theme values in `src/app/globals.css`, or a sh
 `green-*` is mapped to emerald and `stone-*`/`neutral-*` to gray in the theme, so old classes still look right. Write `emerald` and `gray` in new code. No new blue, purple or pink decoration (status colours and other companies' logos are the exception).
 
 ## Corners
+Balanced, not bubbly. The owner saw 16px cards and pill-shaped buttons and said more rounding does not look good (2026-12-13).
+
 | Size | Class | For |
 | --- | --- | --- |
-| 8px | `rounded-md` | small tags, tiny controls |
-| 12px | `rounded-xl` | buttons, fields, chips with text, small boxes |
-| 16px | `rounded-2xl` | cards, photos, panels, pop-ups |
-| full | `rounded-full` | pills, round icon buttons, counters |
+| 6px | `rounded-md` | small tags, tiny controls |
+| 8px | `rounded-xl` / `rounded-lg` | buttons, fields, filter and choice chips, small boxes |
+| 12px | `rounded-2xl` | cards, photos, panels, pop-ups |
+| circle | `rounded-full` | only true circles: round icon buttons, count bubbles, dots, switches, progress bars |
 
-Square only: full-width header, announcement bar, bottom bar, and pictures that touch the screen edge (hero banner on phones). No `rounded-[..px]`.
+No pill-shaped buttons, chips or fields. Do not raise these sizes. Square only: full-width header, announcement bar, bottom bar, and pictures that touch the screen edge. No `rounded-[..px]`.
 
 ## Buttons
 - Use `Button` from `ui/button`. Variants: default (main), `buy`, `outline` / `secondary` (second choice), `ghost` / `link` (quiet).
@@ -38,7 +40,7 @@ Square only: full-width header, announcement bar, bottom bar, and pictures that 
 - Labels: sentence or title case, no letter spacing, weight `semibold` or `bold` (never extrabold/black).
 
 ## Fields
-`ui/input`, `ui/textarea`, `ui/select`: 12px corners, 16px text on phones (stops iPhone zoom), one thin green focus line (set globally).
+`ui/input`, `ui/textarea`, `ui/select`: 8px corners, 16px text on phones (stops iPhone zoom), one thin green focus line (set globally).
 
 ## Text sizes (phone → computer)
 Page title 24 → 30 · task page title (cart, checkout, tracking, thank-you) 20 → 24 · home section title 20 → 28 (use `SectionTitle`) · heading inside a page 18 → 20 · body 14 (15–16 for long reading, use `.kw-prose`) · small print 12 · nothing under 11.
