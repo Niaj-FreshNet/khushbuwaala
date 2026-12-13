@@ -52,11 +52,12 @@ export default function Breadcrumbs({ items, className }: BreadcrumbsProps) {
           className
         )}
       >
-        {/* ✅ min-w-0 allows truncation inside flex */}
+        {/* Always one line. On phones the text shrinks with the screen (10–12px) and "Home" is just the
+            house icon, so even the longest trail fits; only then would the page name be cut. */}
         <ol
           className={cn(
-            "flex flex-wrap items-center gap-x-2 gap-y-1",
-            "text-sm text-gray-600",
+            "flex flex-nowrap items-center gap-x-0.5 sm:gap-x-2 whitespace-nowrap",
+            "text-[length:clamp(10px,3.2vw,12px)] sm:text-sm text-gray-600",
             "min-w-0"
           )}
           itemScope
@@ -71,10 +72,9 @@ export default function Breadcrumbs({ items, className }: BreadcrumbsProps) {
               <li
                 key={`${item.href}-${index}`}
                 className={cn(
-                  // ✅ allow shrinking
-                  "flex items-center min-w-0",
-                  // ✅ last item should take remaining space and truncate
-                  isLast && "flex-1"
+                  "flex items-center gap-0.5 sm:gap-0",
+                  // only the current page may give up space
+                  isLast ? "min-w-0 flex-1" : "shrink-0"
                 )}
                 itemProp="itemListElement"
                 itemScope
@@ -85,16 +85,16 @@ export default function Breadcrumbs({ items, className }: BreadcrumbsProps) {
                 {isFirst ? (
                   <Link
                     href={item.href}
-                    className="inline-flex items-center gap-1 hover:text-pink-600 transition-colors"
+                    className="inline-flex items-center gap-1 py-1 hover:text-pink-600 transition-colors"
                     itemProp="item"
                   >
-                    <Home className="h-4 w-4 flex-shrink-0" />
-                    <span itemProp="name" className="font-medium">
+                    <Home className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                    <span itemProp="name" className="sr-only font-medium sm:not-sr-only">
                       {item.name}
                     </span>
                   </Link>
                 ) : isCurrent ? (
-                  // ✅ Current page: MUST truncate on mobile
+                  // current page: cut with "…" only if it still cannot fit
                   <span
                     className={cn(
                       "font-medium text-gray-900",
@@ -109,11 +109,7 @@ export default function Breadcrumbs({ items, className }: BreadcrumbsProps) {
                 ) : (
                   <Link
                     href={item.href}
-                    className={cn(
-                      "hover:text-pink-600 transition-colors",
-                      // ✅ non-current items: truncate a bit on small screens
-                      "min-w-0 max-w-[180px] sm:max-w-none truncate"
-                    )}
+                    className="hover:text-pink-600 transition-colors"
                     itemProp="item"
                     title={item.name}
                   >
@@ -123,7 +119,7 @@ export default function Breadcrumbs({ items, className }: BreadcrumbsProps) {
 
                 {/* Separator */}
                 {!isLast && (
-                  <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                  <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4 text-gray-400 shrink-0" />
                 )}
               </li>
             );
