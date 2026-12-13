@@ -15,6 +15,6 @@ export const siteConfig = {
   themeColor: "#ffffff",
   // Link-preview picture (Facebook, WhatsApp, X). These files exist in /public; the old
   // og-image.jpg / twitter-image.jpg paths were 404s.
-  ogImage: "/hero1desktop11.webp",
-  twitterImage: "/hero1desktop11.webp",
+  ogImage: "/banners/share.jpg",
+  twitterImage: "/banners/share.jpg",
 }

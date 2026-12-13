@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Props["params"] }):
       description: t.kw.metaDescription,
       url: absoluteUrl("/ai", locale),
       ...ogLocale(locale),
-      images: [{ url: "/hero1desktop11.webp", alt: t.home.ogAlt }],
+      images: [{ url: "/banners/share.jpg", width: 1200, height: 630, alt: t.home.ogAlt }],
     },
     robots: live ? { index: true, follow: true } : { index: false, follow: false },
   }

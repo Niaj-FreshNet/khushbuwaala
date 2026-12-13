@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: t.home.ogDescription,
       url: absoluteUrl("/", locale),
       ...ogLocale(locale),
-      images: [{ url: "/hero1desktop11.webp", alt: t.home.ogAlt }],
+      images: [{ url: "/banners/share.jpg", width: 1200, height: 630, alt: t.home.ogAlt }],
     },
   }
 }

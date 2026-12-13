@@ -741,3 +741,4 @@ Checked in a browser simulation (360 and 1280 wide, English and Bangla). Not che
 - The pictures carry no text. Title, short line and button are written by the shop over the picture, in English and Bangla (`title`, `titleBn`, `text`, `textBn`, `buttonTextBn`, `textColor` on a banner; edited in admin → Home page content → Banners). A banner without a title works as before.
 - Slides change every 6 seconds. Banners 2 and 3 are fetched one second after the page has loaded, so no slide is empty.
 - Checked in a browser simulation (360, 390, 768, 1440, 1920 wide; English and Bangla). Not checked: a real phone.
+- The picture shown when a shop link is shared (Facebook, WhatsApp) is `public/banners/share.jpg` (1200 × 630), in the same scene as banner 1.
