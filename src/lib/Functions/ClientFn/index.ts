@@ -35,6 +35,7 @@ export default function mapProductResponseToProduct(
     categoryId: product.categoryId,
     category: product.category,
     published: product.published,
+    salesCount: product.salesCount,
 
     materialIds: product.materialIds || [],
     fragranceIds: product.fragranceIds || [],
