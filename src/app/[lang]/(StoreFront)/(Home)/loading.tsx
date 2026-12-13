@@ -47,9 +47,9 @@ export default function HomeLoading() {
       {/* Shop by Categories: six pictures edge to edge, two per row on phones */}
       <section className={`${WIDTH} mb-8 sm:mb-10 lg:mb-12`}>
         <TitleSkeleton />
-        <div className="grid grid-cols-2 sm:grid-cols-6">
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 sm:gap-3">
           {[...Array(6)].map((_, i) => (
-            <Skeleton key={i} className="h-60 w-full rounded-none border border-white sm:h-56 md:h-60 lg:h-64" />
+            <Skeleton key={i} className="h-60 w-full rounded-2xl sm:h-56 md:h-60 lg:h-64" />
           ))}
         </div>
       </section>

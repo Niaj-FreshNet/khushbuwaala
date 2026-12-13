@@ -248,7 +248,7 @@ export default function OrderInvoiceModal({
               </Button>
               <Button
                 onClick={handleDownloadPDF}
-                className="bg-green-700 hover:bg-green-600 text-white h-8 text-xs shadow-none"
+                className="bg-emerald-700 hover:bg-emerald-800 text-white h-8 text-xs shadow-none"
                 size="sm"
                 disabled={isDownloading}
               >

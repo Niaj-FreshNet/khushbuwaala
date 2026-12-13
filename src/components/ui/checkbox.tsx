@@ -40,7 +40,7 @@ function Checkbox({
 
       {/* ✅ bigger tap target, but MUST NOT block clicks */}
       <span
-        className="absolute -inset-3 rounded-[10px] pointer-events-none"
+        className="absolute -inset-3 rounded-xl pointer-events-none"
         aria-hidden="true"
       />
     </CheckboxPrimitive.Root>

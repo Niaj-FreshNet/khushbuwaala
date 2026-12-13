@@ -1,0 +1,62 @@
+# Khushbuwaala Storefront — UI Guide
+
+Read this before changing anything a customer sees. It is for the shop (this repo), not the admin panel.
+Decided 2026-12-13. Basis: WCAG 2.2 (contrast, target size), Nielsen Norman Group (design tokens, consistency), and the shop's own phone testing.
+
+## The one rule
+Change the look in **one place** (theme values in `src/app/globals.css`, or a shared part in `src/components/ui`), never page by page. If you need something the guide does not cover, add it here first.
+
+## Colour
+| Use | Class | Note |
+| --- | --- | --- |
+| Main action, selected state, links, focus | `emerald-700` (`primary`), hover `emerald-800` | White text on it passes 4.5:1. Never white text on emerald-500/600. |
+| Soft brand background | `emerald-50`, border `emerald-200`, text `emerald-800` | |
+| **Buy Now only** | `<Button variant="buy">` or the same orange-red gradient | Nothing else is red-orange. |
+| WhatsApp only | `bg-whatsapp`, hover `bg-whatsapp-hover` | Darker than WhatsApp's own green so white text is readable. |
+| Call / second contact button | `gray-900` | |
+| Text | `gray-900` headings, `gray-700`/`600` body, `gray-500` small print | Nothing lighter than `gray-500` for text that must be read. |
+| Order status | pending amber, processing blue, shipped purple, delivered emerald, cancelled red | `-50` background, `-700` text. |
+| Errors, sale warnings | red | |
+| Notices | amber `-50` background, `-900` text | |
+
+`green-*` is mapped to emerald and `stone-*`/`neutral-*` to gray in the theme, so old classes still look right. Write `emerald` and `gray` in new code. No new blue, purple or pink decoration (status colours and other companies' logos are the exception).
+
+## Corners
+| Size | Class | For |
+| --- | --- | --- |
+| 8px | `rounded-md` | small tags, tiny controls |
+| 12px | `rounded-xl` | buttons, fields, chips with text, small boxes |
+| 16px | `rounded-2xl` | cards, photos, panels, pop-ups |
+| full | `rounded-full` | pills, round icon buttons, counters |
+
+Square only: full-width header, announcement bar, bottom bar, and pictures that touch the screen edge (hero banner on phones). No `rounded-[..px]`.
+
+## Buttons
+- Use `Button` from `ui/button`. Variants: default (main), `buy`, `outline` / `secondary` (second choice), `ghost` / `link` (quiet).
+- One main button per screen area. Buy Now + Add to Cart is the only pair.
+- Height: main action on a phone at least 44px (`h-11`; checkout-style full width `h-12`, `text-base font-bold`). Small buttons inside a list: at least 32px. Nothing tappable under 24px.
+- Labels: sentence or title case, no letter spacing, weight `semibold` or `bold` (never extrabold/black).
+
+## Fields
+`ui/input`, `ui/textarea`, `ui/select`: 12px corners, 16px text on phones (stops iPhone zoom), one thin green focus line (set globally).
+
+## Text sizes (phone → computer)
+Page title 24 → 30 · task page title (cart, checkout, tracking, thank-you) 20 → 24 · home section title 20 → 28 (use `SectionTitle`) · heading inside a page 18 → 20 · body 14 (15–16 for long reading, use `.kw-prose`) · small print 12 · nothing under 11.
+
+## Layout and depth
+- Full-width sections: `mx-auto w-full max-w-7xl 2xl:max-w-384 3xl:max-w-[1800px] px-3 sm:px-4 lg:px-6 2xl:px-8`. Forms and reading pages stay narrower.
+- Gap between home sections: `mb-8 sm:mb-10 lg:mb-12`.
+- Two shadows: `shadow-sm` (resting), `shadow-lg` (floating: menus, sheets, pop-ups).
+- Gradients use `bg-linear-to-*` with a solid colour underneath; sticky bars are plain white.
+
+## States
+- Loading: a skeleton in the same shape and corners as the real thing.
+- Empty: icon, one line saying why, one button to go on.
+- Error: red text next to the thing that failed, saying what to do.
+- Disabled: faded, not a different colour. Pre-order: the shared `PreOrder` parts.
+
+## Before shipping a screen
+1. Look at it at 360px, 390px and desktop, in English and Bangla (`/bn/...`).
+2. No sideways scrolling; photos' tops are never covered (names are printed there).
+3. New words exist in both `en.ts` and `bn.ts`.
+4. Say whether the check was a real device or a browser simulation.

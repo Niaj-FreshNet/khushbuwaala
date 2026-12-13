@@ -25,7 +25,7 @@ export function CategoryCard({
     <article
       className={cn(
         "group relative overflow-hidden",
-        "rounded-none",
+        "rounded-2xl",
         "shadow-none sm:shadow-sm sm:hover:shadow-lg",
         "transition-all duration-300",
         "bg-black/2 border-0 sm:border border-transparent sm:border-gray-100"
@@ -51,7 +51,7 @@ export function CategoryCard({
           href={CategoryLink}
           className={cn(
             "absolute inset-0 z-10 outline-none",
-            "focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2",
+            "focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2",
             "focus-visible:ring-offset-white"
           )}
           aria-label={fill(t.exploreCategory, { name: CategoryName })}
@@ -112,7 +112,7 @@ export function CategoryCard({
                 className={cn(
                   "inline-flex items-center gap-2",
                   "px-4 h-8.5 rounded-full text-xs font-semibold",
-                  "bg-white text-rose-600",
+                  "bg-white text-emerald-800",
                   "shadow-md border border-white/60",
                   "transition-transform duration-300 hover:scale-105"
                 )}

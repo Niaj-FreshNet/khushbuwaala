@@ -559,7 +559,7 @@ export default function ProductAccordion({
             {/* Left: Rating Badge & Verification Summary */}
             <div className="flex items-center gap-2.5 shrink-0">
               <div className="w-10 h-10 rounded-lg bg-linear-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white shadow-xs shrink-0">
-                <span className="text-base font-black leading-none">
+                <span className="text-base font-bold leading-none">
                   {avgRating > 0 ? avgRating.toFixed(1) : "–"}
                 </span>
               </div>
@@ -647,7 +647,7 @@ export default function ProductAccordion({
                   })}
                 </div>
               </div>
-              <span className="text-xs font-boldpx-2 py-0.5 rounded">
+              <span className="text-xs font-boldpx-2 py-0.5 rounded-md">
                 {(() => {
                   const currentRating = hoverRating || newReview.rating;
                   const config = RATING_CONFIG[currentRating] || RATING_CONFIG[5];
@@ -655,7 +655,7 @@ export default function ProductAccordion({
                   return (
                     <span
                       className={cn(
-                        "text-xs font-bold px-2 py-0.5 rounded border transition-colors",
+                        "text-xs font-bold px-2 py-0.5 rounded-md border transition-colors",
                         config.className
                       )}
                     >
@@ -771,7 +771,7 @@ export default function ProductAccordion({
             <Button
               type="submit"
               disabled={submitting}
-              className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm h-8 px-4 rounded-xl font-medium gap-2"
+              className="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white text-base h-8 px-4 rounded-xl font-medium gap-2"
             >
               {submitting ? (
                 r.submitting
@@ -931,7 +931,7 @@ export default function ProductAccordion({
         <div className="space-y-3 pt-1">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div className="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100 flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-emerald-700 text-white flex items-center justify-center shrink-0">
                 <Banknote className="w-3.5 h-3.5" />
               </div>
               <div>

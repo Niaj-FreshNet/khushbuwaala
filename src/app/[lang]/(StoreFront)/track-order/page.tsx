@@ -192,7 +192,7 @@ function TrackOrderContent() {
                 </div>
                 <Button
                   onClick={onSearch}
-                  className="h-9 sm:h-10 px-5 text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs shrink-0"
+                  className="h-9 sm:h-10 px-5 text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-2xs shrink-0"
                   disabled={!searchQuery.trim() || isFetching}
                 >
                   {isFetching ? k.searching : k.track}
@@ -210,7 +210,7 @@ function TrackOrderContent() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left">
                 <div className="p-2.5 rounded-lg bg-gray-50/80 border border-gray-100 flex items-start gap-2">
-                  <div className="p-1 rounded bg-emerald-100 text-emerald-700 shrink-0 mt-0.5">
+                  <div className="p-1 rounded-md bg-emerald-100 text-emerald-700 shrink-0 mt-0.5">
                     <Hash className="w-3.5 h-3.5" />
                   </div>
                   <div>
@@ -220,7 +220,7 @@ function TrackOrderContent() {
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-gray-50/80 border border-gray-100 flex items-start gap-2">
-                  <div className="p-1 rounded bg-blue-100 text-blue-600 shrink-0 mt-0.5">
+                  <div className="p-1 rounded-md bg-blue-100 text-blue-600 shrink-0 mt-0.5">
                     <Phone className="w-3.5 h-3.5" />
                   </div>
                   <div>
@@ -230,7 +230,7 @@ function TrackOrderContent() {
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-gray-50/80 border border-gray-100 flex items-start gap-2">
-                  <div className="p-1 rounded bg-purple-100 text-purple-600 shrink-0 mt-0.5">
+                  <div className="p-1 rounded-md bg-purple-100 text-purple-600 shrink-0 mt-0.5">
                     <Mail className="w-3.5 h-3.5" />
                   </div>
                   <div>
@@ -397,7 +397,7 @@ function TrackOrderContent() {
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
                         <div>
                           <CardTitle className="text-xs sm:text-sm font-bold text-gray-900">
-                            {k.invoice} <span className="text-emerald-700 font-extrabold">#{selectedOrder.invoice || selectedOrder.id}</span>
+                            {k.invoice} <span className="text-emerald-700 font-bold">#{selectedOrder.invoice || selectedOrder.id}</span>
                           </CardTitle>
                           <p className="text-xs sm:text-xs text-gray-400 mt-0.5">
                             {fill(k.placedOn, { date: selectedOrder.createdAt ? fmtDate(selectedOrder.createdAt, true) : "—" })}

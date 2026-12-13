@@ -310,7 +310,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                             <div className="text-[11px] text-gray-500 font-medium leading-none">
                                 {p.totalPrice}
                             </div>
-                            <div className="text-xl font-extrabold text-gray-900 leading-tight">
+                            <div className="text-xl font-bold text-gray-900 leading-tight">
                                 ৳{totalDiscounted.toLocaleString("en-US")}
                             </div>
                             {totalDiscounted !== totalCurrent && (
@@ -411,7 +411,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                             </div>
 
                             <div className="text-right leading-none">
-                                <div className="text-sm font-extrabold text-gray-900">
+                                <div className="text-sm font-bold text-gray-900">
                                     ৳{totalDiscounted.toLocaleString("en-US")}
                                 </div>
                             </div>

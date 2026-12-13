@@ -233,7 +233,7 @@ export default function FormInput({
                     onChange?.(e);
                   }}
                   className={cn(
-                    'cursor-pointer file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:bg-orange-500 file:text-white hover:file:bg-orange-600',
+                    'cursor-pointer file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:bg-emerald-700 file:text-white hover:file:bg-emerald-800',
                     hasError ? 'border-red-500' : 'border-gray-300',
                     inputClassName
                   )}

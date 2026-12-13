@@ -118,7 +118,7 @@ export default function SignUp() {
                       id="agree"
                       checked={field.value}
                       onCheckedChange={(checked) => field.onChange(checked === true)}
-                      className="mt-px h-5! w-5! min-h-0! shrink-0 rounded border-stone-300 data-[state=checked]:bg-emerald-700 data-[state=checked]:border-emerald-700 data-[state=checked]:text-white cursor-pointer"
+                      className="mt-px h-5! w-5! min-h-0! shrink-0 rounded-md border-stone-300 data-[state=checked]:bg-emerald-700 data-[state=checked]:border-emerald-700 data-[state=checked]:text-white cursor-pointer"
                     />
                   )}
                 />

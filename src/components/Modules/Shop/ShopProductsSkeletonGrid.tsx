@@ -69,22 +69,22 @@ export function ShopProductsSkeletonGrid({
             <div className="space-y-1.5 sm:space-y-2">
               {/* Product Title */}
               <LiveSkeleton delayMs={100 + (i % 6) * 25} speedMs={1450}>
-                <Skeleton className="h-4 sm:h-4.5 w-11/12 rounded" />
+                <Skeleton className="h-4 sm:h-4.5 w-11/12 rounded-md" />
               </LiveSkeleton>
 
               {/* Sub-line / Accords / Category */}
               <LiveSkeleton delayMs={140 + (i % 6) * 25} speedMs={1450}>
-                <Skeleton className="h-3 sm:h-3.5 w-7/12 rounded" />
+                <Skeleton className="h-3 sm:h-3.5 w-7/12 rounded-md" />
               </LiveSkeleton>
             </div>
 
             {/* Pricing Section */}
             <div className="flex items-center justify-between pt-1">
               <LiveSkeleton delayMs={180 + (i % 6) * 20} speedMs={1400}>
-                <Skeleton className="h-5 sm:h-6 w-16 sm:w-20 rounded" />
+                <Skeleton className="h-5 sm:h-6 w-16 sm:w-20 rounded-md" />
               </LiveSkeleton>
               <LiveSkeleton delayMs={210 + (i % 6) * 20} speedMs={1400}>
-                <Skeleton className="h-4 w-10 sm:w-12 rounded" />
+                <Skeleton className="h-4 w-10 sm:w-12 rounded-md" />
               </LiveSkeleton>
             </div>
 

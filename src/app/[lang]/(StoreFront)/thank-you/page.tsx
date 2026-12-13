@@ -340,7 +340,7 @@ export default function ThankYouPage() {
               </p>
             </>
           )}
-          <Button asChild className="mt-6 bg-green-600 hover:bg-green-700 text-white rounded-xl px-6">
+          <Button asChild className="mt-6 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl px-6">
             <Link href="/track-order">{k.trackMine}</Link>
           </Button>
           <Link href="/shop" className="mt-3 text-sm font-semibold text-emerald-700 underline underline-offset-2">
@@ -423,7 +423,7 @@ export default function ThankYouPage() {
                     {p.hasDiscount && (
                       <div className="text-right text-[11px]">
                         <span className="line-through text-gray-400 block">{formatBDT(p.lineOriginal)}</span>
-                        <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-bold">
+                        <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md font-bold">
                           {fill(t.product.save, { n: formatBDT(p.save).slice(1) })}
                         </span>
                       </div>
@@ -449,7 +449,7 @@ export default function ThankYouPage() {
                       {totals.shippingCost === 0 ? t.cart.free : formatBDT(totals.shippingCost)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-sm font-black text-gray-900 pt-1.5 border-t">
+                  <div className="flex justify-between text-sm font-bold text-gray-900 pt-1.5 border-t">
                     <span>{k.totalPaid}</span>
                     <span className="text-green-600">{formatBDT(totals.total)}</span>
                   </div>
@@ -570,7 +570,7 @@ export default function ThankYouPage() {
                 </Button>
                 <Button
                   asChild
-                  className="flex-1 h-11 text-xs sm:text-sm font-semibold bg-green-600 hover:bg-green-700 text-white rounded-xl shadow-sm"
+                  className="flex-1 h-12 text-base font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl shadow-sm"
                 >
                   <Link href="/shop">{k.continueShopping2}</Link>
                 </Button>
@@ -602,7 +602,7 @@ export default function ThankYouPage() {
                       {p.hasDiscount && (
                         <div className="text-right">
                           <span className="text-[11px] line-through text-gray-400 block">{formatBDT(p.lineOriginal)}</span>
-                          <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1 py-0.5 rounded">
+                          <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1 py-0.5 rounded-md">
                             {fill(t.product.save, { n: formatBDT(p.save).slice(1) })}
                           </span>
                         </div>
@@ -637,7 +637,7 @@ export default function ThankYouPage() {
 
                   <div className="flex justify-between items-baseline pt-1">
                     <span className="text-sm font-bold text-gray-900">{t.cart.total}</span>
-                    <span className="text-lg font-black text-green-600">{formatBDT(totals.total)}</span>
+                    <span className="text-lg font-bold text-green-600">{formatBDT(totals.total)}</span>
                   </div>
                 </div>
               </div>

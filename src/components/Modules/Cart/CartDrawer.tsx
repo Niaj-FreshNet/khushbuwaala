@@ -484,7 +484,7 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
                 <Button
                   onClick={onClose}
                   asChild
-                  className="bg-green-600 hover:bg-green-700 text-white rounded-xl font-bold px-5 h-9 text-xs"
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold px-5 h-9 text-xs"
                 >
                   <Link href="/shop">{c.startShopping}</Link>
                 </Button>
@@ -509,7 +509,7 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
                   <span>{c.shipping}</span>
                   <span className="font-semibold text-gray-900">
                     {subtotal >= FREE_SHIPPING_THRESHOLD ? (
-                      <span className="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded text-[11px]">
+                      <span className="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded-md text-[11px]">
                         {c.free}
                       </span>
                     ) : (
@@ -522,7 +522,7 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
                   <span className="text-xs font-bold text-gray-900">
                     {c.estTotal}
                   </span>
-                  <span className="text-base font-black text-gray-900">
+                  <span className="text-base font-bold text-gray-900">
                     {formatBDT(subtotal)}
                   </span>
                 </div>
@@ -533,7 +533,7 @@ export default function CartDrawer({ visible, onClose }: CartDrawerProps) {
                 <Button
                   ref={checkoutBtnRef}
                   onClick={handleCheckout}
-                  className="w-full h-11 text-xs sm:text-sm font-extrabold tracking-wider rounded-xl bg-green-600 hover:bg-green-700 text-white shadow-md shadow-green-600/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full h-12 text-base font-bold rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white shadow-md shadow-green-600/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <span>{c.checkout}</span>
                   <ArrowRight className="h-3.5 w-3.5" />

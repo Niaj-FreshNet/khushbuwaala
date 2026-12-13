@@ -61,7 +61,7 @@ function EmptyCartIllustration() {
       <Button
         asChild
         size="default"
-        className="bg-green-600 hover:bg-green-700 text-white rounded-xl font-bold px-6"
+        className="bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold px-6"
       >
         <Link href="/shop">
           <ShoppingBag className="w-4 h-4 mr-2" />
@@ -550,7 +550,7 @@ export default function CartPage() {
                       <span>{c.estShipping}</span>
                       <span>
                         {isFreeShipping ? (
-                          <span className="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded text-[11px]">
+                          <span className="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded-md text-[11px]">
                             {c.free}
                           </span>
                         ) : (
@@ -563,7 +563,7 @@ export default function CartPage() {
 
                     <div className="flex justify-between items-baseline pt-0.5">
                       <span className="text-sm font-bold text-gray-900">{c.payable}</span>
-                      <span className="text-lg font-black text-gray-900">
+                      <span className="text-lg font-bold text-gray-900">
                         {formatBDT(total)}
                       </span>
                     </div>
@@ -573,7 +573,7 @@ export default function CartPage() {
                   <Button
                     onClick={handleCheckout}
                     disabled={checkoutClicked || isRouting}
-                    className="w-full h-11 text-sm sm:text-base font-extrabold tracking-wider rounded-xl bg-green-600 hover:bg-green-700 text-white shadow-md shadow-green-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full h-12 text-base font-bold rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white shadow-md shadow-green-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {checkoutClicked || isRouting ? (
                       <span className="flex items-center gap-2">

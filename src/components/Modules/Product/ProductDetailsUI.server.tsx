@@ -322,7 +322,7 @@ export default function ProductDetailsUI({
               >
                 {/* Per-variant discount pill badge */}
                 {/* {hasDiscount && (
-                  <div className="absolute -top-2 -right-1.5 bg-emerald-600 text-white text-[11px] sm:text-[11px] font-semibold px-1.5 py-0.2 rounded-full shadow-2xs">
+                  <div className="absolute -top-2 -right-1.5 bg-emerald-700 text-white text-[11px] sm:text-[11px] font-semibold px-1.5 py-0.2 rounded-full shadow-2xs">
                     {vDiscount.type === "percentage"
                       ? `-${Math.round(vDiscount.value)}%`
                       : `-৳${Math.round(vDiscount.value)}`}
@@ -476,7 +476,7 @@ export default function ProductDetailsUI({
         <Button
           type="button"
           onClick={handleWhatsAppOrder}
-          className="flex-1 h-10 sm:h-11 px-2 sm:px-4 bg-[#20b858] hover:bg-[#20ba59] active:bg-[#1da850] text-white font-bold rounded-xl shadow-xs transition-all duration-200 active:scale-[0.98] cursor-pointer"
+          className="flex-1 h-10 sm:h-11 px-2 sm:px-4 bg-whatsapp hover:bg-whatsapp-hover active:bg-whatsapp-hover text-white font-bold rounded-xl shadow-xs transition-all duration-200 active:scale-[0.98] cursor-pointer"
         >
           <div className="flex items-center justify-center gap-1.5 sm:gap-2">
             <MdWhatsapp className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />

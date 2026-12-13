@@ -35,9 +35,9 @@ export default function CartLoading() {
                           <Skeleton className="h-4 w-1/2" />
                           <div className="flex items-center justify-between mt-4">
                             <div className="flex items-center gap-2">
-                              <Skeleton className="h-8 w-8 rounded" />
+                              <Skeleton className="h-8 w-8 rounded-md" />
                               <Skeleton className="h-8 w-12" />
-                              <Skeleton className="h-8 w-8 rounded" />
+                              <Skeleton className="h-8 w-8 rounded-md" />
                             </div>
                             <Skeleton className="h-6 w-20" />
                           </div>
@@ -79,7 +79,7 @@ export default function CartLoading() {
                         </div>
 
                         <div className="col-span-2 flex justify-center gap-2">
-                          <Skeleton className="h-8 w-8 rounded" />
+                          <Skeleton className="h-8 w-8 rounded-md" />
                           <Skeleton className="h-8 w-16" />
                         </div>
 
@@ -152,7 +152,7 @@ export default function CartLoading() {
                 <CardContent>
                   <div className="grid grid-cols-3 gap-2">
                     {[1, 2, 3, 4, 5, 6].map((i) => (
-                      <Skeleton key={i} className="h-10 rounded" />
+                      <Skeleton key={i} className="h-10 rounded-md" />
                     ))}
                   </div>
                 </CardContent>

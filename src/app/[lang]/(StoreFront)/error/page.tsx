@@ -105,7 +105,7 @@ function PaymentReturn() {
 
           <div className="flex flex-col sm:flex-row gap-3 mt-6">
             {(view === "failed" || view === "canceled") && canPayAgain ? (
-              <Button onClick={payAgain} disabled={retrying} className="flex-1 h-11 font-bold bg-green-600 hover:bg-green-700 text-white rounded-xl">
+              <Button onClick={payAgain} disabled={retrying} className="flex-1 h-12 font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl">
                 {retrying ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <RotateCcw className="h-4 w-4 mr-2" />}
                 {k.tryAgain}
               </Button>

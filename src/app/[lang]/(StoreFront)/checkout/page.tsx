@@ -998,7 +998,7 @@ export default function CheckoutPage() {
                       {hasDiscount && (
                         <div className="text-right text-[11px]">
                           <span className="line-through text-gray-400 block">{formatBDT(lineOriginal)}</span>
-                          <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-bold">Save {formatBDT(save)}</span>
+                          <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md font-bold">Save {formatBDT(save)}</span>
                         </div>
                       )}
                     </div>
@@ -1020,7 +1020,7 @@ export default function CheckoutPage() {
                       {isFreeShipping ? <span className="text-emerald-600 font-bold">{t.cart.free}</span> : formatBDT(shippingCost)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-sm font-black text-gray-900 pt-1 border-t">
+                  <div className="flex justify-between text-sm font-bold text-gray-900 pt-1 border-t">
                     <span>{t.cart.payable}</span>
                     <span>{formatBDT(total)}</span>
                   </div>
@@ -1453,7 +1453,7 @@ export default function CheckoutPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={k.viewTerms}
-                    className="inline-flex items-center justify-center rounded p-0.5 text-blue-500 transition-colors bg-blue-100 hover:bg-blue-200 hover:text-blue-600"
+                    className="inline-flex items-center justify-center rounded-md p-0.5 text-blue-500 transition-colors bg-blue-100 hover:bg-blue-200 hover:text-blue-600"
                   >
                     <MdArrowOutward className="h-3.5 w-3.5" />
                   </Link>
@@ -1465,7 +1465,7 @@ export default function CheckoutPage() {
                 <Button
                   onClick={handleSubmit}
                   disabled={submitStep !== "idle" && submitStep !== "error"}
-                  className="w-full h-14 text-xl font-extrabold tracking-wider rounded-xl bg-green-600 hover:bg-green-700 text-white shadow-lg shadow-green-600/20 transition-all hover:scale-[1.005] cursor-pointer"
+                  className="w-full h-12 text-base font-bold rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white shadow-lg shadow-green-600/20 transition-all hover:scale-[1.005] cursor-pointer"
                 >
                   {submitStep !== "idle" && submitStep !== "error" ? (
                     <span className="flex items-center gap-2">
@@ -1507,7 +1507,7 @@ export default function CheckoutPage() {
                         {hasDiscount && (
                           <div className="text-right">
                             <span className="text-[11px] line-through text-gray-400 block">{formatBDT(lineOriginal)}</span>
-                            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1 py-0.5 rounded">
+                            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1 py-0.5 rounded-md">
                               Save {formatBDT(save)}
                             </span>
                           </div>
@@ -1569,7 +1569,7 @@ export default function CheckoutPage() {
                     <span>{k.deliveryFee}</span>
                     <span>
                       {isFreeShipping ? (
-                        <span className="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded text-[11px]">
+                        <span className="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded-md text-[11px]">
                           {k.freeShipping}
                         </span>
                       ) : (
@@ -1586,7 +1586,7 @@ export default function CheckoutPage() {
 
                   <div className="flex justify-between items-baseline pt-1">
                     <span className="text-sm font-bold text-gray-900">{k.totalPayable}</span>
-                    <span className="text-lg font-black text-gray-900">{formatBDT(total)}</span>
+                    <span className="text-lg font-bold text-gray-900">{formatBDT(total)}</span>
                   </div>
 
                   <div className="flex sm:hidden items-center gap-2 pt-2">
@@ -1609,7 +1609,7 @@ export default function CheckoutPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={k.viewTerms}
-                        className="inline-flex items-center justify-center rounded p-0.5 text-blue-500 transition-colors bg-blue-100 hover:bg-blue-200 hover:text-blue-600"
+                        className="inline-flex items-center justify-center rounded-md p-0.5 text-blue-500 transition-colors bg-blue-100 hover:bg-blue-200 hover:text-blue-600"
                       >
                         <MdArrowOutward className="h-3.5 w-3.5" />
                       </Link>
@@ -1627,7 +1627,7 @@ export default function CheckoutPage() {
                   <Button
                     onClick={handleSubmit}
                     disabled={submitStep !== "idle" && submitStep !== "error"}
-                    className="w-full h-12 text-lg sm:text-xl font-extrabold tracking-wider rounded-xl bg-green-600 hover:bg-green-700 text-white shadow-md shadow-green-600/30 transition-all hover:scale-[1.005] cursor-pointer"
+                    className="w-full h-12 text-base font-bold rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white shadow-md shadow-green-600/30 transition-all hover:scale-[1.005] cursor-pointer"
                   >
                     {submitStep !== "idle" && submitStep !== "error" ? (
                       <span className="flex items-center gap-2">
@@ -1659,7 +1659,7 @@ export default function CheckoutPage() {
             <span className="text-[11px] uppercase font-bold text-gray-400 block tracking-wider leading-tight">
               {t.cart.total}
             </span>
-            <span className="text-base font-black text-green-700 leading-none">
+            <span className="text-base font-bold text-green-700 leading-none">
               {formatBDT(total)}
             </span>
           </div>
@@ -1667,7 +1667,7 @@ export default function CheckoutPage() {
           <Button
             onClick={handleSubmit}
             disabled={submitStep !== "idle" && submitStep !== "error"}
-            className="ml-6 flex-1 h-11 text-lg font-extrabold tracking-wider rounded-xl bg-green-600 hover:bg-green-700 text-white shadow-md shadow-green-600/30 cursor-pointer"
+            className="ml-6 flex-1 h-12 text-base font-bold rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white shadow-md shadow-green-600/30 cursor-pointer"
           >
             {submitStep !== "idle" && submitStep !== "error" ? (
               <span className="flex items-center gap-2">

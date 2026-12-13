@@ -145,7 +145,7 @@ export default function InvoicePageClient({ orderId }: { orderId: string }) {
                     <p className="text-sm text-gray-500 mb-6">
                         We could not retrieve the details for this order invoice.
                     </p>
-                    <Button asChild className="bg-green-500 hover:bg-green-600 rounded-xl">
+                    <Button asChild className="bg-emerald-700 hover:bg-emerald-800 rounded-xl">
                         <Link href="/shop">Continue Shopping</Link>
                     </Button>
                 </div>
@@ -200,7 +200,7 @@ export default function InvoicePageClient({ orderId }: { orderId: string }) {
                                 onClick={handleDownloadPDF}
                                 disabled={isDownloading}
                                 size="sm"
-                                className="rounded-md bg-green-700 hover:bg-green-600 text-white text-xs font-bold shadow-sm h-9 px-3 sm:px-4 cursor-pointer"
+                                className="rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm h-9 px-3 sm:px-4 cursor-pointer"
                             >
                                 {isDownloading ? (
                                     <>

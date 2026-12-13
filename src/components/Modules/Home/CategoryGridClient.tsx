@@ -13,7 +13,7 @@ type CategoryItem = {
 // phone meant an empty gap where the categories should be.
 export function CategoryGridClient({ categories, locale }: { categories: CategoryItem[]; locale?: Locale }) {
     return (
-        <div className="grid grid-cols-2 sm:grid-cols-6 gap-0 sm:gap-0 lg:gap-0">
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 sm:gap-3">
             {categories.map((category) => (
                 <div key={category.CategoryName}>
                     <CategoryCard

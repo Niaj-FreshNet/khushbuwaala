@@ -415,7 +415,7 @@ export default function ProfileClient() {
             case "CONFIRMED":
                 return <Badge className="bg-blue-50 text-blue-700 border-blue-200 text-xs px-2 py-0.5">{k.processing}</Badge>;
             case "SHIPPED":
-                return <Badge className="bg-amber-50 text-amber-700 border-amber-200 text-xs px-2 py-0.5">{k.shipped}</Badge>;
+                return <Badge className="bg-purple-50 text-purple-700 border-purple-200 text-xs px-2 py-0.5">{k.shipped}</Badge>;
             case "CANCELED":
                 return <Badge className="bg-rose-50 text-rose-700 border-rose-200 text-xs px-2 py-0.5">{k.canceled}</Badge>;
             default:
@@ -445,7 +445,7 @@ export default function ProfileClient() {
                     <ShoppingBag className="w-7 h-7 text-gray-300 mx-auto" />
                     <p className="text-xs sm:text-sm font-semibold text-gray-700">{emptyTitle}</p>
                     <p className="text-[11px] text-gray-400">{emptyDesc}</p>
-                    <Button asChild size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-xs h-7 px-3">
+                    <Button asChild size="sm" className="bg-emerald-700 hover:bg-emerald-800 text-xs h-7 px-3">
                         <Link href="/shop">{k.browse}</Link>
                     </Button>
                 </div>
@@ -942,7 +942,7 @@ export default function ProfileClient() {
                                         <Button
                                             type="submit"
                                             disabled={updatingProfile}
-                                            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8 px-4 rounded-lg font-medium"
+                                            className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs h-8 px-4 rounded-lg font-medium"
                                         >
                                             {updatingProfile ? k.saving : k.save}
                                         </Button>
@@ -1077,7 +1077,7 @@ export default function ProfileClient() {
                                                 <Button
                                                     type="submit"
                                                     disabled={changingPassword}
-                                                    className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8 px-4 rounded-lg font-medium"
+                                                    className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs h-8 px-4 rounded-lg font-medium"
                                                 >
                                                     {changingPassword ? k.updating : k.updatePassword}
                                                 </Button>

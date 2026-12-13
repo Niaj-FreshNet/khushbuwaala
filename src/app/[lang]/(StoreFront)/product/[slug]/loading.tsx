@@ -8,11 +8,11 @@ export default function ProductPageLoading() {
       <div className="bg-white">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 pt-5 sm:pt-5.5 pb-3 sm:pb-4.5">
           <div className="flex items-center gap-2">
-            <Skeleton className="h-3.5 sm:h-4 w-10 sm:w-12 rounded" />
+            <Skeleton className="h-3.5 sm:h-4 w-10 sm:w-12 rounded-md" />
             <span className="text-gray-300 text-xs">/</span>
-            <Skeleton className="h-3.5 sm:h-4 w-24 sm:w-28 rounded" />
+            <Skeleton className="h-3.5 sm:h-4 w-24 sm:w-28 rounded-md" />
             <span className="text-gray-300 text-xs">/</span>
-            <Skeleton className="h-3.5 sm:h-4 w-32 sm:w-44 rounded" />
+            <Skeleton className="h-3.5 sm:h-4 w-32 sm:w-44 rounded-md" />
           </div>
         </div>
       </div>
@@ -85,7 +85,7 @@ export default function ProductPageLoading() {
                     <div className="p-2 sm:p-2.5 bg-gray-50/90 rounded-xl border border-blue-100/60 flex items-center justify-between">
                       <div className="flex items-baseline gap-2">
                         <Skeleton className="h-6 sm:h-7 w-20 sm:w-24 rounded-md" />
-                        <Skeleton className="h-4 sm:h-5 w-14 sm:w-16 rounded line-through" />
+                        <Skeleton className="h-4 sm:h-5 w-14 sm:w-16 rounded-md line-through" />
                       </div>
                       <Skeleton className="h-5 sm:h-6 w-24 sm:w-28 rounded-lg" />
                     </div>
@@ -93,24 +93,24 @@ export default function ProductPageLoading() {
 
                   {/* Description Preview Box */}
                   <div className="px-2.5 sm:px-4 py-3 bg-white rounded-2xl border border-gray-200 space-y-2">
-                    <Skeleton className="h-3.5 sm:h-4 w-full rounded" />
-                    <Skeleton className="h-3.5 sm:h-4 w-11/12 rounded" />
+                    <Skeleton className="h-3.5 sm:h-4 w-full rounded-md" />
+                    <Skeleton className="h-3.5 sm:h-4 w-11/12 rounded-md" />
                     <div className="flex items-center gap-2">
-                      <Skeleton className="h-3.5 sm:h-4 w-4/5 rounded" />
-                      <Skeleton className="h-4 w-14 rounded" />
+                      <Skeleton className="h-3.5 sm:h-4 w-4/5 rounded-md" />
+                      <Skeleton className="h-4 w-14 rounded-md" />
                     </div>
                   </div>
 
                   {/* Choose Size (Matches grid-cols-4 layout) */}
                   <div className="p-1.5 sm:p-2 bg-white rounded-2xl border-gray-200 space-y-1 sm:space-y-2">
-                    <Skeleton className="h-4 sm:h-5 w-24 rounded" />
+                    <Skeleton className="h-4 sm:h-5 w-24 rounded-md" />
                     <div className="grid grid-cols-4 gap-2 sm:gap-4">
                       {[1, 2, 3, 4].map((item) => (
                         <div
                           key={item}
                           className="h-10 sm:h-12 rounded-xl border border-gray-200 bg-white p-1 flex items-center justify-center"
                         >
-                          <Skeleton className="h-3.5 sm:h-4 w-10 sm:w-12 rounded" />
+                          <Skeleton className="h-3.5 sm:h-4 w-10 sm:w-12 rounded-md" />
                         </div>
                       ))}
                     </div>
@@ -118,15 +118,15 @@ export default function ProductPageLoading() {
 
                   {/* Quantity & Total Price Box */}
                   <div className="px-2 sm:px-3 py-2 bg-white rounded-2xl border border-gray-200 flex items-center justify-between gap-3">
-                    <Skeleton className="h-4 w-16 rounded" />
+                    <Skeleton className="h-4 w-16 rounded-md" />
                     <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden h-8 sm:h-10">
                       <Skeleton className="w-8 sm:w-10 h-full rounded-none" />
                       <Skeleton className="w-10 sm:w-16 h-full rounded-none border-x border-gray-200" />
                       <Skeleton className="w-8 sm:w-10 h-full rounded-none" />
                     </div>
                     <div className="space-y-1 text-right">
-                      <Skeleton className="h-3 w-8 ml-auto rounded" />
-                      <Skeleton className="h-5 sm:h-6 w-16 sm:w-20 rounded" />
+                      <Skeleton className="h-3 w-8 ml-auto rounded-md" />
+                      <Skeleton className="h-5 sm:h-6 w-16 sm:w-20 rounded-md" />
                     </div>
                   </div>
 
@@ -145,8 +145,8 @@ export default function ProductPageLoading() {
                   {/* Share Bar */}
                   <div className="pt-2 sm:pt-2.5 pb-1 flex items-center justify-between gap-2 border-t border-gray-100">
                     <div className="flex items-center gap-1.5">
-                      <Skeleton className="w-3.5 h-3.5 rounded" />
-                      <Skeleton className="h-3.5 w-20 rounded" />
+                      <Skeleton className="w-3.5 h-3.5 rounded-md" />
+                      <Skeleton className="h-3.5 w-20 rounded-md" />
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-2">
                       {[1, 2, 3, 4].map((i) => (
@@ -166,7 +166,7 @@ export default function ProductPageLoading() {
         {/* 3. Product Details Accordion Section */}
         <section className="bg-white relative">
           <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-6 space-y-3">
-            <Skeleton className="h-5 sm:h-6 w-36 rounded" />
+            <Skeleton className="h-5 sm:h-6 w-36 rounded-md" />
 
             {/* Top Navigation Tabs */}
             <div className="p-1 rounded-2xl bg-gray-100/80 flex gap-1.5 border border-gray-200/60 overflow-hidden">
@@ -180,7 +180,7 @@ export default function ProductPageLoading() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <Skeleton className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg" />
-                  <Skeleton className="h-4 w-44 sm:w-56 rounded" />
+                  <Skeleton className="h-4 w-44 sm:w-56 rounded-md" />
                 </div>
                 <Skeleton className="w-6 h-6 rounded-full" />
               </div>
@@ -210,7 +210,7 @@ export default function ProductPageLoading() {
               >
                 <div className="flex items-center gap-2.5">
                   <Skeleton className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg" />
-                  <Skeleton className="h-4 w-36 sm:w-44 rounded" />
+                  <Skeleton className="h-4 w-36 sm:w-44 rounded-md" />
                 </div>
                 <Skeleton className="w-6 h-6 rounded-full" />
               </div>
@@ -224,7 +224,7 @@ export default function ProductPageLoading() {
             <div className="flex items-end justify-between gap-4 mb-3">
               <div className="space-y-1">
                 <Skeleton className="h-6 w-44 rounded-md" />
-                <Skeleton className="h-3.5 w-64 rounded" />
+                <Skeleton className="h-3.5 w-64 rounded-md" />
               </div>
               <Skeleton className="hidden sm:block h-10 w-28 rounded-xl" />
             </div>
@@ -238,11 +238,11 @@ export default function ProductPageLoading() {
                 >
                   <Skeleton className="aspect-square w-full rounded-none" />
                   <div className="p-3 sm:p-4 space-y-2">
-                    <Skeleton className="h-4 w-5/6 rounded" />
-                    <Skeleton className="h-3 w-1/2 rounded" />
+                    <Skeleton className="h-4 w-5/6 rounded-md" />
+                    <Skeleton className="h-3 w-1/2 rounded-md" />
                     <div className="flex items-center justify-between pt-1">
-                      <Skeleton className="h-5 w-16 rounded" />
-                      <Skeleton className="h-4 w-10 rounded" />
+                      <Skeleton className="h-5 w-16 rounded-md" />
+                      <Skeleton className="h-4 w-10 rounded-md" />
                     </div>
                   </div>
                 </div>
@@ -254,9 +254,9 @@ export default function ProductPageLoading() {
         {/* 5. Trust Signals / Help Section */}
         <section className="bg-white">
           <div className="relative max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
-            <div className="bg-linear-to-r from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-200 text-center space-y-3">
-              <Skeleton className="h-5 w-44 mx-auto rounded" />
-              <Skeleton className="h-3.5 w-72 mx-auto rounded" />
+            <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200 text-center space-y-3">
+              <Skeleton className="h-5 w-44 mx-auto rounded-md" />
+              <Skeleton className="h-3.5 w-72 mx-auto rounded-md" />
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
                 <Skeleton className="h-10 w-full sm:w-32 rounded-xl" />
                 <Skeleton className="h-10 w-full sm:w-36 rounded-xl" />

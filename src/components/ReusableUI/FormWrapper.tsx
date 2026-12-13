@@ -81,7 +81,7 @@ export default function FormWrapper<T extends FieldValues = FieldValues>({
               onClick={handleReset}
               disabled={isSubmitting}
               className={cn(
-                'border-orange-400 text-orange-500 hover:bg-orange-50',
+                'border-gray-300 text-gray-700 hover:bg-gray-50',
                 resetButtonClassName
               )}
             >
@@ -93,7 +93,7 @@ export default function FormWrapper<T extends FieldValues = FieldValues>({
             type="submit"
             disabled={isSubmitting}
             className={cn(
-              'bg-orange-500 hover:bg-orange-600 text-white transition-colors duration-200',
+              'bg-emerald-700 hover:bg-emerald-800 text-white transition-colors duration-200',
               isSubmitting && 'opacity-70 cursor-not-allowed',
               submitButtonClassName
             )}

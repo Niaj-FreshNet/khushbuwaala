@@ -127,3 +127,6 @@ The font order is written out in `globals.css`: Inter, Noto Serif Bengali, then 
 - The saved cart lives on the device and may be old, so the cart, drawer and checkout ask `/discover?ids=` again for the current answer. The server decides again when the order is placed.
 - Home rows drop `inStock=1` from saved row queries so pre-orders stay listed (last). The shop's "In stock only" filter still hides them.
 - schema.org says `PreOrder` with `availabilityStarts` or `InStock`, never `OutOfStock`.
+
+## SF-031 — One UI guide (2026-12-13)
+Colours, corners, buttons, type, shadows and states follow `KHUSHBUWAALA_UI_GUIDE.md`. Theme values in `globals.css` enforce most of it (green = emerald, stone/neutral = gray, four corner sizes, two shadows). Home category tiles are now rounded with a small gap.
