@@ -24,7 +24,7 @@ const MAX_TEXT = 800;
 const PAGE = "ai";
 const SIGN_IN = "/login?redirect=/ai";
 
-type Turn = { key: string; question?: ChatMessage; answers: ChatMessage[] };
+type Turn = { question?: ChatMessage; answers: ChatMessage[] };
 
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const iconButton = "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-700 transition-colors hover:bg-gray-100 disabled:opacity-40";
@@ -185,7 +185,7 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
   const turns = useMemo(() => {
     const out: Turn[] = [];
     for (const m of messages) {
-      if (m.role === "USER" || !out.length) out.push({ key: m.id, question: m.role === "USER" ? m : undefined, answers: m.role === "USER" ? [] : [m] });
+      if (m.role === "USER" || !out.length) out.push({ question: m.role === "USER" ? m : undefined, answers: m.role === "USER" ? [] : [m] });
       else out[out.length - 1].answers.push(m);
     }
     return out;
@@ -203,13 +203,15 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
     else if (count) lastTurn.current?.scrollIntoView({ behavior: live ? "smooth" : "auto", block: "start" });
   }, [count, live, stage, aboutProduct]);
 
-  // the arrow back to the latest message shows only when there is something further down
+  // the arrow back to the latest message shows only while older messages are being read; next to the
+  // latest answer it would just cover the cards
   useEffect(() => {
-    if (stage !== "chat" || !end.current) return;
-    const watch = new IntersectionObserver(([e]) => setAtEnd(e.isIntersecting), { root: scroller.current, rootMargin: "0px 0px 96px 0px" });
-    watch.observe(end.current);
+    const latest = aboutProduct ? end.current : lastTurn.current;
+    if (stage !== "chat" || !latest) return;
+    const watch = new IntersectionObserver((seen) => setAtEnd(seen[seen.length - 1].isIntersecting), { root: scroller.current });
+    watch.observe(latest);
     return () => watch.disconnect();
-  }, [stage]);
+  }, [stage, count, aboutProduct]);
 
   const runQuiz = async (a: Answers) => {
     setBusy(true);
@@ -431,7 +433,8 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
                     const last = i === turns.length - 1;
                     return (
                       // the last turn keeps a screen of room while talking, so the question can sit at the top
-                      <div key={turn.key} ref={last ? lastTurn : undefined} className={`scroll-mt-5 space-y-5 ${last && live ? "min-h-[calc(100cqh-3rem)]" : ""}`}>
+                      // (keyed by place: the saved question gets a new id, and the block must not be drawn again)
+                      <div key={i} ref={last ? lastTurn : undefined} className={`scroll-mt-5 space-y-5 ${last && live ? "min-h-[calc(100cqh-3rem)]" : ""}`}>
                         {turn.question && (
                           <div className="flex justify-end">
                             <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl bg-gray-100 px-4 py-2.5 text-[15px] leading-relaxed text-gray-900 sm:text-base">{turn.question.text}</p>
@@ -468,7 +471,7 @@ export default function KhushbuwaaliGuide({ children }: { children?: React.React
 
       {!closed && stage !== "quiz" && (
         <div className="relative shrink-0 bg-white px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4">
-          {stage === "chat" && !atEnd && (
+          {stage === "chat" && turns.length > 0 && !atEnd && (
             <button
               type="button"
               onClick={() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" })}
