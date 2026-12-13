@@ -59,6 +59,15 @@ Page title 24 → 30 · task page title (cart, checkout, tracking, thank-you) 20
 - Two shadows: `shadow-sm` (resting), `shadow-lg` (floating: menus, sheets, pop-ups).
 - Gradients use `bg-linear-to-*` with a solid colour underneath; sticky bars are plain white.
 
+## Home banners
+
+- One calm scene with one real product on the right (below the middle on phones) and empty space on the left for the words. No text inside the picture.
+- Sizes: 2880 × 1020 for computers, 1080 × 1200 for phones. All banners the same size.
+- Words: a short title, one short line, one button. Both languages. No offer or number that is not true today.
+- Title in the `kw-display` face (Marcellus, Bangla serif for Bangla). Banners are the only place it is used.
+- White words on a dark picture, black words on a light one (`textColor`).
+- Three banners at most.
+
 ## States
 - Loading: a skeleton in the same shape and corners as the real thing.
 - Empty: icon, one line saying why, one button to go on.

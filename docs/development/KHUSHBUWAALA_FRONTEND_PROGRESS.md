@@ -734,3 +734,10 @@ Checked in a browser simulation (360 and 1280 wide, English and Bangla). Not che
 - Home page: the AI section and "Start with what you like" were removed, brand story shortened, "see all" moved beside the headings, smaller category tiles (three per row). On a 390 px phone about 6,300 px → 4,150 px.
 - Product page: removed the description preview, share icon row (now one Share button), 360 button, tab row above the details, repeated strength and accord boxes, articles and the help box; similar perfumes 8 → 4; the review form opens on a tap; "at a glance" is four short lines (links kept).
 - Checked in a browser simulation (360, 390, 1280 wide; English and Bangla). Not checked: a real phone.
+
+## New home banners, one delivery time everywhere (2026-12-14)
+- Delivery time is **1–2 days inside Dhaka, 2–3 days outside** on every screen, policy page, order message and in Khushbuwaala AI. Older notes above with other times are out of date.
+- Three new banners in `public/banners` (wide 2880 × 1020, phone 1080 × 1200), built from the shop's own product photos: perfume oils (`/shop`), Arabian attar and oud (`/oriental-attar`), gift sets (`/gifts-and-packages`).
+- The pictures carry no text. Title, short line and button are written by the shop over the picture, in English and Bangla (`title`, `titleBn`, `text`, `textBn`, `buttonTextBn`, `textColor` on a banner; edited in admin → Home page content → Banners). A banner without a title works as before.
+- Slides change every 6 seconds. Banners 2 and 3 are fetched one second after the page has loaded, so no slide is empty.
+- Checked in a browser simulation (360, 390, 768, 1440, 1920 wide; English and Bangla). Not checked: a real phone.

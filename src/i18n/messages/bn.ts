@@ -308,8 +308,8 @@ export const bn: Messages = {
       insideDhaka: "ঢাকার ভেতরে",
       outsideDhaka: "ঢাকার বাইরে",
       fee: "ডেলিভারি চার্জ ৳{n}",
-      etaInside: "আনুমানিক সময়: ২৪–৪৮ ঘণ্টা",
-      etaOutside: "আনুমানিক সময়: ২–৪ কর্মদিবস",
+      etaInside: "১–২ দিন",
+      etaOutside: "২–৩ দিন",
     },
   },
 

@@ -34,7 +34,14 @@ export default async function HomePage({ params }: Props) {
   // Bangla pages show the built-in texts in Bangla; text the owner wrote stays as written.
   const tr = (text: string) => (locale === "bn" ? t.home.known[text] ?? text : text)
   const settings = await getStorefrontSettings()
-  const hero = settings.hero.map((slide) => ({ ...slide, alt: tr(slide.alt), buttonText: slide.buttonText && tr(slide.buttonText) }))
+  const bn = locale === "bn"
+  const hero = settings.hero.map((slide) => ({
+    ...slide,
+    alt: (bn && slide.titleBn) || tr(slide.alt),
+    title: (bn && slide.titleBn) || slide.title,
+    text: (bn && slide.textBn) || slide.text,
+    buttonText: (bn && slide.buttonTextBn) || (slide.buttonText && tr(slide.buttonText)),
+  }))
   const rows = settings.homeRows
     .filter((row) => row.enabled)
     .map((row) => ({ ...row, title: tr(row.title), linkLabel: row.linkLabel ? tr(row.linkLabel) : t.home.seeAll, locale }))

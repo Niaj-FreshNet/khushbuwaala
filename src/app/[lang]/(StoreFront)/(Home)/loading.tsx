@@ -14,10 +14,10 @@ const WIDTH = "mx-auto w-full max-w-7xl 2xl:max-w-384 3xl:max-w-[1800px] px-3 sm
 export default function HomeLoading() {
   return (
     <div className="w-full mx-auto" aria-busy="true" aria-label="Loading the home page">
-      {/* Banner: square on phones, wide and short on computers (see heroBoxShape) */}
+      {/* Banner: nearly square on phones, wide and short on computers (see heroBoxShape) */}
       <section className="w-full overflow-hidden relative mt-1 sm:mt-2 mb-2 sm:mb-4">
         <div className="mx-auto w-full max-w-7xl 2xl:max-w-384 3xl:max-w-[1800px] md:px-4 lg:px-6 2xl:px-8">
-          <Skeleton className="w-full aspect-square md:aspect-[2.9] rounded-none md:rounded-2xl" />
+          <Skeleton className="w-full aspect-[0.9] md:aspect-[2.82] rounded-none md:rounded-2xl" />
         </div>
       </section>
 

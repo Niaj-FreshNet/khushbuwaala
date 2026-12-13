@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Hind_Siliguri, Inter, Noto_Serif_Bengali } from "next/font/google"
+import { Hind_Siliguri, Inter, Marcellus, Noto_Serif_Bengali } from "next/font/google"
 import { notFound } from "next/navigation"
 import Script from "next/script"
 import "../globals.css"
@@ -33,6 +33,14 @@ const hindSiliguri = Hind_Siliguri({
   variable: "--font-hind-siliguri",
   display: "swap",
   preload: false,
+})
+
+// Banner titles only (class kw-display). One weight, one small file.
+const marcellus = Marcellus({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-marcellus",
+  display: "swap",
 })
 
 const GTM_ID = "GTM-KDFMX5QL"
@@ -180,7 +188,7 @@ export default async function RootLayout({
     <html
       lang={HTML_LANG[lang]}
       suppressHydrationWarning
-      className={`${inter.variable} ${notoSerifBengali.variable} ${hindSiliguri.variable}`}
+      className={`${inter.variable} ${notoSerifBengali.variable} ${hindSiliguri.variable} ${marcellus.variable}`}
     >
       <head>
         <link rel="preconnect" href="https://www.googletagmanager.com" crossOrigin="" />

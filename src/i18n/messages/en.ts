@@ -309,8 +309,8 @@ export const en = {
       insideDhaka: "Inside Dhaka",
       outsideDhaka: "Outside Dhaka",
       fee: "৳{n} Delivery Fee",
-      etaInside: "Estimated time: 24–48 Hours",
-      etaOutside: "Estimated time: 2–4 Business Days",
+      etaInside: "1–2 days",
+      etaOutside: "2–3 days",
     },
   },
 

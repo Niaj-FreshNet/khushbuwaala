@@ -16,6 +16,14 @@ export type HeroSlide = {
   /** Empty = no button; the whole banner is the link. */
   buttonText: string;
   link: string;
+  /** Words the shop writes over the picture (empty = the picture carries its own text, or none). */
+  title?: string;
+  titleBn?: string;
+  text?: string;
+  textBn?: string;
+  buttonTextBn?: string;
+  /** Colour of those words: light on a dark picture, dark on a light one. */
+  textColor?: "light" | "dark";
 };
 
 // The banner box takes the shape of the FIRST banner's pictures, so a picture made to the advised
@@ -53,9 +61,57 @@ export type StorefrontSettings = { notices: string[]; hero: HeroSlide[]; homeRow
 export const DEFAULT_STOREFRONT_SETTINGS: StorefrontSettings = {
   notices: ["Free shipping on orders over ৳1000", "Premium Quality, Authentic Products", "Cash on Delivery Available"],
   hero: [
-    { image: "/hero1desktop11.webp", mobileImage: "/hero1mobile11.webp", alt: "Khushbuwaala perfume oils", buttonText: "Shop Now", link: "/shop" },
-    { image: "/hero2desktop22.webp", mobileImage: "/hero2mobile22.webp", alt: "Khushbuwaala attars and oud", buttonText: "Explore Collections", link: "/shop" },
-    { image: "/hero3desktop33.webp", mobileImage: "/hero3mobile33.webp", alt: "Khushbuwaala attars and oud", buttonText: "Best Sellers", link: "/shop?sort=popular" },
+    {
+      image: "/banners/perfume-oils-wide.webp",
+      mobileImage: "/banners/perfume-oils-phone.webp",
+      imageWidth: 2880,
+      imageHeight: 1020,
+      mobileWidth: 1080,
+      mobileHeight: 1200,
+      alt: "Khushbuwaala perfume oils and attar",
+      buttonText: "Shop Now",
+      link: "/shop",
+      title: "Perfume oils and attar",
+      titleBn: "পারফিউম অয়েল ও আতর",
+      text: "Alcohol-free, in sizes from 3 ml.",
+      textBn: "অ্যালকোহলমুক্ত, ৩ মিলি থেকে শুরু।",
+      buttonTextBn: "কেনাকাটা করুন",
+      textColor: "dark",
+    },
+    {
+      image: "/banners/arabian-attar-wide.webp",
+      mobileImage: "/banners/arabian-attar-phone.webp",
+      imageWidth: 2880,
+      imageHeight: 1020,
+      mobileWidth: 1080,
+      mobileHeight: 1200,
+      alt: "Arabian attar and oud from Khushbuwaala",
+      buttonText: "View Collection",
+      link: "/oriental-attar",
+      title: "Arabian attar and oud",
+      titleBn: "আরবীয় আতর ও উদ",
+      text: "Oud, musk, amber and mukhallat blends.",
+      textBn: "উদ, মাস্ক, অ্যাম্বার ও মুখাল্লাতের সংমিশ্রণ।",
+      buttonTextBn: "কালেকশন দেখুন",
+      textColor: "light",
+    },
+    {
+      image: "/banners/gift-sets-wide.webp",
+      mobileImage: "/banners/gift-sets-phone.webp",
+      imageWidth: 2880,
+      imageHeight: 1020,
+      mobileWidth: 1080,
+      mobileHeight: 1200,
+      alt: "Khushbuwaala perfume oil gift box",
+      buttonText: "View Gift Sets",
+      link: "/gifts-and-packages",
+      title: "Perfume gift sets",
+      titleBn: "পারফিউম গিফট সেট",
+      text: "Four perfume oils in one box.",
+      textBn: "এক বক্সে চারটি পারফিউম অয়েল।",
+      buttonTextBn: "গিফট সেট দেখুন",
+      textColor: "light",
+    },
   ],
   homeRows: [
     { title: "Best Sellers", query: "sort=popular&inStock=1", href: "/shop", linkLabel: "See all perfumes", enabled: true },
