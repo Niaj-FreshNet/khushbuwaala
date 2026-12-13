@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import type { ListDiscount, ProductCardProduct } from "@/types/product.types";
-import { activeAutoDiscount, pickStartingVariant } from "@/lib/productPricing";
+import { activeAutoDiscount, pickStartingVariant, sizeSavingPercent } from "@/lib/productPricing";
 import { PreOrderBadge, usePreOrderNote } from "./PreOrder";
 import flyToCart from "../Modules/Product/FlyToCart";
 import { kwPushAddToCart, kwPushBeginCheckout, kwCategoryName } from "@/lib/Analytics/kwEcom";
@@ -126,6 +126,10 @@ export function ProductCard({
     }
     return null;
   }, [activeDiscount]);
+
+  // One small label at most on the picture: a sale or a pre-order comes before the size saving.
+  const sizeSaving =
+    activeDiscount || product.isPreOrder ? null : sizeSavingPercent(product.variants, selectedVariant);
 
   const selectedSizeLabel = useMemo(() => {
     const label = selectedVariant ? variantLabel(selectedVariant) : null;
@@ -327,12 +331,17 @@ export function ProductCard({
           </div>
 
           {/* Pre-order and discount badges */}
-          {(discountPercentLabel || product.isPreOrder) && (
+          {(discountPercentLabel || product.isPreOrder || sizeSaving) && (
             <div className="absolute bottom-2 left-2 z-10 flex flex-col items-start gap-1 pointer-events-none">
               {product.isPreOrder && <PreOrderBadge className="shadow-xs" />}
               {discountPercentLabel && (
                 <span className="px-1.5 py-0.5 rounded-md bg-white text-green-700 text-xs font-bold tracking-tight shadow-xs">
                   {discountPercentLabel}
+                </span>
+              )}
+              {sizeSaving && (
+                <span className="px-1.5 py-0.5 rounded-md bg-white text-green-700 text-[11px] font-bold tracking-tight shadow-xs">
+                  {fill(t.product.sizeSave, { n: sizeSaving })}
                 </span>
               )}
             </div>

@@ -69,3 +69,29 @@ export function activeAutoDiscount(
     null
   );
 }
+
+/**
+ * How much cheaper one ml (or gm) is in this size than in the smallest size of the same product,
+ * in whole percent. It compares real prices on sale now: nothing is marked up or crossed out.
+ * Null for the smallest size itself, for things not sold by volume or weight, and for savings
+ * too small to be worth saying.
+ */
+export function sizeSavingPercent(
+  variants: readonly (Sized & { unit?: string | null; published?: boolean | null })[] | null | undefined,
+  variant: (Sized & { unit?: string | null }) | null | undefined
+): number | null {
+  const unit = String(variant?.unit ?? "").trim().toLowerCase();
+  if (unit !== "ml" && unit !== "gm") return null;
+  const base = sortVariantsBySize(variants).find(
+    (v) => v.published !== false && String(v.unit ?? "").trim().toLowerCase() === unit && Number(v.price) > 0
+  );
+  const size = numericSize(variant);
+  const baseSize = numericSize(base);
+  const price = Number(variant?.price);
+  if (!base || !(price > 0) || !Number.isFinite(size) || !(baseSize > 0) || size <= baseSize) return null;
+  const saving = Math.round((1 - price / size / (Number(base.price) / baseSize)) * 100);
+  return saving >= 5 ? saving : null;
+}
+
+/** Units sold from which a product is called a best seller. */
+export const BEST_SELLER_UNITS = 15;

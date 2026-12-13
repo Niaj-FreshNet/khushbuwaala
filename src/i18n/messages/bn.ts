@@ -181,6 +181,8 @@ export const bn: Messages = {
     layoutDescription: "খুশবুওয়ালার প্রিমিয়াম সুগন্ধি দেখুন।",
     detailsHeading: "পণ্যের বিস্তারিত",
     defaultDescription: "প্রিমিয়াম এই সুগন্ধিতে পান আভিজাত্যের ছোঁয়া।",
+    sizeSave: "{n}% সাশ্রয়",
+    bestSeller: "বেস্ট সেলার",
     readMore: "আরও পড়ুন",
     chooseSize: "সাইজ বেছে নিন",
     quantity: "পরিমাণ",

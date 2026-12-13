@@ -25,6 +25,7 @@ import { fill } from "@/i18n/format";
 import { localizePath } from "@/i18n/config";
 import { siteConfig } from "@/config/site";
 import { nameBnFor } from "@/i18n/product";
+import { BEST_SELLER_UNITS, sizeSavingPercent } from "@/lib/productPricing";
 import { PreOrderLine } from "@/components/ReusableUI/PreOrder";
 import KhushbuwaaliEntry from "@/components/Modules/Khushbuwaali/KhushbuwaaliEntry";
 
@@ -187,6 +188,11 @@ export default function ProductDetailsUI({
 
         {/* Product Name */}
         <div className="space-y-1">
+          {(product.salesCount ?? 0) >= BEST_SELLER_UNITS && (
+            <span className="inline-block rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 text-xs sm:text-sm font-bold text-amber-800">
+              ★ {p.bestSeller}
+            </span>
+          )}
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight tracking-tight">
             {product.name}
           </h1>
@@ -299,6 +305,8 @@ export default function ProductDetailsUI({
           {availableVariants.map((variant) => {
             const label = `${variant.size} ${variant.unit.toLowerCase()}`;
             const isSelected = selectedVariantId ? variant.id === selectedVariantId : selectedSizeLabel === label;
+            // A running sale already says what is off; the size saving is for the normal price.
+            const saving = discount ? null : sizeSavingPercent(product.variants, variant);
 
             return (
               <button
@@ -329,6 +337,11 @@ export default function ProductDetailsUI({
 
                 <div className="text-center">
                   <div className="font-bold text-sm sm:text-sm tracking-tight">{label}</div>
+                  {!discount && (
+                    <div className="mt-0.5 text-[11px] font-bold leading-tight text-emerald-700">
+                      {saving ? fill(p.sizeSave, { n: saving }) : "\u00a0"}
+                    </div>
+                  )}
 
                   {/* <div className="flex items-center justify-center gap-1.5 mt-0.5 flex-wrap">
                     {hasDiscount ? (

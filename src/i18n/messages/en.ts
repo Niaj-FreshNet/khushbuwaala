@@ -182,6 +182,8 @@ export const en = {
     layoutDescription: "Explore our premium products at Khushbuwaala.",
     detailsHeading: "Product Details",
     defaultDescription: "Experience luxury with this premium fragrance.",
+    sizeSave: "Save {n}%",
+    bestSeller: "Best seller",
     readMore: "Read more",
     chooseSize: "Choose Size",
     quantity: "Quantity",

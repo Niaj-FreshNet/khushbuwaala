@@ -68,6 +68,8 @@ export interface IProduct {
     imageUrl: string;
   };
   published: boolean;
+  /** Units sold, kept by the backend. */
+  salesCount?: number;
 
   materialIds: string[];
   fragranceIds: string[];
