@@ -14,35 +14,13 @@ export function switchLanguage(to: Locale, pathname: string) {
 }
 
 /**
- * Header: a small outlined label with the language you can switch TO. The button around it is see-through
+ * Header and side menu: a small outlined label with the language you can switch TO. The button around it is see-through
  * and keeps a finger-sized tap area (phones force buttons to 44px tall, so the label must not be the button).
  */
-export function LanguageSwitch({ className, variant = "label" }: { className?: string; variant?: "label" | "row" }) {
+export function LanguageSwitch({ className }: { className?: string }) {
   const locale = useLocale()
   const pathname = usePlainPathname()
   const to: Locale = locale === "bn" ? "en" : "bn"
-
-  if (variant === "row") {
-    return (
-      <div className={cn("flex items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1", className)} role="group" aria-label="Language / ভাষা">
-        {(["en", "bn"] as const).map((l) => (
-          <button
-            key={l}
-            type="button"
-            onClick={() => l !== locale && switchLanguage(l, pathname)}
-            aria-pressed={l === locale}
-            lang={l}
-            className={cn(
-              "flex-1 h-9 rounded-lg text-sm font-semibold transition-colors",
-              l === locale ? "bg-white text-emerald-800 shadow-xs ring-1 ring-emerald-200" : "text-gray-600 hover:text-emerald-700",
-            )}
-          >
-            {l === "en" ? "English" : "বাংলা"}
-          </button>
-        ))}
-      </div>
-    )
-  }
 
   return (
     <button

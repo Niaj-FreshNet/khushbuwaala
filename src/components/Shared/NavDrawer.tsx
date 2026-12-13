@@ -184,20 +184,21 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
         className="w-[78vw] max-w-[320px] p-0 flex flex-col h-full bg-white"
       >
 
-        {/* Brand Header */}
-        <div className="pt-3 pb-3 px-5 border-b bg-white">
+        {/* Brand Header, with the language switch beside the close button */}
+        <div className="flex items-center justify-between gap-2 pt-3 pb-3 pl-5 pr-14 border-b bg-white">
           <Link href="/" onClick={onClose} className="flex items-center group">
             <div className="relative">
               <Image
                 src="/images/khushbuwaala.webp"
                 alt="Khushbuwaala"
-                className="h-9 w-auto transition-transform duration-300 group-hover:scale-105"
+                className="h-8 w-auto min-[360px]:h-9 transition-transform duration-300 group-hover:scale-105"
                 width={130}
                 height={36}
                 priority
               />
             </div>
           </Link>
+          <LanguageSwitch />
         </div>
 
         {/* 1. Track Order Search Bar (Sticky at Top of Drawer) */}
@@ -350,9 +351,8 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
           </nav>
         </ScrollArea>
 
-        {/* 3. Bottom Section: Language, Account, About, Contact & Messenger */}
+        {/* 3. Bottom Section: Account, About, Contact & Messenger */}
         <div className="p-3 border-t bg-gray-50/90 space-y-0">
-          <LanguageSwitch variant="row" className="mb-2" />
           {/* Account / Login Toggle */}
           {user ? (
             <Button

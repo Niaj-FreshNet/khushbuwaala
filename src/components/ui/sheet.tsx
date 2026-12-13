@@ -52,12 +52,14 @@ function SheetContent({
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
 }) {
-  // Ways to close a drawer besides the button: tap the dimmed area, or drag / flick a side
-  // drawer back the way it came (it follows the finger and closes past a third of its width).
+  // Ways to close a drawer besides the button: tap the dimmed area, or drag / flick the drawer
+  // back the way it came (left and right drawers sideways, a top drawer upwards). The swipe works
+  // on the drawer and on the dimmed area beside it; the drawer follows the finger.
   const closeRef = React.useRef<HTMLButtonElement | null>(null)
   const panelRef = React.useRef<HTMLDivElement | null>(null)
-  const drag = React.useRef<{ x: number; y: number; t: number; active: boolean; dead: boolean; dx: number } | null>(null)
-  const swipeable = side === "left" || side === "right"
+  const drag = React.useRef<{ x: number; y: number; t: number; active: boolean; dead: boolean; moved: number; outside: boolean } | null>(null)
+  const swipeable = side !== "bottom"
+  const vertical = side === "top"
   const close = React.useCallback(() => closeRef.current?.click(), [])
 
   const settle = (el: HTMLElement | null) => {
@@ -68,35 +70,60 @@ function SheetContent({
       el.style.transition = ""
     }, 200)
   }
+  // Is there a list under the finger that still has more to scroll to?
+  const canScrollOn = (from: EventTarget) => {
+    for (let el = from as HTMLElement | null; el && el !== panelRef.current; el = el.parentElement) {
+      if (el.scrollHeight - el.clientHeight - el.scrollTop > 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return true
+    }
+    return false
+  }
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0]
-    drag.current = t ? { x: t.clientX, y: t.clientY, t: Date.now(), active: false, dead: false, dx: 0 } : null
+    const panel = panelRef.current
+    if (!t || !panel || e.touches.length > 1) {
+      drag.current = null
+      return
+    }
+    const outside = !panel.contains(e.target as Node)
+    drag.current = {
+      x: t.clientX,
+      y: t.clientY,
+      t: Date.now(),
+      active: false,
+      // in a top drawer, swiping up over a long list scrolls the list first
+      dead: vertical && !outside && canScrollOn(e.target),
+      moved: 0,
+      outside,
+    }
   }
   const onTouchMove = (e: React.TouchEvent) => {
     const d = drag.current
     const t = e.touches[0]
     const el = panelRef.current
     if (!d || !t || !el || d.dead) return
-    const dx = t.clientX - d.x
-    const dy = t.clientY - d.y
+    const along = vertical ? t.clientY - d.y : t.clientX - d.x
+    const across = vertical ? t.clientX - d.x : t.clientY - d.y
     if (!d.active) {
-      // an up/down move is a scroll: leave it alone for the rest of this touch
-      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { d.dead = true; return }
-      if (Math.abs(dx) < 10) return
+      // a move the other way (a scroll, in a side drawer) is left alone for the rest of this touch
+      if (Math.abs(across) > 10 && Math.abs(across) > Math.abs(along)) { d.dead = true; return }
+      if (Math.abs(along) < 10) return
+      // a top drawer only goes up; a downward move there is scrolling
+      if (vertical && along > 0) { d.dead = true; return }
       d.active = true
     }
-    const shift = side === "right" ? Math.max(0, dx) : Math.min(0, dx)
-    d.dx = shift
+    const shift = side === "right" ? Math.max(0, along) : Math.min(0, along)
+    d.moved = Math.abs(shift)
     el.style.transition = "none"
-    el.style.transform = `translateX(${shift}px)`
+    el.style.transform = vertical ? `translateY(${shift}px)` : `translateX(${shift}px)`
   }
   const onTouchEnd = () => {
     const d = drag.current
     const el = panelRef.current
     drag.current = null
     if (!d || !el || !d.active) return
-    const far = Math.abs(d.dx) > el.offsetWidth / 3
-    const fast = Math.abs(d.dx) > 40 && Date.now() - d.t < 300
+    // The dimmed strip is narrow and a swipe there means nothing else, so a short one is enough.
+    const far = d.moved > (d.outside || vertical ? 60 : el.offsetWidth / 3)
+    const fast = d.moved > 40 && Date.now() - d.t < 300
     if (far || fast) {
       close()
       // let the closing animation take over, then drop the manual offset
@@ -108,11 +135,12 @@ function SheetContent({
       settle(el)
     }
   }
+  const swipe = swipeable ? { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel: onTouchEnd } : {}
 
   return (
     <SheetPortal>
       {/* Some phones did not close the drawer on a tap here, so the tap is handled directly. */}
-      <SheetOverlay onClick={close} />
+      <SheetOverlay onClick={close} className={swipeable ? "touch-none" : undefined} {...swipe} />
       <SheetPrimitive.Content
         ref={panelRef}
         data-slot="sheet-content"
@@ -130,10 +158,7 @@ function SheetContent({
           className
         )}
         {...props}
-        onTouchStart={swipeable ? onTouchStart : undefined}
-        onTouchMove={swipeable ? onTouchMove : undefined}
-        onTouchEnd={swipeable ? onTouchEnd : undefined}
-        onTouchCancel={swipeable ? onTouchEnd : undefined}
+        {...swipe}
       >
         {children}
         {/* used by the flick gesture; works even where a drawer hides the visible button */}
