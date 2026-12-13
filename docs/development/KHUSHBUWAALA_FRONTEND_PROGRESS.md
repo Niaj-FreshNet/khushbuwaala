@@ -716,3 +716,7 @@ How the new backend code was exercised without the database (the live database i
 Done: cards, product page and its bottom bar, quick view, search, scent guide cards, cart, checkout, thank-you, my account, track order, home rows, schema.org.
 Checked locally in the built-in browser (simulated phone 360 px and desktop 1280 px, not a real phone): card (en, bn), product page (bn), quick view, search, cart, checkout, one test order on the local database, and a switch-off product at zero stock (looks normal, InStock). `tsc` and lint pass; `next build` passes.
 Not checked in a browser: track order, my account, the scent guide card, the cart drawer.
+
+## Scent guide live (2026-12-14)
+Open to every customer. `/scent-guide`: answers appear as they are written, tap replies, cards with sizes and add to cart, cart bar with checkout, 5-question quick finder, FAQ with schema.org. Doors: home section, product page card, phone menu, desktop menu, shop with no results, thank-you page. Code: `components/Modules/Khushbuwaali/*`, `lib/scentGuide.ts`; events `scent_guide` with `guide_action` in the dataLayer.
+Checked in the built-in browser (simulated 360 / 390 / 1024 / 1280, English and Bangla) and on the live shop as a guest. Not checked: a real phone, the thank-you card after a real order, the signed-in view.
