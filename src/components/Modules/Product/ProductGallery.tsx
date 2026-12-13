@@ -153,9 +153,9 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
           {images.length > 1 && (
             <div className="absolute bottom-3 right-3 flex items-center gap-2 z-20">
               <button
-                className={`p-2.5 rounded-full backdrop-blur-md transition-all shadow-md ${
+                className={`flex h-11 w-11 items-center justify-center rounded-full backdrop-blur-md transition-all shadow-md ${
                   isRotating
-                    ? "bg-purple-600 text-white"
+                    ? "bg-emerald-700 text-white"
                     : "bg-white/80 text-gray-800 hover:bg-white border border-gray-200"
                 }`}
                 onClick={(e) => {
