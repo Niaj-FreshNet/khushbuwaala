@@ -57,7 +57,9 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
         }
 
         const observer = new IntersectionObserver(
-            ([entry]) => {
+            (entries) => {
+                // A busy phone can hand over several changes at once, oldest first: only the newest is true now
+                const entry = entries[entries.length - 1];
                 // Bar is visible only when main buttons have scrolled above the viewport
                 const isPastMainButtons =
                     !entry.isIntersecting && entry.boundingClientRect.top < 0;

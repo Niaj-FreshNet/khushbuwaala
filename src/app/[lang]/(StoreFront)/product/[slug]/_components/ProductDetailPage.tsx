@@ -1,7 +1,6 @@
 import ProductGallery from "@/components/Modules/Product/ProductGallery";
 import ProductAccordion from "@/components/Modules/Product/ProductAccordion";
 import Breadcrumbs, { BreadcrumbItem } from "@/components/Shared/Breadcrumbs";
-import StickyCartObserver from "@/components/Modules/Product/StickyCartObserver";
 import ProductDetailSection from "@/components/Modules/Product/ProductDetailSection";
 import { ProductSelectionProvider } from "@/context/ProductSelectionContext";
 import { IProduct, IProductResponse } from "@/types/product.types";
@@ -101,8 +100,6 @@ export default function ProductDetailPage({ product, locale }: IProductResponseP
 
     return (
         <>
-            <StickyCartObserver />
-
             {/* Breadcrumbs */}
             <div className="bg-white">
                 <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 pt-1.5 sm:pt-2.5 pb-0.5 sm:pb-1.5">
