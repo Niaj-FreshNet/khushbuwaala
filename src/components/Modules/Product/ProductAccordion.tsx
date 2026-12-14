@@ -69,6 +69,8 @@ const genderLabel = (gender: string | undefined, t: Messages): string => {
   return g.replace(/^./, (c) => c.toUpperCase());
 };
 
+const factRow = "grid grid-cols-[7rem_1fr] gap-3 py-2.5 sm:grid-cols-[10rem_1fr]";
+
 const getInitialBgColor = (name: string) => {
   const colors = [
     "bg-emerald-100 text-emerald-800 border-emerald-200",
@@ -291,9 +293,9 @@ export default function ProductAccordion({
   };
 
   const noteLayers = [
-    { title: p.notes.top, when: p.notes.topWhen, notes: product.perfumeNotes?.top },
-    { title: p.notes.heart, when: p.notes.heartWhen, notes: product.perfumeNotes?.middle },
-    { title: p.notes.base, when: p.notes.baseWhen, notes: product.perfumeNotes?.base },
+    { title: p.notes.top, notes: product.perfumeNotes?.top },
+    { title: p.notes.heart, notes: product.perfumeNotes?.middle },
+    { title: p.notes.base, notes: product.perfumeNotes?.base },
   ]
     .map((l) => ({ ...l, notes: (Array.isArray(l.notes) ? l.notes : []).map((n) => String(n).trim()).filter((n) => n && n.toUpperCase() !== "N/A") }))
     .filter((l) => l.notes.length > 0);
@@ -320,31 +322,30 @@ export default function ProductAccordion({
               fill(p.fallbackDesc, { name: product.name || p.fallbackName })}
           </div>
 
-          {/* Perfume Notes */}
-          {noteLayers.length > 0 && (
-            <div className="rounded-xl p-3 bg-gray-50/80 border border-gray-200/80 text-xs sm:text-sm space-y-1.5">
-              <span className="font-bold text-gray-900 block">{p.fragranceNotes}</span>
+          {/* Notes and facts: one quiet table, the same columns as "Scent at a glance" above */}
+          <div>
+            {noteLayers.length > 0 && (
+              <h3 className="mb-2 text-sm font-semibold text-gray-900">{p.fragranceNotes}</h3>
+            )}
+            <dl className="divide-y divide-gray-100 border-y border-gray-100 text-sm">
               {noteLayers.map((layer) => (
-                <div key={layer.title} className="text-gray-700 flex flex-col sm:flex-row sm:gap-2">
-                  <span className="font-semibold text-gray-900 min-w-[150px]">
-                    {layer.title} <span className="font-normal text-gray-500">({layer.when})</span>
-                  </span>
-                  <span>{layer.notes.join(", ")}</span>
+                <div key={layer.title} className={factRow}>
+                  <dt className="text-gray-500">{layer.title}</dt>
+                  <dd className="text-gray-900">{layer.notes.join(", ")}</dd>
                 </div>
               ))}
-            </div>
-          )}
-
-          <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1.5 text-sm sm:grid-cols-[10rem_1fr]">
-            <dt className="text-gray-500">{p.gender}</dt>
-            <dd className="capitalize text-gray-900">{genderLabel(product.gender, t)}</dd>
-            {product.origin && product.origin.trim().toUpperCase() !== "N/A" && (
-              <>
-                <dt className="text-gray-500">{p.origin}</dt>
-                <dd className="text-gray-900">{product.origin}</dd>
-              </>
-            )}
-          </dl>
+              <div className={factRow}>
+                <dt className="text-gray-500">{p.gender}</dt>
+                <dd className="capitalize text-gray-900">{genderLabel(product.gender, t)}</dd>
+              </div>
+              {product.origin && product.origin.trim().toUpperCase() !== "N/A" && (
+                <div className={factRow}>
+                  <dt className="text-gray-500">{p.origin}</dt>
+                  <dd className="text-gray-900">{product.origin}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
         </div>
       </AccordionItem>
 
