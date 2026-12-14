@@ -742,3 +742,11 @@ Checked in a browser simulation (360 and 1280 wide, English and Bangla). Not che
 - Slides change every 6 seconds. Banners 2 and 3 are fetched one second after the page has loaded, so no slide is empty.
 - Checked in a browser simulation (360, 390, 768, 1440, 1920 wide; English and Bangla). Not checked: a real phone.
 - The picture shown when a shop link is shared (Facebook, WhatsApp) is `public/banners/share.jpg` (1200 × 630), in the same scene as banner 1.
+
+## A slow API no longer turns a real product into "Product Not Found" (2026-12-15)
+- `getProductBySlug` returned null for every failure, so one timeout or 5xx made the product page say "Product Not Found" with noindex, and Next kept that page after the API was back (at least 60 seconds, and until the next visit after that).
+- Now null means only the API's own 404 (unknown or hidden product). Everything else throws: Next goes on serving the last good page and tries again within 30 seconds. With no earlier copy the visitor gets status 500 and `product/[slug]/error.tsx` (Try Again, Browse all perfumes; English and Bangla).
+- Rule: a fetch whose null leads to `notFound()` must throw on temporary failures.
+- If the API accepts a call and never answers, Next's background refresh does not use the 8 second limit, so the last good page can stay up to about 5 minutes before it is refreshed.
+- Checked on a production build with the packages in `package-lock.json` (Next 16.4.3) and a stand-in API: unknown slug, 500, no answer, web server 404, recovery, and `next build` with the API unreachable and not answering. Error page checked in a browser simulation (360, 390, desktop). Not checked: a real phone, live.
+- Known, not changed: product pages are not built ahead at deploy, because `generateStaticParams` gives no slug for Bangla and Next then skips both languages.

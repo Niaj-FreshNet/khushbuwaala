@@ -176,6 +176,8 @@ export const bn: Messages = {
   product: {
     notFoundTitle: "পণ্যটি পাওয়া যায়নি",
     notFoundText: "আপনি যে পণ্যটি খুঁজছেন, সেটি আমাদের কাছে নেই।",
+    loadErrorTitle: "পণ্যটি লোড করা যায়নি",
+    loadErrorText: "এই মুহূর্তে সাড়া পাওয়া যাচ্ছে না। একটু পর আবার চেষ্টা করুন।",
     perfume: "পারফিউম",
     metaTitle: "{name} – বাংলাদেশে {category}-এর দাম",
     metaDescription: "খুশবুওয়ালা থেকে কিনুন {name}, সারা বাংলাদেশে হোম ডেলিভারি।",

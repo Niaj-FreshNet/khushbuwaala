@@ -177,6 +177,8 @@ export const en = {
   product: {
     notFoundTitle: "Product Not Found",
     notFoundText: "The product you are looking for does not exist.",
+    loadErrorTitle: "This product could not be loaded",
+    loadErrorText: "The shop did not answer in time. Please try again in a moment.",
     perfume: "Perfume",
     metaTitle: "{name} – {category} Price in Bangladesh",
     metaDescription: "Buy {name} from Khushbuwaala with delivery across Bangladesh.",
