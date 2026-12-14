@@ -92,7 +92,14 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
   const zoomActive = zoomEnabled && isHovering;
 
   return (
-    <section className="space-y-3" aria-label="Product gallery">
+    // On a computer the photo stays in view while the customer reads. On a short window it is made a
+    // little smaller, so the whole photo and the small pictures stay above the cart bar
+    // (11rem = space above, the small pictures and the cart bar; never under 20rem wide).
+    <section
+      className="space-y-3 lg:mx-auto lg:max-w-[max(20rem,calc((100svh-11rem)*var(--kw-photo-shape)))]"
+      style={{ "--kw-photo-shape": frame } as React.CSSProperties}
+      aria-label="Product gallery"
+    >
       {/* Main Image Container - Exact square matching the product photos */}
       <div className="relative group w-full">
         <div
