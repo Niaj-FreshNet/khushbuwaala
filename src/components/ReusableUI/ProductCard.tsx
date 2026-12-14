@@ -398,7 +398,7 @@ export function ProductCard({
               "flex-1 min-w-0 shrink h-10 min-h-0! px-2 rounded-lg font-bold text-[13px] min-[400px]:text-sm whitespace-nowrap shadow-xs transition-all duration-200 active:scale-[0.98] cursor-pointer",
               isBuyingNow
                 ? "bg-gray-400 cursor-not-allowed text-white"
-                : "bg-red-600 bg-linear-to-r from-orange-600 via-red-600 to-rose-600 hover:from-orange-700 hover:via-red-700 hover:to-rose-700 text-white"
+                : "bg-buy hover:bg-buy-hover text-white"
             )}
             onClick={handleBuyNow}
             disabled={isBuyingNow || isAddingToCart}

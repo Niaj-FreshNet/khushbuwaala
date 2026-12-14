@@ -347,7 +347,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                             aria-busy={busy}
                             onClick={handleBuyNow}
                             className="h-11 px-6 rounded-xl font-bold shadow-xs transition-all duration-200
-                bg-red-600 bg-linear-to-r from-orange-600 via-red-600 to-rose-600 hover:from-orange-700 hover:via-red-700 hover:to-rose-700 text-white
+                bg-buy hover:bg-buy-hover text-white
                 hover:shadow-md active:scale-98 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                         >
                             <span className="flex items-center gap-2 text-sm">
@@ -441,7 +441,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                             disabled={busy}
                             onClick={handleBuyNow}
                             className="h-10 rounded-xl font-bold shadow-xs text-xs transition-all duration-200
-                bg-red-600 bg-linear-to-r from-orange-600 via-red-600 to-rose-600 text-white
+                bg-buy text-white
                 active:scale-95 disabled:opacity-60 cursor-pointer flex items-center justify-center gap-1.5"
                         >
                             {isBuying || isPending ? (

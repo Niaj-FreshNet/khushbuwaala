@@ -19,9 +19,9 @@ The shop must look like a professional shop, not like something made by an AI to
 | --- | --- | --- |
 | Main action, selected state, links, focus | `emerald-700` (`primary`), hover `emerald-800` | White text on it passes 4.5:1. Never white text on emerald-500/600. |
 | Soft brand background | `emerald-50`, border `emerald-200`, text `emerald-800` | |
-| **Buy Now only** | `<Button variant="buy">` or the same orange-red gradient | Nothing else is red-orange. |
-| WhatsApp only | `bg-whatsapp`, hover `bg-whatsapp-hover` | Darker than WhatsApp's own green so white text is readable. |
-| Call / second contact button | `gray-900` | |
+| **Buy Now only** | `<Button variant="buy">` or `bg-buy`, hover `bg-buy-hover` | Plain red like the logo, no gradient (2026-12-15). No other action is solid red. |
+| WhatsApp only | `bg-whatsapp`, hover `bg-whatsapp-hover` | Darker than WhatsApp's own green so white text is readable. On the product page the WhatsApp button is outlined: `border-gray-300 bg-white text-whatsapp`. |
+| Call / second contact button | `border-gray-300 bg-white text-gray-900` | Outlined, so Add to Cart and Buy Now are the two strong buttons. |
 | Text | `gray-900` headings, `gray-700`/`600` body, `gray-500` small print | Nothing lighter than `gray-500` for text that must be read. |
 | Order status | pending amber, processing blue, shipped purple, delivered emerald, cancelled red | `-50` background, `-700` text. |
 | Errors, sale warnings | red | |

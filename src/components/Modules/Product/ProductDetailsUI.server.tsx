@@ -355,7 +355,7 @@ export default function ProductDetailsUI({
             "flex-1 h-12 sm:h-13 text-sm sm:text-base font-bold rounded-xl transition-all duration-300 active:scale-[0.99] sm:hover:scale-[1.01] cursor-pointer",
             isBuyingNow
               ? "bg-gray-400 cursor-not-allowed text-white"
-              : "bg-red-600 bg-linear-to-r from-orange-600 via-red-600 to-rose-600 hover:from-orange-700 hover:via-red-700 hover:to-rose-700 text-white shadow-xs sm:shadow-sm"
+              : "bg-buy hover:bg-buy-hover text-white shadow-xs sm:shadow-sm"
           )}
           onClick={onBuyNow}
           disabled={isAddingToCart || isBuyingNow || isPending}
@@ -374,12 +374,13 @@ export default function ProductDetailsUI({
         </Button>
       </div>
 
-      {/* Quick Order Buttons */}
+      {/* Other ways to order: outlined, so Add to Cart and Buy Now stay the two strong buttons */}
       <div className="flex flex-row gap-2 mt-1.5 mb-2.5 w-full">
         <Button
           type="button"
+          variant="outline"
           onClick={handleWhatsAppOrder}
-          className="flex-1 h-10 sm:h-11 px-2 sm:px-4 bg-whatsapp hover:bg-whatsapp-hover active:bg-whatsapp-hover text-white font-bold rounded-xl shadow-xs transition-all duration-200 active:scale-[0.98] cursor-pointer"
+          className="flex-1 h-10 sm:h-11 px-2 sm:px-4 border-gray-300 bg-white hover:bg-emerald-50 active:bg-emerald-50 text-whatsapp hover:text-whatsapp-hover font-bold rounded-xl shadow-none transition-all duration-200 active:scale-[0.98] cursor-pointer"
         >
           <div className="flex items-center justify-center gap-1.5 sm:gap-2">
             <MdWhatsapp className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
@@ -389,8 +390,9 @@ export default function ProductDetailsUI({
 
         <Button
           type="button"
+          variant="outline"
           onClick={handleCallOrder}
-          className="flex-1 h-10 sm:h-11 px-2 sm:px-4 bg-gray-900 hover:bg-black active:bg-gray-800 text-white font-bold rounded-xl shadow-xs transition-all duration-200 active:scale-[0.98] cursor-pointer"
+          className="flex-1 h-10 sm:h-11 px-2 sm:px-4 border-gray-300 bg-white hover:bg-gray-50 active:bg-gray-100 text-gray-900 hover:text-gray-900 font-bold rounded-xl shadow-none transition-all duration-200 active:scale-[0.98] cursor-pointer"
         >
           <div className="flex items-center justify-center gap-1.5 sm:gap-2">
             <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />

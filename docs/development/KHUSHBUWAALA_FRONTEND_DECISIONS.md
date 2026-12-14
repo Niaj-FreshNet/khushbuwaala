@@ -107,7 +107,7 @@ The Meta Pixel template's "Enhanced Ecommerce dataLayer Integration" and "Use GA
 There is no dark theme. The page declares `color-scheme: only light` (CSS and meta tag) and a white browser bar, so browsers do not darken it or its form fields by themselves. Do not add `prefers-color-scheme` branches or a theme switch without the owner asking.
 
 ## SF-028 — Two action colours (2026-11-24)
-Buy Now is the red gradient (`from-orange-600 via-red-600 to-rose-600`) everywhere; Add to Cart and selected states are brand green (`emerald-700`). No blue, purple or pink gradients on shopping actions. Section headings use one plain style (`SectionTitle`), no moving decorations.
+Buy Now is plain red (`bg-buy`) everywhere (it was an orange-red gradient until 2026-12-15; the owner chose the logo's red, and outlined WhatsApp and Call buttons on the product page); Add to Cart and selected states are brand green (`emerald-700`). No blue, purple or pink gradients on shopping actions. Section headings use one plain style (`SectionTitle`), no moving decorations.
 
 ## SF-029 — Fonts without generated stand-ins (2026-11-24)
 The font order is written out in `globals.css`: Inter, Noto Serif Bengali, then the generated stand-in. The stand-in is the phone's own Arial/Roboto and used to sit in front of the Bengali font, so the Taka sign differed between phones. (`adjustFontFallback: false` was tried first; the production build ignores it.)

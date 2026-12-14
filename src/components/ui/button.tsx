@@ -11,7 +11,7 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-emerald-800",
         /* "Buy Now" only */
-        buy: "bg-red-600 bg-linear-to-r from-orange-600 via-red-600 to-rose-600 text-white hover:from-orange-700 hover:via-red-700 hover:to-rose-700",
+        buy: "bg-buy text-white hover:bg-buy-hover",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
         outline:
