@@ -115,14 +115,16 @@ export default function ProductDetailPage({ product, locale }: IProductResponseP
                     <ViewItemDataLayer product={mappedProduct} categoryName={categoryName} />
                     <TrackVariantChange product={mappedProduct} />
 
-                    {/* Hero Section */}
+                    {/* Photos on the left; name, price, buttons, facts and details on the right.
+                        On a phone it is one column in the same order as before: photos, buy box, facts, details.
+                        On a computer the facts and details sit under the buttons, so the space beside the
+                        photos is used, and the photos stay in view while the customer reads on. */}
                     <section>
-                        {/* ✅ tighter vertical spacing + proper container padding */}
                         <div className="relative max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 xl:gap-8 items-start">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 xl:gap-8">
                                 {/* Product Gallery */}
-                                <div className="w-full order-1 flex justify-center">
-                                    <div className="relative w-full max-w-[520px] lg:max-w-none lg:sticky lg:top-16">
+                                <div className="w-full min-w-0 order-1 flex items-start justify-center">
+                                    <div className="relative w-full max-w-[520px] lg:max-w-none lg:sticky lg:top-[calc(var(--kw-nav-offset,4rem)+1rem)] lg:transition-[top] lg:duration-500 lg:ease-out motion-reduce:transition-none">
                                         <ProductGallery
                                             product={product}
                                             corner={
@@ -136,30 +138,25 @@ export default function ProductDetailPage({ product, locale }: IProductResponseP
                                 </div>
 
                                 {/* Product Details */}
-                                <div className="w-full order-2">
-                                    <div className="lg:sticky lg:top-16">
-                                        <ProductDetailSection product={mappedProduct} />
+                                <div className="w-full min-w-0 order-2">
+                                    <ProductDetailSection product={mappedProduct} />
+
+                                    {/* Product Information: scent at a glance, description, reviews, delivery */}
+                                    <div className="pt-3 sm:pt-4 lg:pt-6 pb-3 sm:pb-4 lg:pb-6">
+                                        <div className="mb-4">
+                                            <ScentProfile profile={profile} name={product.name} locale={locale} />
+                                        </div>
+                                        <div className="flex items-center gap-2 sm:gap-3 mb-1">
+                                            <h2 className="text-lg sm:text-xl font-bold text-gray-900">
+                                                {t.product.detailsHeading}
+                                            </h2>
+                                        </div>
+
+                                        <div id="product-accordion">
+                                            <ProductAccordion product={mappedProduct} />
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* Product Information Section */}
-                    <section className="bg-white relative">
-                        {/* ✅ same container + less padding */}
-                        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-6">
-                            <div className="mb-4">
-                                <ScentProfile profile={profile} name={product.name} locale={locale} />
-                            </div>
-                            <div className="flex items-center gap-2 sm:gap-3 mb-1">
-                                <h2 className="text-lg sm:text-xl font-bold text-gray-900">
-                                    {t.product.detailsHeading}
-                                </h2>
-                            </div>
-
-                            <div id="product-accordion">
-                                <ProductAccordion product={mappedProduct} />
                             </div>
                         </div>
                     </section>
