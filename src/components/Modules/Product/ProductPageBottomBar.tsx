@@ -63,7 +63,9 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                     !entry.isIntersecting && entry.boundingClientRect.top < 0;
                 setIsVisible(isPastMainButtons);
             },
-            { threshold: 0.1 }
+            // The watched area reaches far below the screen, so the buttons only "leave" it at the top.
+            // Without this, a jump straight past them (a link, a very fast scroll) was never noticed.
+            { threshold: 0.1, rootMargin: "0px 0px 100000px 0px" }
         );
 
         observer.observe(mainActionButtons);
