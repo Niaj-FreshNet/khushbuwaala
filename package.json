@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
+    "prebuild": "node scripts/clear-fetch-cache.js",
     "build": "next build",
     "start": "next start",
     "lint": "eslint src --max-warnings 0",

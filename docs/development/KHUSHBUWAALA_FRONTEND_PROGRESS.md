@@ -749,4 +749,13 @@ Checked in a browser simulation (360 and 1280 wide, English and Bangla). Not che
 - Rule: a fetch whose null leads to `notFound()` must throw on temporary failures.
 - If the API accepts a call and never answers, Next's background refresh does not use the 8 second limit, so the last good page can stay up to about 5 minutes before it is refreshed.
 - Checked on a production build with the packages in `package-lock.json` (Next 16.4.3) and a stand-in API: unknown slug, 500, no answer, web server 404, recovery, and `next build` with the API unreachable and not answering. Error page checked in a browser simulation (360, 390, desktop). Not checked: a real phone, live.
-- Known, not changed: product pages are not built ahead at deploy, because `generateStaticParams` gives no slug for Bangla and Next then skips both languages.
+- Product pages were not built ahead at deploy at that point; fixed the same day, see the next section.
+
+## Product pages are built at deploy again, in both languages (2026-12-15)
+- Since the Bangla pages were added, a build made no product page at all: `generateStaticParams` gave no slug for Bangla, and Next builds neither language when one has an incomplete address.
+- Now a build makes every product page in English and Bangla (135 + 135). Bangla is included because it is the same API answer drawn twice: the build took about 3 seconds longer on this PC, with one product request per product.
+- One page that fails stops the whole build, so `src/lib/productPrebuild.ts` loads every product first (8 at a time, no new batch after 30 seconds; Next's limit is 60) and lists only those that answered. A product left out, or added later, is built on its first visit.
+- The build prints `Product pages built ahead: 135 of 135 products`. A lower number means the API was not well during the build; the shop still works.
+- `npm run build` first clears the API answers saved by an earlier build in the same folder (`scripts/clear-fetch-cache.js`). With old answers there, Next listed a product from the old copy, asked the API again while drawing it, and one 500 stopped the build. Calling `next build` directly skips this.
+- Only API failures are guarded. A product whose data makes the page itself crash now stops the build (the live shop keeps the old version); before, only that page was broken.
+- Checked with the packages in `package-lock.json` (Next 16.4.5) and a stand-in API. Builds: healthy, refusing connections, never answering, list fine but every product hanging, one product hanging, one product 500 with old saved answers. Running site: ready pages served while the API hangs, unknown slug 404 in both languages, a left-out product built on its first visit. Not checked: live.

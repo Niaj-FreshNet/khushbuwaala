@@ -5,7 +5,7 @@ import ProductDetailPage from "./_components/ProductDetailPage";
 import { siteConfig } from "@/config/site";
 import { htmlToText, toSummary } from "@/lib/text";
 import type { IProductResponse } from "@/types/product.types";
-import { apiFetch } from "@/lib/apiFetch";
+import { getPrebuildSlugs } from "@/lib/productPrebuild";
 import { asLocale, type Locale } from "@/i18n/config";
 import { getDict, languageAlternates, ogLocale, absoluteUrl } from "@/i18n/server";
 import { localizeProduct } from "@/i18n/product";
@@ -146,17 +146,9 @@ export default async function ProductPage({ params }: Props) {
 // A price or stock change in the admin shows here within 5 minutes (it used to take up to an hour).
 export const revalidate = 300;
 
-// English product pages are built ahead of time, so a visitor arriving from an ad gets a ready page.
-// Bangla pages and products added later are built on their first visit (then kept like the others).
-export async function generateStaticParams({ params }: { params: { lang?: string } }) {
-  if (params?.lang === "bn") return [];
-  try {
-    const res = await apiFetch(`${process.env.NEXT_PUBLIC_API_URL}/discover/sitemap`, { next: { revalidate: 300 } });
-    if (!res.ok) return [];
-    const body = await res.json();
-    const products: { slug: string }[] = body?.data?.products ?? [];
-    return products.map((p) => ({ slug: p.slug }));
-  } catch {
-    return [];
-  }
+// Product pages are built ahead of time in both languages, so a visitor arriving from an ad gets a
+// ready page. Products added later are built on their first visit (then kept like the others).
+// English and Bangla must get the same list: if one language has no slug, Next builds neither.
+export async function generateStaticParams() {
+  return (await getPrebuildSlugs()).map((slug) => ({ slug }));
 }
