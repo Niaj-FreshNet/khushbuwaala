@@ -273,7 +273,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                     <div className="flex items-center gap-3.5 min-w-0">
                         <div className="w-12 h-12 rounded-xl overflow-hidden border border-gray-200 bg-gray-50 shrink-0">
                             <Image
-                                src={product.primaryImage}
+                                src={product.primaryImage || "/placeholder.png"}
                                 alt={product.name}
                                 width={48}
                                 height={48}
@@ -369,7 +369,7 @@ export default function ProductPageBottomBar({ product }: { product: IProduct })
                         <div className="flex items-center gap-2 min-w-0">
                             <div className="w-10 h-10 rounded-lg overflow-hidden border border-gray-200 bg-gray-50 shrink-0">
                                 <Image
-                                    src={product.primaryImage}
+                                    src={product.primaryImage || "/placeholder.png"}
                                     alt={product.name}
                                     width={40}
                                     height={40}
