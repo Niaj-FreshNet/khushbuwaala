@@ -9,7 +9,7 @@ export function CategoryBanner({ locale = "en" }: { locale?: Locale }) {
     {
       CategoryName: "Natural Attar",
       CategoryImage: "/images/natural-category.jpg",
-      CategoryLink: "/organic-attar",
+      CategoryLink: "/natural-attar",
     },
     {
       CategoryName: "Orientals",
@@ -17,9 +17,9 @@ export function CategoryBanner({ locale = "en" }: { locale?: Locale }) {
       CategoryLink: "/oriental-attar",
     },
     {
-      CategoryName: "Oud Collection",
+      CategoryName: "Oud Attar",
       CategoryImage: "/images/oud-category.jpg",
-      CategoryLink: "/artificial-oud",
+      CategoryLink: "/oud-attar",
     },
     {
       CategoryName: "Perfume Oils",

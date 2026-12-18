@@ -54,6 +54,11 @@ const nextConfig: NextConfig = {
       // Renamed to Khushbuwaala AI (2026-12-14)
       { source: "/scent-guide", destination: "/ai", permanent: true },
       { source: "/bn/scent-guide", destination: "/bn/ai", permanent: true },
+      // Category pages renamed in the category restructure (2026-12-19): no "organic", no "artificial"
+      { source: "/artificial-oud", destination: "/oud-attar", permanent: true },
+      { source: "/bn/artificial-oud", destination: "/bn/oud-attar", permanent: true },
+      { source: "/organic-attar", destination: "/natural-attar", permanent: true },
+      { source: "/bn/organic-attar", destination: "/bn/natural-attar", permanent: true },
     ];
   },
 };

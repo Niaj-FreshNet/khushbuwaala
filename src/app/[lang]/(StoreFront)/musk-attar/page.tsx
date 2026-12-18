@@ -7,9 +7,9 @@ import { asLocale } from "@/i18n/config";
 type Props = { params: Promise<{ lang: string }>; searchParams: ShopSearchParams };
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
-  return shopMetadata(collectionFor("artificial-oud", asLocale((await params).lang)), searchParams);
+  return shopMetadata(collectionFor("musk-attar", asLocale((await params).lang)), searchParams);
 }
 
 export default async function Page({ params, searchParams }: Props) {
-  return <ShopListing config={collectionFor("artificial-oud", asLocale((await params).lang))} searchParams={searchParams} />;
+  return <ShopListing config={collectionFor("musk-attar", asLocale((await params).lang))} searchParams={searchParams} />;
 }

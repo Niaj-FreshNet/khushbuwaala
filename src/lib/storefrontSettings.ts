@@ -116,7 +116,7 @@ export const DEFAULT_STOREFRONT_SETTINGS: StorefrontSettings = {
   homeRows: [
     { title: "Best Sellers", query: "sort=popular&inStock=1", href: "/shop", linkLabel: "See all perfumes", enabled: true },
     { title: "Arabian Attar", query: "category=oriental-attar&inStock=1", href: "/oriental-attar", linkLabel: "All Arabian attar", enabled: true },
-    { title: "Oud Collection", query: "category=artificial-oud&inStock=1", href: "/artificial-oud", linkLabel: "All oud", enabled: true },
+    { title: "Oud Collection", query: "category=oud-attar&inStock=1", href: "/oud-attar", linkLabel: "All oud", enabled: true },
     { title: "Inspired Perfume Oils", query: "category=inspired-perfume-oil&inStock=1", href: "/inspired-perfume-oil", linkLabel: "All inspired oils", enabled: true },
     { title: "New Arrivals", query: "sort=newest&inStock=1", href: "/new-arrivals", linkLabel: "All new arrivals", enabled: true },
   ],

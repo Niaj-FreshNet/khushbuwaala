@@ -106,10 +106,23 @@ const positive = (v: string | string[] | undefined): number | undefined => {
   return first(v) !== "" && Number.isFinite(n) && n >= 0 ? n : undefined;
 };
 
+/**
+ * Category ids before the 2026-12-19 restructure (KHUSHBUWAALA_CATEGORY_PLAN.md) and what they are
+ * now, so old links and home page rows saved with an old id still find their products.
+ */
+export const OLD_CATEGORY_IDS: Record<string, string> = {
+  "artificial-oud": "oud-attar",
+  "natural-attar-oil": "natural-attar",
+  "organic-attar": "natural-attar",
+  "perfume-oil-bottles": "accessories",
+  "inspired-perfume": "inspired-perfume-oil",
+};
+
 /** Read the shop state from the address. Old links (?search=, ?specification=) still work. */
 export function parseShopState(params: RawParams): ShopState {
   const state = { q: (first(params.q) || first(params.search)).trim().slice(0, 80) } as ShopState;
   for (const group of FACET_GROUPS) state[group] = csv(params[group]);
+  state.category = Array.from(new Set(state.category.map((c) => OLD_CATEGORY_IDS[c] ?? c)));
   const oldGender = first(params.specification).toLowerCase();
   if (!state.gender.length && (oldGender === "male" || oldGender === "female")) {
     state.gender = [oldGender === "male" ? "men" : "women"];

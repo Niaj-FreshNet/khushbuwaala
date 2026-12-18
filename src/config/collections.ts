@@ -1,6 +1,7 @@
 // Every shop / collection page in one place: address, wording and which products it shows.
+// One category per product, by what kind of product it is (KHUSHBUWAALA_CATEGORY_PLAN.md, 2026-12-19).
 // `locked.category` uses the category's name in lowercase with dashes (the admin's
-// "ARTIFICIAL OUD" is "artificial-oud"). A page whose category has no products shows a friendly
+// "OUD ATTAR" is "oud-attar"). A page whose category has no products shows a friendly
 // note instead of an empty grid and is kept out of search engines until products are added.
 import type { ShopListingConfig } from "@/components/Modules/Shop/ShopListing";
 import type { Locale } from "@/i18n/config";
@@ -28,31 +29,59 @@ export const collections = {
   },
   "oriental-attar": {
     basePath: "/oriental-attar",
-    heading: "Oriental & Arabian attar",
+    heading: "Arabian & oriental attar",
     intro:
-      "Musk, amber, bakhoor and mukhallat blends in the Arabian tradition: warm, rich and made to be noticed.",
-    title: "Oriental & Arabian Attar",
+      "Mukhallat, amber and bakhoor-style blends in the Arabian and Indian tradition: warm, rich and made to be noticed.",
+    title: "Arabian & Oriental Attar",
     description:
-      "Arabian-style attars: musk, amber, bakhoor and mukhallat blends. Alcohol-free and long-lasting, from Khushbuwaala.",
+      "Arabian and oriental attars: mukhallat, amber and bakhoor-style blends. Alcohol-free and long-lasting, from Khushbuwaala.",
     locked: { category: ["oriental-attar"] },
   },
-  "artificial-oud": {
-    basePath: "/artificial-oud",
-    heading: "Oud collection",
+  "floral-attar": {
+    basePath: "/floral-attar",
+    heading: "Floral attar",
+    intro: "Single-flower attars: kathgolap, hasna hena, bokul, rose, lotus and more. Alcohol-free and soft on the skin.",
+    title: "Floral Attar: Kathgolap, Hasna Hena, Rose",
+    description:
+      "Floral attars of kathgolap, hasna hena, bokul, rose and lotus. Alcohol-free flower oils in small sizes, with delivery across Bangladesh from Khushbuwaala.",
+    locked: { category: ["floral-attar"] },
+  },
+  "musk-attar": {
+    basePath: "/musk-attar",
+    heading: "Musk attar",
+    intro: "Clean white musks, kasturi grades and musk blends with rose or amber. Soft, close and long-lasting.",
+    title: "Musk Attar & Kasturi",
+    description:
+      "Musk attars: Musk Tahara, white musk, kasturi grades and musk blends. Alcohol-free and long-lasting, from Khushbuwaala.",
+    locked: { category: ["musk-attar"] },
+  },
+  "oud-attar": {
+    basePath: "/oud-attar",
+    heading: "Oud attar",
     intro:
       "Blended oud oils for people who love that deep, woody, slightly smoky character without the price of pure agarwood.",
-    title: "Oud Oil Collection",
+    title: "Oud Attar Collection",
     description:
-      "Blended oud oils with deep, woody, smoky character. Compare strength and longevity and pick your size at Khushbuwaala.",
-    locked: { category: ["artificial-oud"] },
+      "Blended oud attars with deep, woody, smoky character. Compare strength and longevity and pick your size at Khushbuwaala.",
+    // "artificial-oud" was this category's id before 2026-12-19
+    locked: { category: ["oud-attar", "artificial-oud"] },
   },
-  "organic-attar": {
-    basePath: "/organic-attar",
+  "natural-attar": {
+    basePath: "/natural-attar",
     heading: "Natural attar",
-    intro: "Traditional attars such as ruh khus, distilled from natural materials. Earthy, calm and close to the skin.",
+    intro: "Traditional attars such as ruh khus, distilled from natural materials only. Earthy, calm and close to the skin.",
     title: "Natural Attar Oils",
-    description: "Traditional natural attars such as ruh khus. Earthy, calm scents in several sizes from Khushbuwaala.",
-    locked: { category: ["natural-attar-oil"] },
+    description: "Traditional natural attars such as ruh khus, distilled from natural materials. Several sizes from Khushbuwaala.",
+    // "natural-attar-oil" was this category's id before 2026-12-19
+    locked: { category: ["natural-attar", "natural-attar-oil"] },
+  },
+  "brand-attar": {
+    basePath: "/brand-attar",
+    heading: "Brand attar",
+    intro: "Attars and perfume oils in their maker's own sealed bottle, from houses such as Al Haramain, Ajmal and Swiss Arabian.",
+    title: "Brand Attar & Perfume Oils",
+    description: "Original brand attars and perfume oils in the maker's sealed bottle, available from Khushbuwaala with delivery across Bangladesh.",
+    locked: { category: ["brand-attar"] },
   },
   "brand-perfumes": {
     basePath: "/brand-perfumes",
@@ -60,7 +89,23 @@ export const collections = {
     intro: "Spray perfumes from established fragrance houses, for when you want the original bottle.",
     title: "Brand Perfumes",
     description: "Spray perfumes from established fragrance houses, available from Khushbuwaala with delivery across Bangladesh.",
-    locked: { category: ["brand-perfumes"] },
+    locked: { category: ["arabian-perfumes", "designer-perfumes", "niche-perfumes", "brand-perfumes"] },
+  },
+  "arabian-perfumes": {
+    basePath: "/arabian-perfumes",
+    heading: "Arabian perfumes",
+    intro: "Spray perfumes from Middle East houses such as Lattafa, Armaf, Rasasi, Khadlaj and Ahmed Al Maghribi.",
+    title: "Arabian Perfumes",
+    description: "Arabian spray perfumes from Lattafa, Armaf, Rasasi, Khadlaj and more, available from Khushbuwaala with delivery across Bangladesh.",
+    locked: { category: ["arabian-perfumes"] },
+  },
+  "designer-perfumes": {
+    basePath: "/designer-perfumes",
+    heading: "Designer perfumes",
+    intro: "Spray perfumes from the big fashion and fragrance houses.",
+    title: "Designer Perfumes",
+    description: "Designer spray perfumes available from Khushbuwaala with delivery across Bangladesh.",
+    locked: { category: ["designer-perfumes"] },
   },
   "niche-perfumes": {
     basePath: "/niche-perfumes",
@@ -83,10 +128,11 @@ export const collections = {
   accessories: {
     basePath: "/accessories",
     heading: "Accessories",
-    intro: "Bottles and other fragrance accessories.",
+    intro: "Empty attar bottles, roll-ons and other fragrance accessories.",
     title: "Perfume Accessories",
     description: "Fragrance accessories from Khushbuwaala.",
-    locked: { category: ["accessories"] },
+    // "perfume-oil-bottles" was this category's id before 2026-12-19
+    locked: { category: ["accessories", "perfume-oil-bottles"] },
   },
   "womens-perfume": {
     basePath: "/womens-perfume",

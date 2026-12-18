@@ -17,7 +17,7 @@ import { absoluteUrl, fill, getDict, languageAlternates, ogLocale } from "@/i18n
 export type ShopSearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export type ShopListingConfig = {
-  /** Address of the page, e.g. "/shop" or "/artificial-oud" */
+  /** Address of the page, e.g. "/shop" or "/oud-attar" */
   basePath: string;
   /** Page heading (the only h1) */
   heading: string;

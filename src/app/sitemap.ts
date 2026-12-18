@@ -75,8 +75,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const collectionPages: MetadataRoute.Sitemap = Object.values(collections)
     .filter((c) => {
-      const category = "locked" in c && c.locked && "category" in c.locked ? c.locked.category?.[0] : undefined;
-      return !category || !liveCategories || liveCategories.has(category);
+      const categories: readonly string[] = "locked" in c && c.locked && "category" in c.locked ? c.locked.category ?? [] : [];
+      return !categories.length || !liveCategories || categories.some((id) => liveCategories.has(id));
     })
     .map((c) => ({
       url: `${BASE_URL}${c.basePath}`,

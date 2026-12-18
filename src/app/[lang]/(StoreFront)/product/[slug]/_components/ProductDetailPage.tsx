@@ -28,7 +28,7 @@ const getCategoryInfo = (category: string) => {
             name: "Inspired Perfume Oils",
             href: "/inspired-perfume-oil",
         },
-        artificialOud: { name: "Artificial Oud", href: "/artificial-oud" },
+        artificialOud: { name: "Oud Attar", href: "/oud-attar" },
         orientalCollection: {
             name: "Oriental Collection",
             href: "/oriental-attar",
@@ -36,10 +36,6 @@ const getCategoryInfo = (category: string) => {
         naturalCollection: {
             name: "Natural Attar",
             href: "/natural-attar",
-        },
-        organicAttar: {
-            name: "Organic Attar",
-            href: "/organic-attar",
         },
         forWomen: { name: "For Women", href: "/womens-perfume" },
         giftsAndPackages: {
@@ -56,10 +52,17 @@ const getCategoryInfo = (category: string) => {
 // (`collection` = the shop section whose Bangla heading names it on Bangla pages)
 const CATEGORY_PAGES: Record<string, { name: string; href: string; collection: keyof Messages["collections"] }> = {
     "inspired-perfume-oil": { name: "Inspired Perfume Oils", href: "/inspired-perfume-oil", collection: "inspired-perfume-oil" },
-    "oriental-attar": { name: "Oriental & Arabian Attar", href: "/oriental-attar", collection: "oriental-attar" },
-    "artificial-oud": { name: "Oud Collection", href: "/artificial-oud", collection: "artificial-oud" },
-    "natural-attar-oil": { name: "Natural Attar", href: "/organic-attar", collection: "organic-attar" },
+    "oriental-attar": { name: "Arabian & Oriental Attar", href: "/oriental-attar", collection: "oriental-attar" },
+    "floral-attar": { name: "Floral Attar", href: "/floral-attar", collection: "floral-attar" },
+    "musk-attar": { name: "Musk Attar", href: "/musk-attar", collection: "musk-attar" },
+    "oud-attar": { name: "Oud Attar", href: "/oud-attar", collection: "oud-attar" },
+    "natural-attar": { name: "Natural Attar", href: "/natural-attar", collection: "natural-attar" },
+    "brand-attar": { name: "Brand Attar", href: "/brand-attar", collection: "brand-attar" },
     "brand-perfumes": { name: "Brand Perfumes", href: "/brand-perfumes", collection: "brand-perfumes" },
+    "arabian-perfumes": { name: "Arabian Perfumes", href: "/arabian-perfumes", collection: "arabian-perfumes" },
+    "designer-perfumes": { name: "Designer Perfumes", href: "/designer-perfumes", collection: "designer-perfumes" },
+    "niche-perfumes": { name: "Niche Perfumes", href: "/niche-perfumes", collection: "niche-perfumes" },
+    accessories: { name: "Accessories", href: "/accessories", collection: "accessories" },
     "gifts-and-packages": { name: "Gift Sets & Packages", href: "/gifts-and-packages", collection: "gifts-and-packages" },
 };
 

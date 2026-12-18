@@ -67,13 +67,15 @@ interface NavbarProps {
   guideOpen?: boolean
 }
 
-// Only collections that have products. /niche-perfumes and /accessories still exist for later
-// (they show a friendly note and are hidden from Google); add them back here when stocked.
+// Only collections that have products. /brand-attar, /designer-perfumes, /niche-perfumes and
+// /accessories exist for later (a friendly note, hidden from Google); add them here when stocked.
 const categories = [
   { key: "inspired-perfume-oil", href: "/inspired-perfume-oil" },
   { key: "oriental-attar", href: "/oriental-attar" },
-  { key: "artificial-oud", href: "/artificial-oud" },
-  { key: "organic-attar", href: "/organic-attar" },
+  { key: "floral-attar", href: "/floral-attar" },
+  { key: "musk-attar", href: "/musk-attar" },
+  { key: "oud-attar", href: "/oud-attar" },
+  { key: "natural-attar", href: "/natural-attar" },
   { key: "brand-perfumes", href: "/brand-perfumes" },
   { key: "gifts-and-packages", href: "/gifts-and-packages" },
 ] as const

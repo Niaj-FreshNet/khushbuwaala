@@ -126,16 +126,10 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
       icon: <Star className="h-5 w-5" />,
       children: [
         {
-          key: "natural-attar",
-          label: c["organic-attar"].menu,
-          href: "/organic-attar",
-          description: c["organic-attar"].menuDesc,
-        },
-        {
-          key: "artificial-oud",
-          label: c["artificial-oud"].menu,
-          href: "/artificial-oud",
-          description: c["artificial-oud"].menuDesc,
+          key: "inspired-perfume-oil",
+          label: c["inspired-perfume-oil"].menu,
+          href: "/inspired-perfume-oil",
+          description: c["inspired-perfume-oil"].menuDesc,
         },
         {
           key: "oriental-attar",
@@ -144,10 +138,28 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
           description: c["oriental-attar"].menuDesc,
         },
         {
-          key: "inspired-perfume-oil",
-          label: c["inspired-perfume-oil"].menu,
-          href: "/inspired-perfume-oil",
-          description: c["inspired-perfume-oil"].menuDesc,
+          key: "floral-attar",
+          label: c["floral-attar"].menu,
+          href: "/floral-attar",
+          description: c["floral-attar"].menuDesc,
+        },
+        {
+          key: "musk-attar",
+          label: c["musk-attar"].menu,
+          href: "/musk-attar",
+          description: c["musk-attar"].menuDesc,
+        },
+        {
+          key: "oud-attar",
+          label: c["oud-attar"].menu,
+          href: "/oud-attar",
+          description: c["oud-attar"].menuDesc,
+        },
+        {
+          key: "natural-attar",
+          label: c["natural-attar"].menu,
+          href: "/natural-attar",
+          description: c["natural-attar"].menuDesc,
         },
         {
           key: "brand-perfumes",
@@ -155,7 +167,7 @@ export default function NavDrawer({ open, onClose }: NavDrawerProps) {
           href: "/brand-perfumes",
           description: c["brand-perfumes"].menuDesc,
         },
-        // /niche-perfumes and /accessories are kept out of the menu until they have products
+        // /brand-attar, /designer-perfumes, /niche-perfumes and /accessories stay out of the menu until they have products
       ],
     },
     {
