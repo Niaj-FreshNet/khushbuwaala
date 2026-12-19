@@ -319,9 +319,13 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000, guideOpen
                       {/* Dropdown Container */}
                       <div
                         className={cn(
-                          "absolute inset-x-0 top-full pt-1 opacity-0 translate-y-1 pointer-events-none delay-0 transition-[opacity,transform] duration-150 ease-out z-50",
+                          // Closed: hidden (so its links are not in the Tab order) after a 200ms grace period,
+                          // so a pointer that slips out for a moment does not lose the menu.
+                          // before: an invisible bridge over the strip between the button and the panel,
+                          // live only while the panel is open, so moving the pointer down keeps it open.
+                          "absolute inset-x-0 top-full pt-1 z-50 invisible opacity-0 translate-y-1 delay-200 transition-[opacity,transform,visibility] duration-150 ease-out before:absolute before:inset-x-0 before:bottom-full before:h-5",
                           !categoriesShut &&
-                            "group-hover:delay-100 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto"
+                            "group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-hover:delay-100 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:delay-0"
                         )}
                       >
                         <DesktopCategoryMenu open={categoriesOpened} onChosen={shutCategories} />
