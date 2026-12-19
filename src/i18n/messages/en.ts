@@ -31,12 +31,23 @@ export const en = {
     homeLink: "Khushbuwaala homepage",
     logoTitle: "Khushbuwaala - Premium Perfumes and Attars",
     defaultNotices: ["Free shipping on orders over ৳1000", "Premium quality, authentic products", "Cash on delivery available"],
-    // the Categories card on computers
-    menuAttars: "Attar & perfume oil",
-    menuPerfumes: "Perfumes & gifts",
-    menuByScent: "Shop by scent",
-    menuAll: "All collections",
-    scentNames: { fresh: "Fresh", floral: "Floral", woody: "Woody", sweet: "Sweet", musky: "Musky", spicy: "Spicy" },
+    // the Categories panel on computers (components/Shared/DesktopCategoryMenu.tsx)
+    mega: {
+      tabs: { attars: "Attar & perfume oil", perfumes: "Perfumes", gifts: "Gift sets", scents: "Shop by scent", notes: "Shop by note" },
+      heads: {
+        attars: "Alcohol-free oils and attars",
+        perfumes: "Spray perfumes in the original bottle",
+        gifts: "Several scents in one box",
+        scents: "How it smells",
+        notes: "What it smells of",
+      },
+      all: "All collections",
+      popularIn: "Popular in {name}",
+      seeAll: "See all",
+      none: "Nothing here right now.",
+      scents: { fresh: "Fresh", citrus: "Citrus", floral: "Floral", fruity: "Fruity", sweet: "Sweet", woody: "Woody", musky: "Musky", spicy: "Spicy" },
+      notes: { oud: "Oud", rose: "Rose", musk: "Musk", amber: "Amber", vanilla: "Vanilla", sandalwood: "Sandalwood", jasmine: "Jasmine", saffron: "Saffron" },
+    },
   },
 
   drawer: {

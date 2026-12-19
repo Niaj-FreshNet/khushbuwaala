@@ -32,11 +32,22 @@ export const bn: Messages = {
     homeLink: "খুশবুওয়ালা হোমপেজ",
     logoTitle: "খুশবুওয়ালা - প্রিমিয়াম আতর ও পারফিউম",
     defaultNotices: ["৳1000-এর বেশি অর্ডারে ফ্রি ডেলিভারি", "প্রিমিয়াম মান, খাঁটি পণ্য", "ক্যাশ অন ডেলিভারি সুবিধা আছে"],
-    menuAttars: "আতর ও পারফিউম অয়েল",
-    menuPerfumes: "পারফিউম ও গিফট",
-    menuByScent: "ঘ্রাণ অনুযায়ী",
-    menuAll: "সব কালেকশন",
-    scentNames: { fresh: "সতেজ", floral: "ফুলেল", woody: "কাঠের ঘ্রাণ", sweet: "মিষ্টি", musky: "মাস্কি", spicy: "মশলাদার" },
+    mega: {
+      tabs: { attars: "আতর ও পারফিউম অয়েল", perfumes: "পারফিউম", gifts: "গিফট সেট", scents: "ঘ্রাণ অনুযায়ী", notes: "নোট অনুযায়ী" },
+      heads: {
+        attars: "অ্যালকোহলমুক্ত অয়েল ও আতর",
+        perfumes: "আসল বোতলে স্প্রে পারফিউম",
+        gifts: "এক বাক্সে কয়েকটি ঘ্রাণ",
+        scents: "ঘ্রাণটা কেমন",
+        notes: "কীসের ঘ্রাণ",
+      },
+      all: "সব কালেকশন",
+      popularIn: "জনপ্রিয়: {name}",
+      seeAll: "সব দেখুন",
+      none: "এখানে এই মুহূর্তে কিছু নেই।",
+      scents: { fresh: "সতেজ", citrus: "সাইট্রাস", floral: "ফুলেল", fruity: "ফলের ঘ্রাণ", sweet: "মিষ্টি", woody: "কাঠের ঘ্রাণ", musky: "মাস্কি", spicy: "মশলাদার" },
+      notes: { oud: "উদ", rose: "গোলাপ", musk: "মাস্ক", amber: "অ্যাম্বার", vanilla: "ভ্যানিলা", sandalwood: "চন্দন", jasmine: "জুঁই", saffron: "জাফরান" },
+    },
   },
 
   drawer: {

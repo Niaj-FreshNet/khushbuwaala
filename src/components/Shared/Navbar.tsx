@@ -71,6 +71,8 @@ interface NavbarProps {
 export function Navbar({ notices: ownerNotices, noticeInterval = 4000, guideOpen = false }: NavbarProps) {
   const t = useT()
   const guideNotice = t.kw.notice
+  // set the first time the desktop Categories menu is pointed at: its panel then loads its data
+  const [categoriesOpened, setCategoriesOpened] = useState(false)
   // an owner who cleared every message wants no bar at all
   const notices = useMemo(() => {
     const own = ownerNotices ?? t.nav.defaultNotices
@@ -203,7 +205,7 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000, guideOpen
               </div>
 
               {/* Desktop (lg+) */}
-              <div className="hidden lg:flex items-center justify-between gap-4 xl:gap-8 h-13 sm:h-14">
+              <div className="relative hidden lg:flex items-center justify-between gap-4 xl:gap-8 h-13 sm:h-14">
                 {/* Left: Logo */}
                 <div className="flex items-center shrink-0">
                   <Link
@@ -254,7 +256,8 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000, guideOpen
                     </li>
 
                     {/* Smooth Hover & Focus-Accessible Dropdown */}
-                    <li className="relative group">
+                    {/* static: the panel spans the whole header row, not just this item */}
+                    <li className="static group" onMouseEnter={() => setCategoriesOpened(true)} onFocus={() => setCategoriesOpened(true)}>
                       <button
                         type="button"
                         className="flex items-center gap-1 px-1.5 xl:px-2.5 2xl:px-3.5 py-1.5 text-xs xl:text-sm font-semibold rounded-lg text-gray-800 hover:text-emerald-700 focus-visible:text-emerald-700 focus-visible:outline-none group-hover:text-emerald-700 group-hover:bg-emerald-50/50 transition-colors duration-200"
@@ -266,8 +269,8 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000, guideOpen
                       </button>
 
                       {/* Dropdown Container */}
-                      <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 opacity-0 translate-y-1.5 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto transition-all duration-200 ease-out z-50">
-                        <DesktopCategoryMenu />
+                      <div className="absolute inset-x-0 top-full pt-1 opacity-0 translate-y-1 pointer-events-none delay-0 group-hover:delay-100 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto transition-[opacity,transform] duration-150 ease-out z-50">
+                        <DesktopCategoryMenu open={categoriesOpened} />
                       </div>
                     </li>
 
