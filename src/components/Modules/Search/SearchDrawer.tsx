@@ -278,7 +278,7 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
                             className="flex items-center gap-3 py-2.5"
                           >
                             <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-stone-100">
-                              <Image src={p.primaryImage} alt="" fill sizes="56px" className="object-cover" />
+                              <Image src={p.primaryImage || "/placeholder.png"} alt="" fill sizes="56px" className="object-cover" />
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-semibold text-stone-900">{p.name}</span>

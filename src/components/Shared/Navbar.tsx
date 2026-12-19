@@ -73,6 +73,16 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000, guideOpen
   const guideNotice = t.kw.notice
   // set the first time the desktop Categories menu is pointed at: its panel then loads its data
   const [categoriesOpened, setCategoriesOpened] = useState(false)
+  // set after a link in it is chosen or Escape is pressed: the panel stays shut until the pointer
+  // leaves "Categories" (it opens on hover, so it would otherwise sit over the page just opened)
+  const [categoriesShut, setCategoriesShut] = useState(false)
+  // pointer over it or keyboard inside it: what aria-expanded reports (the opening itself is CSS)
+  const [categoriesHover, setCategoriesHover] = useState(false)
+  const [categoriesFocus, setCategoriesFocus] = useState(false)
+  const shutCategories = () => {
+    setCategoriesShut(true)
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  }
   // an owner who cleared every message wants no bar at all
   const notices = useMemo(() => {
     const own = ownerNotices ?? t.nav.defaultNotices
@@ -257,20 +267,64 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000, guideOpen
 
                     {/* Smooth Hover & Focus-Accessible Dropdown */}
                     {/* static: the panel spans the whole header row, not just this item */}
-                    <li className="static group" onMouseEnter={() => setCategoriesOpened(true)} onFocus={() => setCategoriesOpened(true)}>
+                    <li
+                      className="static group"
+                      onMouseEnter={() => {
+                        setCategoriesOpened(true)
+                        setCategoriesHover(true)
+                      }}
+                      onMouseLeave={() => {
+                        setCategoriesShut(false)
+                        setCategoriesHover(false)
+                      }}
+                      onFocus={(e) => {
+                        setCategoriesOpened(true)
+                        setCategoriesFocus(true)
+                        // arriving from outside opens it again
+                        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setCategoriesShut(false)
+                      }}
+                      onBlur={(e) => {
+                        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setCategoriesFocus(false)
+                      }}
+                      onKeyDown={(e) => {
+                        // Enter, Space or Down on "Categories" opens it again after Escape
+                        if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+                          if (categoriesShut) {
+                            e.preventDefault()
+                            setCategoriesShut(false)
+                          }
+                          return
+                        }
+                        if (e.key !== "Escape") return
+                        setCategoriesShut(true)
+                        // back to the button, so the keyboard carries on from where the menu was
+                        ;(e.currentTarget.querySelector("button") as HTMLButtonElement | null)?.focus()
+                      }}
+                    >
                       <button
                         type="button"
                         className="flex items-center gap-1 px-1.5 xl:px-2.5 2xl:px-3.5 py-1.5 text-xs xl:text-sm font-semibold rounded-lg text-gray-800 hover:text-emerald-700 focus-visible:text-emerald-700 focus-visible:outline-none group-hover:text-emerald-700 group-hover:bg-emerald-50/50 transition-colors duration-200"
                         aria-haspopup="true"
-                        aria-expanded="false"
+                        aria-expanded={(categoriesHover || categoriesFocus) && !categoriesShut}
                       >
                         {t.nav.categories}
-                        <ChevronDown className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:rotate-180 group-focus-within:rotate-180 text-gray-500 group-hover:text-emerald-700" />
+                        <ChevronDown
+                          className={cn(
+                            "h-3.5 w-3.5 transition-transform duration-300 ease-out text-gray-500 group-hover:text-emerald-700",
+                            !categoriesShut && "group-hover:rotate-180 group-focus-within:rotate-180"
+                          )}
+                        />
                       </button>
 
                       {/* Dropdown Container */}
-                      <div className="absolute inset-x-0 top-full pt-1 opacity-0 translate-y-1 pointer-events-none delay-0 group-hover:delay-100 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto transition-[opacity,transform] duration-150 ease-out z-50">
-                        <DesktopCategoryMenu open={categoriesOpened} />
+                      <div
+                        className={cn(
+                          "absolute inset-x-0 top-full pt-1 opacity-0 translate-y-1 pointer-events-none delay-0 transition-[opacity,transform] duration-150 ease-out z-50",
+                          !categoriesShut &&
+                            "group-hover:delay-100 group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto"
+                        )}
+                      >
+                        <DesktopCategoryMenu open={categoriesOpened} onChosen={shutCategories} />
                       </div>
                     </li>
 

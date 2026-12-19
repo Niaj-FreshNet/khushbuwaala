@@ -55,6 +55,8 @@ const TABS: { id: TabId; entries: Entry[]; columns: 1 | 2 }[] = [
 const API = process.env.NEXT_PUBLIC_API_URL
 let countsCache: Promise<Record<string, number>> | null = null
 const previewCache = new Map<string, Promise<DiscoveryItem[]>>()
+// previews already loaded, so going back to a row shows its products at once instead of a placeholder
+const previewDone = new Map<string, DiscoveryItem[]>()
 
 const keyOf = (e: Entry) => `${e.facet}:${e.id}`
 
@@ -82,7 +84,11 @@ function loadPreview(e: Entry): Promise<DiscoveryItem[]> {
     p = apiFetch(`${API}/discover?${e.facet}=${e.ids.map(encodeURIComponent).join(",")}&sort=popular&inStock=1&limit=8`)
       .then((r) => (r.ok ? r.json() : null))
       // a product published without a photo would leave a blank tile: the next popular one shows instead
-      .then((body) => (Array.isArray(body?.data) ? (body.data as DiscoveryItem[]).filter((p) => p.primaryImage).slice(0, 3) : []))
+      .then((body) => {
+        const list = Array.isArray(body?.data) ? (body.data as DiscoveryItem[]).filter((p) => p.primaryImage).slice(0, 3) : []
+        previewDone.set(key, list)
+        return list
+      })
       .catch(() => {
         previewCache.delete(key)
         return []
@@ -110,7 +116,14 @@ function cardPrice(item: DiscoveryItem): { price: number; size: string } | null 
  * It opens on hover or keyboard focus (CSS, so it works before the page's scripts run); the counts
  * and pictures load the first time it opens.
  */
-export function DesktopCategoryMenu({ open = false }: { open?: boolean }) {
+type MenuProps = {
+  /** the pointer or keyboard has reached "Categories": load the data */
+  open?: boolean
+  /** a link was chosen: the header hides the panel until the pointer leaves */
+  onChosen?: () => void
+}
+
+export function DesktopCategoryMenu({ open = false, onChosen }: MenuProps) {
   const t = useT()
   const bangla = useLocale() === "bn"
   const m = t.nav.mega
@@ -122,6 +135,10 @@ export function DesktopCategoryMenu({ open = false }: { open?: boolean }) {
   // the menu loads its data once the pointer or keyboard reaches "Categories", not on page load
   const awake = open || touched
   const want = useRef(keyOf(TABS[0].entries[0]))
+  const tabTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => {
+    if (tabTimer.current) clearTimeout(tabTimer.current)
+  }, [])
 
   const nameOf = useCallback(
     (e: Entry): string =>
@@ -144,6 +161,11 @@ export function DesktopCategoryMenu({ open = false }: { open?: boolean }) {
     if (!awake) return
     const key = keyOf(focus)
     want.current = key
+    const ready = previewDone.get(key)
+    if (ready) {
+      setItems(ready)
+      return
+    }
     // a short wait, so sweeping the pointer across the list does not load every row
     const timer = setTimeout(() => {
       loadPreview(focus).then((list) => {
@@ -154,14 +176,22 @@ export function DesktopCategoryMenu({ open = false }: { open?: boolean }) {
   }, [awake, focus])
 
   const pickTab = (id: TabId) => {
+    if (tabTimer.current) clearTimeout(tabTimer.current)
     if (id === tab) return
+    const first = TABS.find((x) => x.id === id)!.entries[0]
     setTab(id)
-    setItems(null)
-    setFocus(TABS.find((x) => x.id === id)!.entries[0])
+    setItems(previewDone.get(keyOf(first)) ?? null)
+    setFocus(first)
+  }
+  // The pointer has to rest on a group for a moment before it opens, so crossing the other
+  // groups on the way to the right-hand side does not switch the panel under the customer.
+  const pointTab = (id: TabId) => {
+    if (tabTimer.current) clearTimeout(tabTimer.current)
+    tabTimer.current = setTimeout(() => pickTab(id), 90)
   }
   const pickEntry = (e: Entry) => {
     if (keyOf(e) === keyOf(focus)) return
-    setItems(null)
+    setItems(previewDone.get(keyOf(e)) ?? null)
     setFocus(e)
   }
 
@@ -172,7 +202,7 @@ export function DesktopCategoryMenu({ open = false }: { open?: boolean }) {
     <div
       onMouseEnter={() => setTouched(true)}
       onFocus={() => setTouched(true)}
-      className="grid grid-cols-[200px_minmax(0,1fr)_minmax(0,1.15fr)] xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1.2fr)] overflow-hidden rounded-2xl border border-gray-200 bg-white text-left normal-case whitespace-normal shadow-lg"
+      className="grid grid-cols-[200px_minmax(0,1fr)_minmax(0,1.15fr)] xl:grid-cols-[220px_minmax(0,1fr)_minmax(0,1.2fr)] min-h-[400px] overflow-hidden rounded-2xl border border-gray-200 bg-white text-left normal-case whitespace-normal shadow-lg"
     >
       {/* Groups */}
       <div className="flex flex-col border-r border-gray-100 bg-gray-50 py-3">
@@ -185,7 +215,8 @@ export function DesktopCategoryMenu({ open = false }: { open?: boolean }) {
                   type="button"
                   role="tab"
                   aria-selected={on}
-                  onMouseEnter={() => pickTab(x.id)}
+                  onMouseEnter={() => pointTab(x.id)}
+                  onMouseLeave={() => tabTimer.current && clearTimeout(tabTimer.current)}
                   onFocus={() => pickTab(x.id)}
                   onClick={() => pickTab(x.id)}
                   className={cn(
@@ -194,17 +225,17 @@ export function DesktopCategoryMenu({ open = false }: { open?: boolean }) {
                   )}
                 >
                   {m.tabs[x.id]}
-                  <ChevronRight className={cn("h-4 w-4 shrink-0", on ? "text-emerald-700" : "text-gray-400")} aria-hidden="true" />
+                  <ChevronRight className={cn("h-4 w-4 shrink-0", on ? "text-emerald-700" : "text-gray-300")} aria-hidden="true" />
                 </button>
               </li>
             )
           })}
         </ul>
         <div className="mt-3 border-t border-gray-200 px-4 pt-3 space-y-1.5">
-          <Link href="/new-arrivals" className="block text-sm font-medium text-gray-700 hover:text-emerald-800 hover:underline">
+          <Link onClick={onChosen} href="/new-arrivals" className="block text-sm font-medium text-gray-700 hover:text-emerald-800 hover:underline">
             {t.drawer.newArrivals}
           </Link>
-          <Link href="/shop" className="block text-sm font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">
+          <Link onClick={onChosen} href="/shop" className="block text-sm font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">
             {m.all}
           </Link>
         </div>
@@ -224,6 +255,7 @@ export function DesktopCategoryMenu({ open = false }: { open?: boolean }) {
               <li key={keyOf(e)}>
                 <Link
                   href={e.href}
+                  onClick={onChosen}
                   onMouseEnter={() => pickEntry(e)}
                   onFocus={() => pickEntry(e)}
                   className={cn(
@@ -248,7 +280,7 @@ export function DesktopCategoryMenu({ open = false }: { open?: boolean }) {
       <div className="border-l border-gray-100 p-4 xl:p-5">
         <div className="flex items-baseline justify-between gap-3 pb-3">
           <p className="truncate text-xs font-semibold text-gray-500">{fill(m.popularIn, { name: focusName })}</p>
-          <Link href={focus.href} className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">
+          <Link onClick={onChosen} href={focus.href} className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">
             {m.seeAll}
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
@@ -267,7 +299,7 @@ export function DesktopCategoryMenu({ open = false }: { open?: boolean }) {
                 const name = bangla && p.nameBn ? p.nameBn : p.name
                 return (
                   <li key={p.id}>
-                    <Link href={`/product/${p.slug}`} className="group/p block focus-visible:outline-none">
+                    <Link onClick={onChosen} href={`/product/${p.slug}`} className="group/p block focus-visible:outline-none">
                       <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-gray-50">
                         {p.primaryImage ? (
                           <Image src={p.primaryImage} alt={name} fill sizes="140px" className="object-cover transition-transform duration-300 group-hover/p:scale-[1.03]" />
