@@ -20,6 +20,7 @@ import { NavbarClientWrapper } from "./NavbarClientWrapper"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/redux/store/hooks/useAuth"
 import { NavGuideLink } from "@/components/Modules/Khushbuwaali/GuideDoors"
+import { DesktopCategoryMenu } from "./DesktopCategoryMenu"
 
 const navigationStructuredData = {
   "@context": "https://schema.org",
@@ -66,19 +67,6 @@ interface NavbarProps {
   /** the scent guide is open to customers: it gets a line on the announcement bar */
   guideOpen?: boolean
 }
-
-// Only collections that have products. /brand-attar, /designer-perfumes, /niche-perfumes and
-// /accessories exist for later (a friendly note, hidden from Google); add them here when stocked.
-const categories = [
-  { key: "inspired-perfume-oil", href: "/inspired-perfume-oil" },
-  { key: "oriental-attar", href: "/oriental-attar" },
-  { key: "floral-attar", href: "/floral-attar" },
-  { key: "musk-attar", href: "/musk-attar" },
-  { key: "oud-attar", href: "/oud-attar" },
-  { key: "natural-attar", href: "/natural-attar" },
-  { key: "brand-perfumes", href: "/brand-perfumes" },
-  { key: "gifts-and-packages", href: "/gifts-and-packages" },
-] as const
 
 export function Navbar({ notices: ownerNotices, noticeInterval = 4000, guideOpen = false }: NavbarProps) {
   const t = useT()
@@ -279,18 +267,7 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000, guideOpen
 
                       {/* Dropdown Container */}
                       <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 opacity-0 translate-y-1.5 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto transition-all duration-200 ease-out z-50">
-                        <div className="w-56 rounded-xl border border-gray-100 bg-white/95 backdrop-blur-md p-1.5 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.12)] ring-1 ring-black/5">
-                          {categories.map((item) => (
-                            <Link
-                              key={item.href}
-                              href={item.href}
-                              className="group/item flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium text-gray-700 transition-all duration-150 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:bg-emerald-50 focus-visible:text-emerald-800 focus-visible:outline-none"
-                            >
-                              <span>{t.collections[item.key].menu}</span>
-                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 opacity-0 -translate-x-1 transition-all duration-150 group-hover/item:opacity-100 group-hover/item:translate-x-0" />
-                            </Link>
-                          ))}
-                        </div>
+                        <DesktopCategoryMenu />
                       </div>
                     </li>
 

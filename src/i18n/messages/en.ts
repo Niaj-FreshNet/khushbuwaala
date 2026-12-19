@@ -31,6 +31,12 @@ export const en = {
     homeLink: "Khushbuwaala homepage",
     logoTitle: "Khushbuwaala - Premium Perfumes and Attars",
     defaultNotices: ["Free shipping on orders over ৳1000", "Premium quality, authentic products", "Cash on delivery available"],
+    // the Categories card on computers
+    menuAttars: "Attar & perfume oil",
+    menuPerfumes: "Perfumes & gifts",
+    menuByScent: "Shop by scent",
+    menuAll: "All collections",
+    scentNames: { fresh: "Fresh", floral: "Floral", woody: "Woody", sweet: "Sweet", musky: "Musky", spicy: "Spicy" },
   },
 
   drawer: {
@@ -142,7 +148,7 @@ export const en = {
       title: "Arabian Perfumes",
       description: "Arabian spray perfumes from Lattafa, Armaf, Rasasi, Khadlaj and more, available from Khushbuwaala with delivery across Bangladesh.",
       menu: "Arabian Perfumes",
-      menuDesc: "Lattafa, Armaf, Rasasi and more",
+      menuDesc: "Lattafa, Armaf, Rasasi",
     },
     "designer-perfumes": {
       heading: "Designer perfumes",
@@ -167,7 +173,7 @@ export const en = {
       description:
         "Perfume oil gift sets and combo packages: several scents in one box, ready to gift. Order from Khushbuwaala with delivery across Bangladesh.",
       menu: "Gift Sets",
-      menuDesc: "Perfect gift sets",
+      menuDesc: "Several scents in one box",
     },
     accessories: {
       heading: "Accessories",
