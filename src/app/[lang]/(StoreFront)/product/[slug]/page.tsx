@@ -8,7 +8,7 @@ import type { IProductResponse } from "@/types/product.types";
 import { getPrebuildSlugs } from "@/lib/productPrebuild";
 import { asLocale, type Locale } from "@/i18n/config";
 import { getDict, languageAlternates, ogLocale, absoluteUrl } from "@/i18n/server";
-import { localizeProduct } from "@/i18n/product";
+import { hasBanglaText, localizeProduct } from "@/i18n/product";
 import { fill } from "@/i18n/format";
 import { getStorefrontSettings } from "@/lib/storefrontSettings";
 
@@ -44,21 +44,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     seo.metaDescription?.trim() ||
     toSummary(product.description) ||
     fill(t.product.metaDescription, { name: product.name });
-  const url = absoluteUrl(`/product/${slug}`, locale);
+  // An untranslated product's Bangla address shows the English description: it is not offered to
+  // search engines as a Bangla page; its canonical is the English page and no language pair is claimed.
+  const translated = hasBanglaText(found);
+  const url = absoluteUrl(`/product/${slug}`, translated ? locale : "en");
   const image = product.primaryImage;
 
   return {
     // absolute: the site name is added once here, not again by the layout template
     title: { absolute: `${title} | ${locale === "bn" ? "খুশবুওয়ালা" : siteConfig.name}` },
     description,
-    alternates: languageAlternates(`/product/${slug}`, locale),
+    alternates: languageAlternates(`/product/${slug}`, locale, translated),
     openGraph: {
       type: "website",
       title: product.name,
       description,
       url,
       siteName: siteConfig.name,
-      ...ogLocale(locale),
+      ...ogLocale(translated ? locale : "en"),
       images: image ? [{ url: image, alt: product.name }] : undefined,
     },
     twitter: {

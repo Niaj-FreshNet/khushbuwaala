@@ -4,12 +4,13 @@ import { Fingerprint, Award, Handshake, Sparkles, HeartHandshake } from "lucide-
 
 export const metadata: Metadata = {
   title: "Our Values",
+  alternates: { canonical: "https://khushbuwaala.com/manifesto" },
   description:
     "Discover what Khushbuwaala stands for—authenticity, quality, honesty, personal fragrance stories, and customer-first service.",
   openGraph: {
     title: "Our Values | Khushbuwaala",
     description: "Fragrance is identity—crafted with authenticity, quality, and trust.",
-    url: "https://www.khushbuwaala.com/manifesto",
+    url: "https://khushbuwaala.com/manifesto",
   },
 };
 

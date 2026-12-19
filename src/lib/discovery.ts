@@ -118,6 +118,29 @@ export const OLD_CATEGORY_IDS: Record<string, string> = {
   "inspired-perfume": "inspired-perfume-oil",
 };
 
+/**
+ * Old collection addresses and the page that replaced them (next.config.ts redirects them with 308).
+ * Links drawn by the shop go straight to the new address, so neither visitors nor search engines
+ * pass through a redirect.
+ */
+const OLD_COLLECTION_PATHS: Record<string, string> = {
+  "/artificial-oud": "/oud-attar",
+  "/organic-attar": "/natural-attar",
+  "/for-women": "/womens-perfume",
+  "/oriental-collection": "/oriental-attar",
+};
+
+/** "/artificial-oud?x=1" → "/oud-attar?x=1"; any other address is returned unchanged. */
+export function currentPath(href: string): string {
+  const cut = href.search(/[?#]/);
+  const path = cut === -1 ? href : href.slice(0, cut);
+  const rest = cut === -1 ? "" : href.slice(cut);
+  const query = rest.replace(/([?&]category=)([^&#]+)/, (_m, key: string, ids: string) =>
+    key + ids.split(",").map((id) => OLD_CATEGORY_IDS[id] ?? id).join(","),
+  );
+  return (OLD_COLLECTION_PATHS[path.replace(/\/+$/, "")] ?? path) + query;
+}
+
 /** Read the shop state from the address. Old links (?search=, ?specification=) still work. */
 export function parseShopState(params: RawParams): ShopState {
   const state = { q: (first(params.q) || first(params.search)).trim().slice(0, 80) } as ShopState;

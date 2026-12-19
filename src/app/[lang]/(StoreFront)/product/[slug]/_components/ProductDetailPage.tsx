@@ -5,7 +5,6 @@ import ProductDetailSection from "@/components/Modules/Product/ProductDetailSect
 import { ProductSelectionProvider } from "@/context/ProductSelectionContext";
 import { IProduct, IProductResponse } from "@/types/product.types";
 import mapProductResponseToProduct from "@/lib/Functions/ClientFn";
-import { Suspense } from "react";
 import SimilarScents from "@/components/Modules/Product/SimilarScents";
 import ScentProfile, { type ProductProfile } from "@/components/Modules/Product/ScentProfile";
 import WishlistButton from "@/components/Modules/Product/WishlistButton";
@@ -83,15 +82,6 @@ const generateBreadcrumbs = (product: IProduct, locale: Locale, categoryName?: s
     ];
 };
 
-// ✅ Loading fallback for Suspense
-function RelatedProductsLoading() {
-    return (
-        <div className="h-96 flex items-center justify-center">
-            <div className="animate-spin h-12 w-12 border-4 border-emerald-700 border-t-transparent rounded-full"></div>
-        </div>
-    );
-}
-
 // ✅ SERVER COMPONENT - No "use client"
 export default function ProductDetailPage({ product, locale }: IProductResponseProps) {
     const t = getDict(locale);
@@ -164,9 +154,8 @@ export default function ProductDetailPage({ product, locale }: IProductResponseP
                     {/* Related Products */}
                     <section>
                         <div className="relative max-w-7xl mx-auto">
-                            <Suspense fallback={<RelatedProductsLoading />}>
-                                <SimilarScents slug={product.slug} name={product.name} familyId={profile?.mainFamilies?.[0]?.id} familyBn={(profile?.mainFamilies?.[0] as { labelBn?: string } | undefined)?.labelBn} locale={locale} />
-                            </Suspense>
+                            {/* Rendered with the page (no placeholder), so its links are in the HTML search engines read */}
+                            <SimilarScents slug={product.slug} name={product.name} familyId={profile?.mainFamilies?.[0]?.id} familyBn={(profile?.mainFamilies?.[0] as { labelBn?: string } | undefined)?.labelBn} locale={locale} />
                         </div>
                     </section>
 

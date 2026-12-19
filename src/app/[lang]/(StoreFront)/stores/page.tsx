@@ -8,11 +8,13 @@ import Link from "@/i18n/client";
 
 export const metadata: Metadata = {
   title: "Store Locator",
+  // the page is English only: the Bangla address points to this one
+  alternates: { canonical: "https://khushbuwaala.com/stores" },
   description: "Discover Khushbuwaala Perfumes stores in Dhaka. Visit our flagship showroom at Eastern Banabithi Shopping Complex for authentic fragrances. Locations, hours, and directions.",
   openGraph: {
     title: "Store Locator - Khushbuwaala Perfumes Dhaka",
     description: "Find your nearest Khushbuwaala store for premium perfumes. Open daily 10 AM–10 PM.",
-    url: "https://www.khushbuwaala.com/stores",
+    url: "https://khushbuwaala.com/stores",
     type: "website",
   },
 };

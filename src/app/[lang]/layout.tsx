@@ -139,7 +139,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     creator: siteConfig.creator,
     publisher: siteConfig.publisher,
     robots: "index, follow",
-    alternates: languageAlternates("/", locale),
+    // No canonical/hreflang here: every page sets its own. A default here would hand the home page's
+    // canonical to any page that forgot one (404 pages, account pages), telling Google they are the home page.
     openGraph: {
       title: t.meta.ogTitle,
       description: t.meta.siteDescription,

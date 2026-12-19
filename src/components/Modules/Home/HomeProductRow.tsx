@@ -1,4 +1,4 @@
-import { fetchDiscovery, parseShopState, slimItem } from "@/lib/discovery"
+import { currentPath, fetchDiscovery, parseShopState, slimItem } from "@/lib/discovery"
 import { ProductCarouselClient } from "./ProductCarouselClient"
 import type { Locale } from "@/i18n/config"
 
@@ -28,5 +28,6 @@ export async function HomeProductRow({
   const products = [...items.filter((p) => !p.isPreOrder), ...items.filter((p) => p.isPreOrder)].map((p) => slimItem(p, locale === "bn"))
   if (products.length < 2) return null
 
-  return <ProductCarouselClient products={products} title={title} href={href} linkLabel={linkLabel} />
+  // a row saved with an old category address links straight to the new one (no redirect hop)
+  return <ProductCarouselClient products={products} title={title} href={currentPath(href)} linkLabel={linkLabel} />
 }
