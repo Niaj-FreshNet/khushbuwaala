@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/site"
 import { Providers } from "@/lib/Providers"
 import { isLocale, LOCALES, HTML_LANG } from "@/i18n/config"
 import { LocaleProvider } from "@/i18n/client"
-import { getDict, languageAlternates, ogLocale } from "@/i18n/server"
+import { getDict, ogLocale } from "@/i18n/server"
 
 // English Font
 const inter = Inter({
@@ -23,6 +23,9 @@ const notoSerifBengali = Noto_Serif_Bengali({
   subsets: ["bengali"],
   variable: "--font-noto-serif-bengali",
   display: "swap",
+  // not preloaded: on English pages it only draws the Taka sign, so it must not compete with the
+  // main picture and the text font for the first bytes on a slow phone connection
+  preload: false,
 })
 
 // Bangla pages: a clear, modern Bangla text face (the serif above stays for the Taka sign on English

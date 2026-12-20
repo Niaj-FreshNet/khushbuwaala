@@ -1,135 +1,120 @@
 import type { MetadataRoute } from "next";
 import { collections } from "@/config/collections";
-import { FAMILY_PAGES, NOTE_PAGES } from "@/config/scentPages";
+import { FAMILY_PAGES, MIN_PRODUCTS_TO_INDEX, NOTE_PAGES } from "@/config/scentPages";
 import { siteConfig } from "@/config/site";
 import { apiFetch } from "@/lib/apiFetch";
 import { fetchBlogSlugs, scentGuideOpen } from "@/lib/blog";
+
+// The sitemap lists only pages that are meant for search results, built from the database:
+// - every published product; its Bangla address only when the product has its own Bangla text
+//   (otherwise /bn/product/... shows English and points Google to the English page);
+// - collection pages that have products; scent and note pages with enough products to be indexed
+//   (thinner ones mark themselves noindex, and a sitemap must not offer a noindex page);
+// - blog posts, in Bangla too when the post has a Bangla version.
+// Each page that exists in both languages gets two entries that name each other (hreflang).
 
 const BASE_URL = siteConfig.url;
 const API = process.env.NEXT_PUBLIC_API_URL;
 
 export const revalidate = 3600;
 
-type SitemapProduct = { slug: string; updatedAt?: string | null };
+type SitemapData = {
+  products: { slug: string; updatedAt?: string | null; hasBn?: boolean; image?: string | null }[];
+  categories: { id: string; label: string; count?: number }[];
+  /** products per scent family and note id (backend from 2026-12-20; missing on an older backend) */
+  families?: Record<string, number>;
+  notes?: Record<string, number>;
+};
 
-/** Every published product. Uses the discovery list; falls back to the paged product list. */
-async function getProducts(): Promise<SitemapProduct[]> {
-  try {
-    const res = await apiFetch(`${API}/discover/sitemap`, { next: { revalidate: 3600 } });
-    if (res.ok) {
-      const body = await res.json();
-      if (Array.isArray(body?.data?.products)) return body.data.products;
-    }
-  } catch {
-    // fall through to the older endpoint
-  }
-
-  const products: SitemapProduct[] = [];
-  try {
-    for (let page = 1; page <= 50; page++) {
-      const res = await apiFetch(`${API}/products/get-all-products?limit=100&page=${page}`, { next: { revalidate: 3600 } });
-      if (!res.ok) break;
-      const body = await res.json();
-      const rows: SitemapProduct[] = Array.isArray(body?.data) ? body.data : [];
-      products.push(...rows.map((p) => ({ slug: p.slug, updatedAt: p.updatedAt })));
-      if (page >= (body?.meta?.totalPage ?? 1)) break;
-    }
-  } catch {
-    // a sitemap without products is still valid
-  }
-  return products;
-}
-
-/** Collection pages that currently have products (empty ones are left out until they are stocked). */
-async function getLiveCategoryIds(): Promise<Set<string> | null> {
+async function getData(): Promise<SitemapData | null> {
   try {
     const res = await apiFetch(`${API}/discover/sitemap`, { next: { revalidate: 3600 } });
     if (!res.ok) return null;
     const body = await res.json();
-    const categories: { id: string }[] = body?.data?.categories ?? [];
-    return new Set(categories.map((c) => c.id));
+    return Array.isArray(body?.data?.products) ? (body.data as SitemapData) : null;
   } catch {
     return null;
   }
 }
 
-/**
- * A page that has a Bangla version (/bn/...) gets two entries, each listing both languages, so
- * search engines pair them. English-only pages (about, policies, blog) keep one entry.
- */
-function withBangla(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
-  return entries.flatMap((e) => {
-    const path = e.url.slice(BASE_URL.length) || "/";
-    const bn = `${BASE_URL}/bn${path === "/" ? "" : path}`;
-    const alternates = { languages: { en: e.url, bn, "x-default": e.url } };
-    return [
-      { ...e, alternates },
-      { ...e, url: bn, alternates },
-    ];
-  });
+type Entry = MetadataRoute.Sitemap[number];
+
+const en = (path: string) => `${BASE_URL}${path === "/" ? "" : path}`;
+const bn = (path: string) => `${BASE_URL}/bn${path === "/" ? "" : path}`;
+
+/** A page in both languages: two entries, each naming both addresses. */
+function bilingual(path: string, extra: Omit<Entry, "url"> = {}): Entry[] {
+  const alternates = { languages: { en: en(path), bn: bn(path), "x-default": en(path) } };
+  return [
+    { ...extra, url: en(path), alternates },
+    { ...extra, url: bn(path), alternates },
+  ];
 }
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-  const [products, blogs, liveCategories, guideOpen] = await Promise.all([getProducts(), fetchBlogSlugs(), getLiveCategoryIds(), scentGuideOpen()]);
+const date = (iso?: string | null): Date | undefined => {
+  const d = iso ? new Date(iso) : null;
+  return d && !Number.isNaN(d.getTime()) ? d : undefined;
+};
 
-  const collectionPages: MetadataRoute.Sitemap = Object.values(collections)
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [data, blogs, guideOpen] = await Promise.all([getData(), fetchBlogSlugs(), scentGuideOpen()]);
+  const products = data?.products ?? [];
+  // the newest product change stands for the listing pages, which change when a product does
+  const newest = products.map((p) => date(p.updatedAt)).filter((d): d is Date => !!d).sort((a, b) => b.getTime() - a.getTime())[0];
+
+  // ---- collection pages (empty ones stay out until they are stocked)
+  const liveCategories = data ? new Set(data.categories.filter((c) => (c.count ?? 1) > 0).map((c) => c.id)) : null;
+  const collectionPages = Object.values(collections)
     .filter((c) => {
       const categories: readonly string[] = "locked" in c && c.locked && "category" in c.locked ? c.locked.category ?? [] : [];
       return !categories.length || !liveCategories || categories.some((id) => liveCategories.has(id));
     })
-    .map((c) => ({
-      url: `${BASE_URL}${c.basePath}`,
-      lastModified: now,
-      changeFrequency: "daily" as const,
-      priority: c.basePath === "/shop" ? 0.9 : 0.8,
-    }));
+    .flatMap((c) => bilingual(c.basePath, { lastModified: newest, changeFrequency: "daily", priority: c.basePath === "/shop" ? 0.9 : 0.8 }));
 
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: BASE_URL, lastModified: now, changeFrequency: "daily", priority: 1 },
-    { url: `${BASE_URL}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
-    // the journal is listed only while it has published articles
-    ...(blogs.length > 0 ? [{ url: `${BASE_URL}/blog`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 }] : []),
-    ...(guideOpen ? [{ url: `${BASE_URL}/ai`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.8 }] : []),
-    { url: `${BASE_URL}/contact`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
-    { url: `${BASE_URL}/track-order`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${BASE_URL}/shipping-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${BASE_URL}/refund-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${BASE_URL}/exchange-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${BASE_URL}/privacy-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${BASE_URL}/terms-conditions`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
-  ];
+  // ---- scent family and note landing pages, only those with enough products to be indexed
+  const enough = (counts: Record<string, number> | undefined, id: string) => !counts || (counts[id] ?? 0) >= MIN_PRODUCTS_TO_INDEX;
+  const scentPages = [
+    ...Object.keys(FAMILY_PAGES).filter((id) => enough(data?.families, id)).map((id) => `/scents/${id}`),
+    ...Object.keys(NOTE_PAGES).filter((id) => enough(data?.notes, id)).map((id) => `/notes/${id}`),
+  ].flatMap((path) => bilingual(path, { lastModified: newest, changeFrequency: "weekly", priority: 0.7 }));
 
-  const productPages: MetadataRoute.Sitemap = products.map((p) => ({
-    url: `${BASE_URL}/product/${p.slug}`,
-    lastModified: p.updatedAt ? new Date(p.updatedAt) : now,
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
-
-  // a post with a Bangla version gets both addresses, paired; an English-only post keeps one
-  const blogEntry = (b: { slug: string; updatedAt: string }) => ({
-    url: `${BASE_URL}/blog/${b.slug}`,
-    lastModified: b.updatedAt ? new Date(b.updatedAt) : now,
-    changeFrequency: "monthly" as const,
-    priority: 0.6,
+  // ---- products: Bangla address only for products with their own Bangla text
+  const productPages = products.flatMap((p): Entry[] => {
+    const path = `/product/${p.slug}`;
+    const extra: Omit<Entry, "url"> = {
+      lastModified: date(p.updatedAt),
+      changeFrequency: "weekly",
+      priority: 0.8,
+      ...(p.image ? { images: [p.image] } : {}),
+    };
+    return p.hasBn ? bilingual(path, extra) : [{ ...extra, url: en(path) }];
   });
-  const blogPages: MetadataRoute.Sitemap = [
-    ...withBangla(blogs.filter((b) => b.hasBn).map(blogEntry)),
-    ...blogs.filter((b) => !b.hasBn).map(blogEntry),
+
+  // ---- blog: a post with a Bangla version gets both addresses, an English-only post one
+  const blogPages = blogs.flatMap((b): Entry[] => {
+    const path = `/blog/${b.slug}`;
+    const extra: Omit<Entry, "url"> = { lastModified: date(b.updatedAt), changeFrequency: "monthly", priority: 0.6 };
+    return b.hasBn ? bilingual(path, extra) : [{ ...extra, url: en(path) }];
+  });
+  const blogUpdated = blogs.map((b) => date(b.updatedAt)).filter((d): d is Date => !!d).sort((a, b) => b.getTime() - a.getTime())[0];
+  const blogList: Entry[] = !blogs.length
+    ? []
+    : blogs.some((b) => b.hasBn)
+      ? bilingual("/blog", { lastModified: blogUpdated, changeFrequency: "weekly", priority: 0.7 })
+      : [{ url: en("/blog"), lastModified: blogUpdated, changeFrequency: "weekly", priority: 0.7 }];
+
+  // ---- other pages. Home, contact, order tracking and the AI guide are translated; the policy pages
+  // are translated too (all five have Bangla text since 2026-12); about and stores are English only.
+  const policies = ["/shipping-policy", "/refund-policy", "/exchange-policy", "/privacy-policy", "/terms-conditions"];
+  const staticPages: Entry[] = [
+    ...policies.flatMap((path) => bilingual(path, { changeFrequency: "yearly", priority: 0.3 })),
+    ...bilingual("/", { lastModified: newest, changeFrequency: "daily", priority: 1 }),
+    ...(guideOpen ? bilingual("/ai", { changeFrequency: "monthly", priority: 0.7 }) : []),
+    ...bilingual("/contact", { changeFrequency: "yearly", priority: 0.4 }),
+    ...bilingual("/track-order", { changeFrequency: "yearly", priority: 0.3 }),
+    { url: en("/about"), changeFrequency: "yearly", priority: 0.5 },
+    { url: en("/stores"), changeFrequency: "yearly", priority: 0.5 },
   ];
 
-  // scent-family and note landing pages (each has its own wording; thin ones mark themselves noindex)
-  const scentPages: MetadataRoute.Sitemap = [
-    ...Object.keys(FAMILY_PAGES).map((id) => `${BASE_URL}/scents/${id}`),
-    ...Object.keys(NOTE_PAGES).map((id) => `${BASE_URL}/notes/${id}`),
-  ].map((url) => ({ url, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 }));
-
-  const bilingual = new Set([BASE_URL, `${BASE_URL}/ai`, `${BASE_URL}/contact`, `${BASE_URL}/track-order`, ...(blogs.some((b) => b.hasBn) ? [`${BASE_URL}/blog`] : [])]);
-  return [
-    ...withBangla(staticPages.filter((e) => bilingual.has(e.url))),
-    ...staticPages.filter((e) => !bilingual.has(e.url)),
-    ...withBangla([...collectionPages, ...scentPages, ...productPages]),
-    ...blogPages,
-  ];
+  return [...staticPages, ...collectionPages, ...scentPages, ...productPages, ...blogList, ...blogPages];
 }

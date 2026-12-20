@@ -65,6 +65,8 @@ export async function shopMetadata(config: ShopListingConfig, searchParams: Shop
   // so it is answered from the cache).
   const result = filtered ? null : await fetchDiscovery(state, PAGE_SIZE);
   const empty = result !== null && result.meta.total < Math.max(1, config.minProductsToIndex ?? 1);
+  // The same products in another order are the same page: only the default order is indexed.
+  const sorted = state.sort !== "" && state.sort !== (config.defaultSort ?? "");
 
   return {
     title: { absolute: `${config.title}${pageSuffix} | ${t.common.siteName}` },
@@ -72,7 +74,7 @@ export async function shopMetadata(config: ShopListingConfig, searchParams: Shop
     alternates: { canonical, languages },
     // Filtered and searched views are for people, not for the index: they would be thousands of
     // near-identical pages. The plain collection pages (and their pages 2, 3…) are indexed.
-    robots: filtered || empty ? { index: false, follow: true } : { index: true, follow: true },
+    robots: filtered || empty || sorted ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
       title: `${config.title} | ${t.common.siteName}`,
       description: config.description,
