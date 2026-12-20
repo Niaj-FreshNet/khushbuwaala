@@ -6,6 +6,24 @@
 import type { ShopListingConfig } from "@/components/Modules/Shop/ShopListing";
 import type { Locale } from "@/i18n/config";
 import { FAMILY_PAGES_BN, NOTE_PAGES_BN } from "./scentPages.bn";
+import { getDict } from "@/i18n/server";
+
+// The category of the same scent, linked from a family or note page (see CATEGORY_NOTE in collections.ts)
+const FAMILY_CATEGORY: Partial<Record<string, string>> = { musky: "musk-attar", oriental: "oriental-attar", floral: "floral-attar" };
+const NOTE_CATEGORY: Partial<Record<string, string>> = {
+  oud: "oud-attar",
+  musk: "musk-attar",
+  rose: "floral-attar",
+  jasmine: "floral-attar",
+  vetiver: "natural-attar",
+  incense: "oriental-attar",
+};
+
+function categoryLink(key: string | undefined, locale: Locale): { href: string; label: string }[] | undefined {
+  if (!key) return undefined;
+  const words = (getDict(locale).collections as Partial<Record<string, { heading: string }>>)[key];
+  return words ? [{ href: `/${key}`, label: words.heading }] : undefined;
+}
 
 export const MIN_PRODUCTS_TO_INDEX = 4;
 
@@ -210,6 +228,7 @@ export const familyPageConfig = (id: string, locale: Locale = "en"): ShopListing
     description: bn?.description ?? copy.description,
     locked: { families: [id] },
     minProductsToIndex: MIN_PRODUCTS_TO_INDEX,
+    related: categoryLink(FAMILY_CATEGORY[id], locale),
   };
 };
 
@@ -222,9 +241,11 @@ export const notePageConfig = (id: string, locale: Locale = "en"): ShopListingCo
     locale,
     heading: bn?.heading ?? copy.heading,
     intro: bn?.intro ?? copy.intro,
-    title: bn?.title ?? `${copy.heading} in Bangladesh`,
+    // "with ... notes": the category of the same name (Oud attar) keeps the plain search term
+    title: bn?.title ?? `Perfumes with ${copy.name} Notes in Bangladesh`,
     description: bn?.description ?? copy.description,
     locked: { notes: [id] },
     minProductsToIndex: MIN_PRODUCTS_TO_INDEX,
+    related: categoryLink(NOTE_CATEGORY[id], locale),
   };
 };

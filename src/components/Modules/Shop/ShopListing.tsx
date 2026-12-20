@@ -42,6 +42,8 @@ export type ShopListingConfig = {
   about?: string;
   /** Questions and answers shown at the end of the page (the owner's, from the admin) */
   faqs?: SeoFaq[];
+  /** Closely related pages (a note page and the category of the same name), linked under the products */
+  related?: { href: string; label: string }[];
 };
 
 /** The page's own wording with what the owner wrote for its category in the admin laid over it. */
@@ -213,11 +215,24 @@ export async function ShopListing({ config: pageConfig, searchParams }: { config
 
       {/* The owner's longer text and questions about this kind of product: first page only, never on
           a filtered view (the same words on every page would be repeated text). */}
-      {!filtered && result?.meta.page === 1 && (config.about || faqs.length > 0) && (
+      {!filtered && result?.meta.page === 1 && (config.about || faqs.length > 0 || (config.related?.length ?? 0) > 0) && (
         <section className="mx-auto w-full max-w-7xl 2xl:max-w-384 3xl:max-w-[1800px] px-3 sm:px-4 lg:px-6 2xl:px-8 pt-8">
           <div className="max-w-3xl">
             {config.about && (
               <div className="text-sm sm:text-[15px] leading-relaxed text-gray-700 whitespace-pre-line">{config.about}</div>
+            )}
+            {config.related && config.related.length > 0 && (
+              <p className="mt-4 text-sm text-gray-700">
+                {t.shop.relatedLead}{" "}
+                {config.related.map((r, i) => (
+                  <span key={r.href}>
+                    {i > 0 && ", "}
+                    <Link href={r.href} className="font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-800">
+                      {r.label}
+                    </Link>
+                  </span>
+                ))}
+              </p>
             )}
             {faqs.length > 0 && (
               <>

@@ -78,12 +78,32 @@ export const en = {
   },
 
   /** Shop sections; the key is the collection id in config/collections.ts */
+  // Longer text under a category's products (first page only). Facts about the kind of product and
+  // how to choose, never claims about one product's notes or lasting time. The owner's text from the
+  // admin (Categories, Page text) takes its place.
+  collectionAbout: {
+    "inspired-perfume-oil":
+      "Inspired perfume oils are Khushbuwaala's own oils, blended in the style of well-known designer and niche perfumes. They are not the original brands' products and do not come in the brands' bottles: each product page names the perfume it is inspired by.\n\nThey are oils, not sprays. Dab a drop or two on the wrists, the neck or behind the ears. Most come in several sizes, so you can start with a small bottle. Each product page shows its own sizes and prices, and you pay cash on delivery anywhere in Bangladesh.",
+    "oriental-attar":
+      "Oriental attars follow the Arabian and Indian attar tradition. Mukhallat means a blend: several oils mixed into one scent, often with amber, oud, rose or musk. Bakhoor-style attars are made to recall the incense chips burned at home and at gatherings.\n\nThese scents are rich, so start with one drop. Each product page shows the sizes and prices of that attar, and you pay cash on delivery anywhere in Bangladesh.",
+    "floral-attar":
+      "A floral attar carries the scent of one flower: kathgolap, hasna hena, lotus, and roses such as Taif, Bulgarian, Istanbul and white rose. Many of these flowers grow in gardens across Bangladesh, so the scents feel familiar.\n\nPut a drop on the wrist and wait a few minutes before you judge it: an attar opens up on warm skin. Each product page shows its sizes and prices.",
+    "musk-attar":
+      "Musk attars range from white musk to musk blended with other scents, such as Musk Rose, Musk Amber and Fruits Musk. Musk is a soft scent that stays close to the person wearing it, which is why many people choose it for prayers, the office and every day.\n\nEach product page shows its sizes and prices, and you pay cash on delivery anywhere in Bangladesh.",
+    "oud-attar":
+      "Pure oud oil is distilled from agarwood and is one of the most expensive materials in perfumery. The oud attars here are blends: the character of oud combined with other oils, at a price that suits regular wear.\n\nOud is strong, so one drop is usually enough. Each product page shows the price of every size, with cash on delivery anywhere in Bangladesh.",
+    "natural-attar":
+      "Natural attars are distilled from plant materials in the traditional way. Ruh khus is distilled from the roots of vetiver grass, known in Bangladesh as khus.\n\nEach product page shows its sizes and prices, and you pay cash on delivery anywhere in Bangladesh.",
+    "gifts-and-packages":
+      "A package puts several perfume oils or attars in one box, for example an oud package, an Arabian attar package or an inspired perfume oil package. It suits someone who wants to try different styles before choosing a favourite, and it makes an easy gift.\n\nOpen a package's page for its details and price. Cash on delivery anywhere in Bangladesh.",
+  },
+
   collections: {
     shop: {
       heading: "All perfumes & attars",
       intro:
         "Not sure what to pick? Tell us how you want to smell — fresh, sweet, woody, a touch of oud — and how long it should last. The filters do the rest.",
-      title: "Shop Perfume Oils & Attars",
+      title: "Buy Perfume Oil & Attar Online in Bangladesh",
       description:
         "Browse Khushbuwaala's full collection of perfume oils, attars and oud. Filter by scent family, notes, how long it lasts and budget. Delivery all over Bangladesh.",
       menu: "All collections",
@@ -92,7 +112,7 @@ export const en = {
     "inspired-perfume-oil": {
       heading: "Inspired perfume oils",
       intro: "Alcohol-free oils made in the style of well-known designer and niche perfumes. A few drops on the pulse points go a long way.",
-      title: "Inspired Perfume Oils",
+      title: "Inspired Perfume Oil Price in Bangladesh",
       description: "Alcohol-free perfume oils inspired by popular designer and niche fragrances. Choose by scent, strength and budget at Khushbuwaala.",
       menu: "Inspired Perfume Oil",
       menuDesc: "Designer-inspired fragrances",
@@ -100,47 +120,47 @@ export const en = {
     "oriental-attar": {
       heading: "Arabian & oriental attar",
       intro: "Mukhallat, amber and bakhoor-style blends in the Arabian and Indian tradition: warm, rich and made to be noticed.",
-      title: "Arabian & Oriental Attar",
+      title: "Arabian Attar & Mukhallat in Bangladesh",
       description: "Arabian and oriental attars: mukhallat, amber and bakhoor-style blends. Alcohol-free, in several sizes, from Khushbuwaala.",
       menu: "Arabian & Oriental Attar",
       menuDesc: "Mukhallat and Arabian blends",
     },
     "floral-attar": {
       heading: "Floral attar",
-      intro: "Single-flower attars: kathgolap, hasna hena, bokul, rose, lotus and more. Alcohol-free and soft on the skin.",
+      intro: "Single-flower attars: kathgolap, hasna hena, lotus and several roses. Alcohol-free and soft on the skin.",
       title: "Floral Attar: Kathgolap, Hasna Hena, Rose",
-      description: "Floral attars of kathgolap, hasna hena, bokul, rose and lotus. Alcohol-free flower oils in small sizes, with delivery across Bangladesh from Khushbuwaala.",
+      description: "Floral attars of kathgolap, hasna hena, lotus and rose. Alcohol-free flower oils in small sizes, with delivery across Bangladesh from Khushbuwaala.",
       menu: "Floral Attar",
       menuDesc: "Kathgolap, hasna hena, rose",
     },
     "musk-attar": {
       heading: "Musk attar",
-      intro: "Clean white musks, kasturi grades and musk blends with rose or amber. Soft and close to the skin.",
-      title: "Musk Attar & Kasturi",
-      description: "Musk attars: Musk Tahara, white musk, kasturi grades and musk blends. Alcohol-free, in several sizes, from Khushbuwaala.",
+      intro: "White musk and musk blended with rose, amber or fruit. Soft and close to the skin.",
+      title: "Musk Attar Price in Bangladesh",
+      description: "Musk attars such as Musk Al Tahara and Misk Rijali, and musk blended with rose or amber. Alcohol-free, in several sizes, from Khushbuwaala.",
       menu: "Musk Attar",
-      menuDesc: "White musk and kasturi",
+      menuDesc: "White musk and musk blends",
     },
     "oud-attar": {
       heading: "Oud attar",
       intro: "Blended oud oils for people who love that deep, woody, slightly smoky character without the price of pure agarwood.",
-      title: "Oud Attar Collection",
-      description: "Blended oud attars with deep, woody, smoky character. Compare strength and longevity and pick your size at Khushbuwaala.",
+      title: "Oud Attar Price in Bangladesh",
+      description: "Blended oud attars with a deep, woody, smoky character. See the price of every size and order with cash on delivery across Bangladesh.",
       menu: "Oud Attar",
       menuDesc: "Blended oud oils",
     },
     "natural-attar": {
       heading: "Natural attar",
       intro: "Traditional attars such as ruh khus, distilled from natural materials only. Earthy, calm and close to the skin.",
-      title: "Natural Attar Oils",
+      title: "Natural Attar & Ruh Khus in Bangladesh",
       description: "Traditional natural attars such as ruh khus, distilled from natural materials. Several sizes from Khushbuwaala.",
       menu: "Natural Attar",
       menuDesc: "Pure distilled attars such as ruh khus",
     },
     "brand-attar": {
       heading: "Brand attar",
-      intro: "Attars and perfume oils in their maker's own sealed bottle, from houses such as Al Haramain, Ajmal and Swiss Arabian.",
-      title: "Brand Attar & Perfume Oils",
+      intro: "Attars and perfume oils in their maker's own sealed bottle.",
+      title: "Brand Attar in the Maker's Sealed Bottle",
       description: "Original brand attars and perfume oils in the maker's sealed bottle, available from Khushbuwaala with delivery across Bangladesh.",
       menu: "Brand Attar",
       menuDesc: "In the maker's sealed bottle",
@@ -155,11 +175,11 @@ export const en = {
     },
     "arabian-perfumes": {
       heading: "Arabian perfumes",
-      intro: "Spray perfumes from Middle East houses such as Lattafa, Armaf, Rasasi, Khadlaj and Ahmed Al Maghribi.",
-      title: "Arabian Perfumes",
-      description: "Arabian spray perfumes from Lattafa, Armaf, Rasasi, Khadlaj and more, available from Khushbuwaala with delivery across Bangladesh.",
+      intro: "Spray perfumes from Middle East houses such as Armaf, Rasasi, Khadlaj and Ahmed Al Maghribi.",
+      title: "Arabian Perfume Price in Bangladesh",
+      description: "Arabian spray perfumes from Armaf, Rasasi, Khadlaj and more, available from Khushbuwaala with delivery across Bangladesh.",
       menu: "Arabian Perfumes",
-      menuDesc: "Lattafa, Armaf, Rasasi",
+      menuDesc: "Armaf, Rasasi, Khadlaj",
     },
     "designer-perfumes": {
       heading: "Designer perfumes",
@@ -188,7 +208,7 @@ export const en = {
     },
     accessories: {
       heading: "Accessories",
-      intro: "Empty attar bottles, roll-ons and other fragrance accessories.",
+      intro: "Attar bottles and other fragrance accessories.",
       title: "Perfume Accessories",
       description: "Fragrance accessories from Khushbuwaala.",
       menu: "Accessories",
@@ -197,7 +217,7 @@ export const en = {
     "womens-perfume": {
       heading: "Perfumes for her",
       intro: "Scents made for women, together with the unisex ones that women wear just as well.",
-      title: "Perfume Oils for Women",
+      title: "Perfume Oils & Attar for Women",
       description: "Perfume oils and attars for women, including unisex favourites. Filter by floral, sweet, fresh or musky at Khushbuwaala.",
       menu: "For Women",
       menuDesc: "Feminine fragrances",
@@ -427,6 +447,7 @@ export const en = {
   shop: {
     pageSuffix: " – Page {n}",
     faqHeading: "Common questions",
+    relatedLead: "See also:",
     filters: "Filters",
     searchPlaceholder: "Try “oud”, “sweet”, “rose”, “গোলাপ”…",
     searchAria: "Search perfumes by name, scent or note",
@@ -534,7 +555,7 @@ export const en = {
   home: {
     metaTitle: "Khushbuwaala – Perfume Oils, Attar & Oud in Bangladesh",
     metaDescription:
-      "Perfume oils, Arabian attars and oud from Khushbuwaala, Dhaka. Find a scent by how it smells, how long it lasts and your budget. Cash on delivery across Bangladesh.",
+      "Perfume oils, Arabian attars and oud from Khushbuwaala in Dhaka. Choose by scent and budget, and pay cash on delivery anywhere in Bangladesh.",
     ogDescription: "Find a perfume by how it smells, how long it lasts and your budget. Cash on delivery across Bangladesh.",
     ogAlt: "Khushbuwaala perfume oils",
     h1: "Khushbuwaala: perfume oils, attar and oud in Bangladesh",

@@ -6,6 +6,18 @@
 import type { ShopListingConfig } from "@/components/Modules/Shop/ShopListing";
 import type { Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/server";
+import { NOTE_PAGES } from "./scentPages";
+import { NOTE_PAGES_BN } from "./scentPages.bn";
+
+// A category and the note page of the same scent (oud attar and perfumes with oud notes) link to
+// each other, so each keeps its own search term instead of competing for one.
+const CATEGORY_NOTE: Partial<Record<string, string>> = {
+  "oud-attar": "oud",
+  "musk-attar": "musk",
+  "floral-attar": "rose",
+  "natural-attar": "vetiver",
+  "oriental-attar": "incense",
+};
 
 export const collections = {
   shop: {
@@ -13,7 +25,7 @@ export const collections = {
     heading: "All perfumes & attars",
     intro:
       "Not sure what to pick? Tell us how you want to smell — fresh, sweet, woody, a touch of oud — and how long it should last. The filters do the rest.",
-    title: "Shop Perfume Oils & Attars",
+    title: "Buy Perfume Oil & Attar Online in Bangladesh",
     description:
       "Browse Khushbuwaala's full collection of perfume oils, attars and oud. Filter by scent family, notes, how long it lasts and budget. Delivery all over Bangladesh.",
   },
@@ -22,7 +34,7 @@ export const collections = {
     heading: "Inspired perfume oils",
     intro:
       "Alcohol-free oils made in the style of well-known designer and niche perfumes. A few drops on the pulse points go a long way.",
-    title: "Inspired Perfume Oils",
+    title: "Inspired Perfume Oil Price in Bangladesh",
     description:
       "Alcohol-free perfume oils inspired by popular designer and niche fragrances. Choose by scent, strength and budget at Khushbuwaala.",
     locked: { category: ["inspired-perfume-oil"] },
@@ -32,7 +44,7 @@ export const collections = {
     heading: "Arabian & oriental attar",
     intro:
       "Mukhallat, amber and bakhoor-style blends in the Arabian and Indian tradition: warm, rich and made to be noticed.",
-    title: "Arabian & Oriental Attar",
+    title: "Arabian Attar & Mukhallat in Bangladesh",
     description:
       "Arabian and oriental attars: mukhallat, amber and bakhoor-style blends. Alcohol-free, in several sizes, from Khushbuwaala.",
     locked: { category: ["oriental-attar"] },
@@ -40,19 +52,19 @@ export const collections = {
   "floral-attar": {
     basePath: "/floral-attar",
     heading: "Floral attar",
-    intro: "Single-flower attars: kathgolap, hasna hena, bokul, rose, lotus and more. Alcohol-free and soft on the skin.",
+    intro: "Single-flower attars: kathgolap, hasna hena, lotus and several roses. Alcohol-free and soft on the skin.",
     title: "Floral Attar: Kathgolap, Hasna Hena, Rose",
     description:
-      "Floral attars of kathgolap, hasna hena, bokul, rose and lotus. Alcohol-free flower oils in small sizes, with delivery across Bangladesh from Khushbuwaala.",
+      "Floral attars of kathgolap, hasna hena, lotus and rose. Alcohol-free flower oils in small sizes, with delivery across Bangladesh from Khushbuwaala.",
     locked: { category: ["floral-attar"] },
   },
   "musk-attar": {
     basePath: "/musk-attar",
     heading: "Musk attar",
-    intro: "Clean white musks, kasturi grades and musk blends with rose or amber. Soft and close to the skin.",
-    title: "Musk Attar & Kasturi",
+    intro: "White musk and musk blended with rose, amber or fruit. Soft and close to the skin.",
+    title: "Musk Attar Price in Bangladesh",
     description:
-      "Musk attars: Musk Tahara, white musk, kasturi grades and musk blends. Alcohol-free, in several sizes, from Khushbuwaala.",
+      "Musk attars such as Musk Al Tahara and Misk Rijali, and musk blended with rose or amber. Alcohol-free, in several sizes, from Khushbuwaala.",
     locked: { category: ["musk-attar"] },
   },
   "oud-attar": {
@@ -60,9 +72,9 @@ export const collections = {
     heading: "Oud attar",
     intro:
       "Blended oud oils for people who love that deep, woody, slightly smoky character without the price of pure agarwood.",
-    title: "Oud Attar Collection",
+    title: "Oud Attar Price in Bangladesh",
     description:
-      "Blended oud attars with deep, woody, smoky character. Compare strength and longevity and pick your size at Khushbuwaala.",
+      "Blended oud attars with a deep, woody, smoky character. See the price of every size and order with cash on delivery across Bangladesh.",
     // "artificial-oud" was this category's id before 2026-12-19
     locked: { category: ["oud-attar", "artificial-oud"] },
   },
@@ -70,7 +82,7 @@ export const collections = {
     basePath: "/natural-attar",
     heading: "Natural attar",
     intro: "Traditional attars such as ruh khus, distilled from natural materials only. Earthy, calm and close to the skin.",
-    title: "Natural Attar Oils",
+    title: "Natural Attar & Ruh Khus in Bangladesh",
     description: "Traditional natural attars such as ruh khus, distilled from natural materials. Several sizes from Khushbuwaala.",
     // "natural-attar-oil" was this category's id before 2026-12-19
     locked: { category: ["natural-attar", "natural-attar-oil"] },
@@ -78,8 +90,8 @@ export const collections = {
   "brand-attar": {
     basePath: "/brand-attar",
     heading: "Brand attar",
-    intro: "Attars and perfume oils in their maker's own sealed bottle, from houses such as Al Haramain, Ajmal and Swiss Arabian.",
-    title: "Brand Attar & Perfume Oils",
+    intro: "Attars and perfume oils in their maker's own sealed bottle.",
+    title: "Brand Attar in the Maker's Sealed Bottle",
     description: "Original brand attars and perfume oils in the maker's sealed bottle, available from Khushbuwaala with delivery across Bangladesh.",
     locked: { category: ["brand-attar"] },
   },
@@ -94,9 +106,9 @@ export const collections = {
   "arabian-perfumes": {
     basePath: "/arabian-perfumes",
     heading: "Arabian perfumes",
-    intro: "Spray perfumes from Middle East houses such as Lattafa, Armaf, Rasasi, Khadlaj and Ahmed Al Maghribi.",
-    title: "Arabian Perfumes",
-    description: "Arabian spray perfumes from Lattafa, Armaf, Rasasi, Khadlaj and more, available from Khushbuwaala with delivery across Bangladesh.",
+    intro: "Spray perfumes from Middle East houses such as Armaf, Rasasi, Khadlaj and Ahmed Al Maghribi.",
+    title: "Arabian Perfume Price in Bangladesh",
+    description: "Arabian spray perfumes from Armaf, Rasasi, Khadlaj and more, available from Khushbuwaala with delivery across Bangladesh.",
     locked: { category: ["arabian-perfumes"] },
   },
   "designer-perfumes": {
@@ -128,7 +140,7 @@ export const collections = {
   accessories: {
     basePath: "/accessories",
     heading: "Accessories",
-    intro: "Empty attar bottles, roll-ons and other fragrance accessories.",
+    intro: "Attar bottles and other fragrance accessories.",
     title: "Perfume Accessories",
     description: "Fragrance accessories from Khushbuwaala.",
     // "perfume-oil-bottles" was this category's id before 2026-12-19
@@ -138,7 +150,7 @@ export const collections = {
     basePath: "/womens-perfume",
     heading: "Perfumes for her",
     intro: "Scents made for women, together with the unisex ones that women wear just as well.",
-    title: "Perfume Oils for Women",
+    title: "Perfume Oils & Attar for Women",
     description:
       "Perfume oils and attars for women, including unisex favourites. Filter by floral, sweet, fresh or musky at Khushbuwaala.",
     locked: { gender: ["women"] },
@@ -158,7 +170,12 @@ export type CollectionKey = keyof typeof collections;
 /** A collection page's settings with its words in the page's language (Bangla from the messages). */
 export function collectionFor(key: CollectionKey, locale: Locale): ShopListingConfig {
   const base: ShopListingConfig = collections[key];
-  if (locale !== "bn") return { ...base, locale };
-  const words = getDict(locale).collections[key];
-  return { ...base, locale, heading: words.heading, intro: words.intro, title: words.title, description: words.description };
+  const dict = getDict(locale);
+  const about = (dict.collectionAbout as Partial<Record<string, string>>)[key];
+  const note = CATEGORY_NOTE[key];
+  const noteHeading = note && (locale === "bn" ? NOTE_PAGES_BN[note]?.heading : undefined) || (note && NOTE_PAGES[note]?.heading);
+  const extra = { locale, about, related: note && noteHeading ? [{ href: `/notes/${note}`, label: noteHeading }] : undefined };
+  if (locale !== "bn") return { ...base, ...extra };
+  const words = dict.collections[key];
+  return { ...base, ...extra, heading: words.heading, intro: words.intro, title: words.title, description: words.description };
 }
