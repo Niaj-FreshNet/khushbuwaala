@@ -22,44 +22,6 @@ import { useAuth } from "@/redux/store/hooks/useAuth"
 import { NavGuideLink } from "@/components/Modules/Khushbuwaali/GuideDoors"
 import { DesktopCategoryMenu } from "./DesktopCategoryMenu"
 
-const navigationStructuredData = {
-  "@context": "https://schema.org",
-  "@type": "SiteNavigationElement",
-  name: "Khushbuwaala Main Navigation",
-  url: "https://khushbuwaala.com",
-  hasPart: [
-    {
-      "@type": "WebPage",
-      name: "Home",
-      url: "https://khushbuwaala.com/",
-      description: "Khushbuwaala homepage with featured perfumes and collections",
-    },
-    {
-      "@type": "WebPage",
-      name: "New Arrivals",
-      url: "https://khushbuwaala.com/new-arrivals",
-      description: "Latest perfume arrivals and new fragrance collections",
-    },
-    {
-      "@type": "WebPage",
-      name: "All Collection",
-      url: "https://khushbuwaala.com/shop",
-      description: "Complete collection of perfumes, attars, and fragrances",
-    },
-    {
-      "@type": "WebPage",
-      name: "For Women",
-      url: "https://khushbuwaala.com/womens-perfume",
-      description: "Exclusive perfume collection designed for women",
-    },
-    {
-      "@type": "WebPage",
-      name: "Gifts and Packages",
-      url: "https://khushbuwaala.com/gifts-and-packages",
-      description: "Perfect gift sets and perfume packages for special occasions",
-    },
-  ],
-}
 
 interface NavbarProps {
   notices?: string[]
@@ -106,10 +68,6 @@ export function Navbar({ notices: ownerNotices, noticeInterval = 4000, guideOpen
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(navigationStructuredData) }}
-      />
 
       <NavbarClientWrapper>
         {({ handlers, counts, drawerOpen, cartBump }) => (

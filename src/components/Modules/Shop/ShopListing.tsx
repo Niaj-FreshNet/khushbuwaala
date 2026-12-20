@@ -13,6 +13,10 @@ import { siteConfig } from "@/config/site";
 import { ShopView } from "./ShopView";
 import { localizePath, type Locale } from "@/i18n/config";
 import { absoluteUrl, fill, getDict, languageAlternates, ogLocale } from "@/i18n/server";
+import Breadcrumbs from "@/components/Shared/Breadcrumbs";
+import { categoryPageText } from "@/lib/categorySeo";
+import { faqLd, ldJson } from "@/lib/structuredData";
+import type { SeoFaq } from "@/lib/productSeo";
 
 export type ShopSearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -34,7 +38,25 @@ export type ShopListingConfig = {
   minProductsToIndex?: number;
   /** Language of the page (default English) */
   locale?: Locale;
+  /** Longer text shown under the products (the owner's, from the admin) */
+  about?: string;
+  /** Questions and answers shown at the end of the page (the owner's, from the admin) */
+  faqs?: SeoFaq[];
 };
+
+/** The page's own wording with what the owner wrote for its category in the admin laid over it. */
+async function withOwnerText(config: ShopListingConfig): Promise<ShopListingConfig> {
+  const own = await categoryPageText(config.locked?.category, config.locale ?? "en");
+  if (!own) return config;
+  return {
+    ...config,
+    title: own.title ?? config.title,
+    description: own.description ?? config.description,
+    intro: own.intro ?? config.intro,
+    about: own.about ?? config.about,
+    faqs: own.faqs.length ? own.faqs : config.faqs,
+  };
+}
 
 const PAGE_SIZE = 24;
 
@@ -49,7 +71,8 @@ const resolveState = async (config: ShopListingConfig, searchParams: ShopSearchP
 };
 
 /** Title, description, canonical and index rules for a shop or collection page. */
-export async function shopMetadata(config: ShopListingConfig, searchParams: ShopSearchParams): Promise<Metadata> {
+export async function shopMetadata(pageConfig: ShopListingConfig, searchParams: ShopSearchParams): Promise<Metadata> {
+  const config = await withOwnerText(pageConfig);
   const state = await resolveState(config, searchParams);
   const filtered = countActiveFilters(state, config.locked) > 0 || state.q !== "";
   const locale = config.locale ?? "en";
@@ -67,6 +90,8 @@ export async function shopMetadata(config: ShopListingConfig, searchParams: Shop
   const empty = result !== null && result.meta.total < Math.max(1, config.minProductsToIndex ?? 1);
   // The same products in another order are the same page: only the default order is indexed.
   const sorted = state.sort !== "" && state.sort !== (config.defaultSort ?? "");
+  // link previews (Facebook, WhatsApp): the first product's photo, else the shop's share picture
+  const image = result?.data.find((p) => p.primaryImage)?.primaryImage || siteConfig.ogImage;
 
   return {
     title: { absolute: `${config.title}${pageSuffix} | ${t.common.siteName}` },
@@ -82,11 +107,14 @@ export async function shopMetadata(config: ShopListingConfig, searchParams: Shop
       siteName: siteConfig.name,
       type: "website",
       ...ogLocale(locale),
+      images: [{ url: image, alt: config.heading }],
     },
+    twitter: { card: "summary_large_image", title: `${config.title} | ${t.common.siteName}`, description: config.description, images: [image] },
   };
 }
 
-export async function ShopListing({ config, searchParams }: { config: ShopListingConfig; searchParams: ShopSearchParams }) {
+export async function ShopListing({ config: pageConfig, searchParams }: { config: ShopListingConfig; searchParams: ShopSearchParams }) {
+  const config = await withOwnerText(pageConfig);
   const state = await resolveState(config, searchParams);
   const result = await fetchDiscovery(state, PAGE_SIZE);
   const locale = config.locale ?? "en";
@@ -130,12 +158,20 @@ export async function ShopListing({ config, searchParams }: { config: ShopListin
   };
 
   const emptyCollection = result && result.meta.total === 0 && !filtered;
+  const crumbs = [
+    { name: t.common.home, href: "/" },
+    ...(config.basePath === "/shop" ? [] : [{ name: t.common.shop, href: "/shop" }]),
+    { name: config.heading, href: config.basePath, current: true },
+  ];
+  const faqs = config.faqs ?? [];
+  const faqData = !filtered && result?.meta.page === 1 ? faqLd(faqs) : null;
 
   return (
     <div className="bg-white pb-8">
       {structuredData && !filtered && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(structuredData) }} />
       )}
+      {faqData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(faqData) }} />}
       {/* Plain links so search engines can walk the pages even without JavaScript */}
       {result && !filtered && result.meta.page > 1 && (
         <link rel="prev" href={localizePath(shopHref(config.basePath, { ...linkState, page: result.meta.page - 1 }, config.locked), locale)} />
@@ -144,7 +180,8 @@ export async function ShopListing({ config, searchParams }: { config: ShopListin
         <link rel="next" href={localizePath(shopHref(config.basePath, { ...linkState, page: result.meta.page + 1 }, config.locked), locale)} />
       )}
 
-      <header className="mx-auto w-full max-w-7xl 2xl:max-w-384 3xl:max-w-[1800px] px-3 sm:px-4 lg:px-6 2xl:px-8 pb-3 pt-4 sm:pt-6">
+      <header className="mx-auto w-full max-w-7xl 2xl:max-w-384 3xl:max-w-[1800px] px-3 sm:px-4 lg:px-6 2xl:px-8 pb-3 pt-1 sm:pt-2">
+        <Breadcrumbs items={crumbs} />
         <h1 className="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">{config.heading}</h1>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-[15px]">{config.intro}</p>
       </header>
@@ -172,6 +209,31 @@ export async function ShopListing({ config, searchParams }: { config: ShopListin
           locked={config.locked}
           result={result && { ...result, data: result.data.map((i) => slimItem(i, locale === "bn")) }}
         />
+      )}
+
+      {/* The owner's longer text and questions about this kind of product: first page only, never on
+          a filtered view (the same words on every page would be repeated text). */}
+      {!filtered && result?.meta.page === 1 && (config.about || faqs.length > 0) && (
+        <section className="mx-auto w-full max-w-7xl 2xl:max-w-384 3xl:max-w-[1800px] px-3 sm:px-4 lg:px-6 2xl:px-8 pt-8">
+          <div className="max-w-3xl">
+            {config.about && (
+              <div className="text-sm sm:text-[15px] leading-relaxed text-gray-700 whitespace-pre-line">{config.about}</div>
+            )}
+            {faqs.length > 0 && (
+              <>
+                <h2 className="mt-6 mb-2 text-lg sm:text-xl font-bold text-gray-900">{t.shop.faqHeading}</h2>
+                <dl className="rounded-2xl border border-gray-200 divide-y divide-gray-100">
+                  {faqs.map((f) => (
+                    <div key={f.question} className="px-4 py-3">
+                      <dt className="text-sm font-semibold text-gray-900">{f.question}</dt>
+                      <dd className="mt-1 text-sm text-gray-700 whitespace-pre-line">{f.answer}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            )}
+          </div>
+        </section>
       )}
     </div>
   );

@@ -3,11 +3,11 @@
 
 export const en = {
   meta: {
-    siteTitle: "Khushbuwaala - Premium Perfumes & Attars | Authentic Fragrances",
-    siteDescription:
-      "Discover Khushbuwaala's exquisite collection of premium perfumes, oriental attars, and natural fragrances. Authentic quality with fast delivery across Bangladesh.",
-    ogTitle: "Khushbuwaala - Premium Perfumes & Attars",
-    ogAlt: "Khushbuwaala Premium Perfumes",
+    // defaults for pages without their own text (no "authentic": inspired oils are not the original brands)
+    siteTitle: "Khushbuwaala – Perfume Oils, Attar & Oud in Bangladesh",
+    siteDescription: "Perfume oils, Arabian attars and oud from Khushbuwaala in Dhaka. Cash on delivery across Bangladesh.",
+    ogTitle: "Khushbuwaala – Perfume Oils, Attar & Oud",
+    ogAlt: "Khushbuwaala perfume oils and attars",
   },
 
   nav: {
@@ -101,7 +101,7 @@ export const en = {
       heading: "Arabian & oriental attar",
       intro: "Mukhallat, amber and bakhoor-style blends in the Arabian and Indian tradition: warm, rich and made to be noticed.",
       title: "Arabian & Oriental Attar",
-      description: "Arabian and oriental attars: mukhallat, amber and bakhoor-style blends. Alcohol-free and long-lasting, from Khushbuwaala.",
+      description: "Arabian and oriental attars: mukhallat, amber and bakhoor-style blends. Alcohol-free, in several sizes, from Khushbuwaala.",
       menu: "Arabian & Oriental Attar",
       menuDesc: "Mukhallat and Arabian blends",
     },
@@ -115,9 +115,9 @@ export const en = {
     },
     "musk-attar": {
       heading: "Musk attar",
-      intro: "Clean white musks, kasturi grades and musk blends with rose or amber. Soft, close and long-lasting.",
+      intro: "Clean white musks, kasturi grades and musk blends with rose or amber. Soft and close to the skin.",
       title: "Musk Attar & Kasturi",
-      description: "Musk attars: Musk Tahara, white musk, kasturi grades and musk blends. Alcohol-free and long-lasting, from Khushbuwaala.",
+      description: "Musk attars: Musk Tahara, white musk, kasturi grades and musk blends. Alcohol-free, in several sizes, from Khushbuwaala.",
       menu: "Musk Attar",
       menuDesc: "White musk and kasturi",
     },
@@ -238,7 +238,14 @@ export const en = {
     loadErrorText: "The shop did not answer in time. Please try again in a moment.",
     perfume: "Perfume",
     metaTitle: "{name} – {category} Price in Bangladesh",
-    metaDescription: "Buy {name} from Khushbuwaala with delivery across Bangladesh.",
+    metaDescription: "Buy {name} from Khushbuwaala in Dhaka. Choose your size and pay cash on delivery anywhere in Bangladesh.",
+    // inspired perfume oils: always "inspired by", never the original brand's product
+    inspiredMetaTitle: "Inspired by {name} – Perfume Oil Price in Bangladesh",
+    inspiredMetaTitleShort: "Inspired by {name} – Perfume Oil",
+    inspiredMetaDescription: "A Khushbuwaala perfume oil inspired by {name}, not the original brand's product. Choose your size and pay cash on delivery anywhere in Bangladesh.",
+    inspiredLine: "Inspired by {name}. A Khushbuwaala perfume oil, not the original brand's product.",
+    faqHeading: "Questions about {name}",
+    fromBlog: "Read more on our blog",
     layoutTitle: "Product Details",
     layoutDescription: "Explore our premium products at Khushbuwaala.",
     detailsHeading: "Product Details",
@@ -287,9 +294,10 @@ export const en = {
       close: "Close lightbox",
       prev: "Previous image",
       next: "Next image",
-      alt: "{name} - Premium perfume bottle",
-      thumbAlt: "{name} thumbnail {n}",
-      fullAlt: "{name} - Full size view",
+      // the main photo (when the owner has not written a description of it in the admin)
+      alt: "{name}: perfume oil bottle from Khushbuwaala",
+      // any other photo of the product
+      otherAlt: "{name}: photo {n} of {total}",
     },
     profile: {
       heading: "{name} at a glance",
@@ -306,7 +314,7 @@ export const en = {
       moreSimilar: "More similar perfumes",
     },
     descTitle: "Description & Fragrance Profile",
-    fallbackDesc: "Experience {name}, meticulously blended with high-grade perfume oils for optimal depth, richness, and longevity.",
+    fallbackDesc: "{name}, a perfume oil from Khushbuwaala.",
     fallbackName: "this exquisite fragrance",
     genericDesc: "Premium perfume from Khushbuwaala",
     notes: {
@@ -418,6 +426,7 @@ export const en = {
 
   shop: {
     pageSuffix: " – Page {n}",
+    faqHeading: "Common questions",
     filters: "Filters",
     searchPlaceholder: "Try “oud”, “sweet”, “rose”, “গোলাপ”…",
     searchAria: "Search perfumes by name, scent or note",
@@ -614,7 +623,7 @@ export const en = {
     cod: "Cash on Delivery",
     loading: "Loading your cart",
     setTitle: "Make it a signature set",
-    setText: "Pair your current picks with a complementary note for a richer, longer-lasting scent experience.",
+    setText: "Pair your current picks with a scent that goes well with them.",
     exploreMore: "Explore More",
     authentic: "Authentic Perfumes",
     authenticText: "Pure organic & synthetic blends.",

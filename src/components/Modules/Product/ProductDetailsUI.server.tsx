@@ -22,6 +22,7 @@ import { fill } from "@/i18n/format";
 import { localizePath } from "@/i18n/config";
 import { siteConfig } from "@/config/site";
 import { nameBnFor } from "@/i18n/product";
+import { isInspired } from "@/lib/inspired";
 import { BEST_SELLER_UNITS, sizeSavingPercent } from "@/lib/productPricing";
 import { PreOrderLine } from "@/components/ReusableUI/PreOrder";
 import KhushbuwaaliEntry from "@/components/Modules/Khushbuwaali/KhushbuwaaliEntry";
@@ -155,6 +156,10 @@ export default function ProductDetailsUI({
             {product.name}
           </h1>
           {nameBn && <p lang="bn" className="text-base sm:text-lg font-semibold text-gray-600 leading-snug">{nameBn}</p>}
+          {/* an inspired oil says so right under its name: it is Khushbuwaala's own oil, not the original */}
+          {isInspired(product) && product.name && (
+            <p className="text-sm text-gray-600 leading-snug">{fill(p.inspiredLine, { name: product.name })}</p>
+          )}
         </div>
 
         {/* Price Section */}

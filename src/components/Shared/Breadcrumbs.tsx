@@ -3,10 +3,8 @@
 import React from "react";
 import Link from "@/i18n/client"
 import { ChevronRight, Home } from "lucide-react";
-import Script from "next/script";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/i18n/client";
-import { localizePath } from "@/i18n/config";
 
 export interface BreadcrumbItem {
   name: string;
@@ -21,26 +19,10 @@ interface BreadcrumbsProps {
 
 export default function Breadcrumbs({ items, className }: BreadcrumbsProps) {
   const locale = useLocale();
-  // Structured data for SEO
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      item: `https://khushbuwaala.com${localizePath(item.href, locale)}`,
-    })),
-  };
-
+  // The matching BreadcrumbList for search engines is written by the page itself, on the server
+  // (lib/structuredData: breadcrumbLd), so it is in the HTML Google reads.
   return (
     <>
-      <Script
-        id="breadcrumb-ld-json"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        strategy="afterInteractive"
-      />
 
       <nav
         aria-label={locale === "bn" ? "পেজের অবস্থান" : "Breadcrumb navigation"}
@@ -60,8 +42,6 @@ export default function Breadcrumbs({ items, className }: BreadcrumbsProps) {
             "text-[length:clamp(10px,3.2vw,12px)] sm:text-sm text-gray-600",
             "min-w-0"
           )}
-          itemScope
-          itemType="https://schema.org/BreadcrumbList"
         >
           {items.map((item, index) => {
             const isFirst = index === 0;
@@ -76,20 +56,15 @@ export default function Breadcrumbs({ items, className }: BreadcrumbsProps) {
                   // only the current page may give up space
                   isLast ? "min-w-0 flex-1" : "shrink-0"
                 )}
-                itemProp="itemListElement"
-                itemScope
-                itemType="https://schema.org/ListItem"
               >
-                <meta itemProp="position" content={String(index + 1)} />
 
                 {isFirst ? (
                   <Link
                     href={item.href}
                     className="inline-flex items-center gap-1 py-1 hover:text-pink-600 transition-colors"
-                    itemProp="item"
                   >
                     <Home className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-                    <span itemProp="name" className="sr-only font-medium sm:not-sr-only">
+                    <span className="sr-only font-medium sm:not-sr-only">
                       {item.name}
                     </span>
                   </Link>
@@ -100,7 +75,7 @@ export default function Breadcrumbs({ items, className }: BreadcrumbsProps) {
                       "font-medium text-gray-900",
                       "min-w-0 max-w-full truncate"
                     )}
-                    itemProp="name"
+                   
                     aria-current="page"
                     title={item.name}
                   >
@@ -110,10 +85,9 @@ export default function Breadcrumbs({ items, className }: BreadcrumbsProps) {
                   <Link
                     href={item.href}
                     className="hover:text-pink-600 transition-colors"
-                    itemProp="item"
                     title={item.name}
                   >
-                    <span itemProp="name">{item.name}</span>
+                    <span>{item.name}</span>
                   </Link>
                 )}
 

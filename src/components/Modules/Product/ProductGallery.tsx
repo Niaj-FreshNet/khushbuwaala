@@ -20,9 +20,13 @@ interface ProductGalleryProps {
   product: Pick<IProduct, "id" | "name" | "primaryImage" | "otherImages"> & { variants?: GalleryVariant[] };
   /** A small control drawn in the bottom-left corner of the photo (the save button). */
   corner?: React.ReactNode;
+  /** What the main photo shows, for search engines and screen readers (the owner's text, or a plain line). */
+  imageAlt?: string;
+  /** The name to use in the other photos' descriptions ("Inspired by …" for inspired oils). */
+  photoName?: string;
 }
 
-export default function ProductGallery({ product, corner }: ProductGalleryProps) {
+export default function ProductGallery({ product, corner, imageAlt, photoName }: ProductGalleryProps) {
   const variants = product.variants;
 
   // Every picture of the product, once each: the main picture, the extra pictures, then each
@@ -39,6 +43,11 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
 
   const [activeIdx, setActiveIdx] = useState(0);
   const g = useT().product.gallery;
+  const name = photoName || product.name;
+  // the first photo is the main one; the others are numbered (thumbnails repeat them, so they are left
+  // without text and their buttons say which photo they show)
+  const altFor = (idx: number) =>
+    idx === 0 ? imageAlt || fill(g.alt, { name }) : fill(g.otherAlt, { name, n: idx + 1, total: images.length });
 
   // The picture follows the chosen size: a size with its own picture shows that picture (the
   // default size too); a size without one shows the main picture. The page itself opens on the
@@ -115,7 +124,7 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
           <div className="relative w-full h-full">
             <Image
               src={images[activeIdx]}
-              alt={fill(g.alt, { name: product.name })}
+              alt={altFor(activeIdx)}
               fill
               fetchPriority="high"
               onLoad={(e) => {
@@ -173,7 +182,7 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
             >
               <Image
                 src={src}
-                alt={fill(g.thumbAlt, { name: product.name, n: idx + 1 })}
+                alt=""
                 width={64}
                 height={64}
                 className="object-cover w-full h-full"
@@ -232,7 +241,7 @@ export default function ProductGallery({ product, corner }: ProductGalleryProps)
             <div className="relative max-w-4xl max-h-[90vh] w-full h-full flex items-center justify-center">
               <Image
                 src={images[activeIdx]}
-                alt={fill(g.fullAlt, { name: product.name })}
+                alt={altFor(activeIdx)}
                 width={900}
                 height={900}
                 className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"

@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import { getProductBySlug } from "@/lib/Functions/ServerFn";
 import ProductDetailPage from "./_components/ProductDetailPage";
 import { siteConfig } from "@/config/site";
-import { htmlToText, toSummary } from "@/lib/text";
+import { htmlToText } from "@/lib/text";
+import { describe, fitTitle } from "@/lib/seoText";
+import { brandFor, inspiredByName, isInspired } from "@/lib/inspired";
+import { ldJson, ORG_ID } from "@/lib/structuredData";
 import type { IProductResponse } from "@/types/product.types";
 import { getPrebuildSlugs } from "@/lib/productPrebuild";
 import { asLocale, type Locale } from "@/i18n/config";
@@ -17,9 +20,36 @@ interface Props {
 }
 
 // Fields the admin can fill in for search engines; older products do not have them.
-type SeoFields = { metaTitle?: string | null; metaDescription?: string | null; reviewCount?: number; averageRating?: number };
+type SeoFields = { metaTitle?: string | null; metaDescription?: string | null };
 
 const titleCase = (text: string) => text.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_m, sep: string, ch: string) => sep + ch.toUpperCase());
+
+/** Title and description for search results. The admin's own text wins, except that an inspired
+ *  oil's title must say "inspired" (an old generator wrote titles naming only the original brand). */
+function productSeoText(product: IProductResponse, locale: Locale): { title: string; description: string } {
+  const t = getDict(locale);
+  const seo = product as IProductResponse & SeoFields;
+  const inspired = isInspired(product);
+  const ownTitle = seo.metaTitle?.trim();
+  const ownDescription = seo.metaDescription?.trim();
+  if (inspired) {
+    const name = product.name.trim();
+    return {
+      title: ownTitle && /inspired|ইন্সপায়ার্ড|অনুপ্রেরণা/i.test(ownTitle)
+        ? ownTitle
+        : fitTitle([fill(t.product.inspiredMetaTitle, { name }), fill(t.product.inspiredMetaTitleShort, { name })]),
+      description: ownDescription && /inspired|অনুপ্রেরণা|ইন্সপায়ার্ড/i.test(ownDescription)
+        ? ownDescription
+        : fill(t.product.inspiredMetaDescription, { name }),
+    };
+  }
+  const categoryId = (product.category?.categoryName ?? "").toLowerCase().trim().replace(/\s+/g, "-");
+  const category = t.categoryNames[categoryId] || (product.category?.categoryName ? titleCase(product.category.categoryName) : t.product.perfume);
+  return {
+    title: ownTitle || fitTitle([fill(t.product.metaTitle, { name: product.name, category }), `${product.name} – ${category}`, product.name]),
+    description: ownDescription || describe(product.description, fill(t.product.metaDescription, { name: product.name }), locale),
+  };
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, lang } = await params;
@@ -37,13 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const product = localizeProduct(found, locale);
   const seo = product as IProductResponse & SeoFields;
-  const categoryId = (product.category?.categoryName ?? "").toLowerCase().trim().replace(/\s+/g, "-");
-  const category = t.categoryNames[categoryId] || (product.category?.categoryName ? titleCase(product.category.categoryName) : t.product.perfume);
-  const title = seo.metaTitle?.trim() || fill(t.product.metaTitle, { name: product.name, category });
-  const description =
-    seo.metaDescription?.trim() ||
-    toSummary(product.description) ||
-    fill(t.product.metaDescription, { name: product.name });
+  const { title, description } = productSeoText(product, locale);
   // An untranslated product's Bangla address shows the English description: it is not offered to
   // search engines as a Bangla page; its canonical is the English page and no language pair is claimed.
   const translated = hasBanglaText(found);
@@ -57,16 +81,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: languageAlternates(`/product/${slug}`, locale, translated),
     openGraph: {
       type: "website",
-      title: product.name,
+      title,
       description,
       url,
       siteName: siteConfig.name,
       ...ogLocale(translated ? locale : "en"),
-      images: image ? [{ url: image, alt: product.name }] : undefined,
+      images: image ? [{ url: image, alt: seo.metaTitle?.trim() || title }] : undefined,
     },
     twitter: {
       card: "summary_large_image",
-      title: product.name,
+      title,
       description,
       images: image ? [image] : undefined,
     },
@@ -80,23 +104,38 @@ function preOrderShipDate(leadDays: number): string {
   return `${dhaka.toISOString().slice(0, 10)}T00:00:00+06:00`;
 }
 
-/** schema.org Product data for Google (rich results, Shopping). Only facts the page shows. */
-function productStructuredData(product: IProductResponse, slug: string, locale: Locale, leadDays: number) {
-  const seo = product as IProductResponse & SeoFields;
+const reviewerName = (r: { title?: string | null; user?: { name?: string | null } | null }): string | null => {
+  for (const candidate of [r.title, r.user?.name]) {
+    const name = candidate?.trim();
+    // a review signed with the shop's own name is not a customer's: it is left out of the review list
+    if (name && /khushbu\s*waala/i.test(name)) return null;
+    if (name && name.toLowerCase() !== "anonymous") return name;
+  }
+  return null;
+};
+
+/** schema.org Product data for Google (rich results, Shopping). Only facts the page shows.
+ *  `url` is the page's canonical address (English when the product has no Bangla text). */
+function productStructuredData(product: IProductResponse, url: string, locale: Locale, leadDays: number) {
   const prices = (product.variants ?? []).map((v) => Number(v.price)).filter((p) => Number.isFinite(p) && p > 0);
-  const url = absoluteUrl(`/product/${slug}`, locale);
-  const reviewCount = Number(seo.reviewCount) || 0;
+  const inspired = isInspired(product);
+  const brand = brandFor(product);
+  // a rating only from published reviews (the backend sends only those; checked again here)
+  const reviews = (product.reviews ?? []).filter((r) => r.isPublished !== false && Number(r.rating) >= 1 && Number(r.rating) <= 5);
+  const average = reviews.length ? reviews.reduce((s, r) => s + Number(r.rating), 0) / reviews.length : 0;
+  const t = getDict(locale);
+  const text = htmlToText(product.description);
 
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.name,
+    name: inspired ? inspiredByName(product.name) : product.name,
     inLanguage: locale === "bn" ? "bn" : "en",
-    description: htmlToText(product.description).slice(0, 5000),
+    description: (inspired ? `${fill(t.product.inspiredLine, { name: product.name })} ${text}` : text).slice(0, 5000),
     image: [product.primaryImage, ...(product.otherImages ?? [])].filter(Boolean),
     sku: product.id,
     url,
-    ...(product.brand?.trim() ? { brand: { "@type": "Brand", name: product.brand.trim() } } : {}),
+    ...(brand ? { brand: { "@type": "Brand", name: brand } } : {}),
     ...(product.category?.categoryName ? { category: titleCase(product.category.categoryName) } : {}),
     ...(prices.length
       ? {
@@ -113,13 +152,27 @@ function productStructuredData(product: IProductResponse, slug: string, locale: 
               ? { availability: "https://schema.org/PreOrder", availabilityStarts: preOrderShipDate(leadDays) }
               : { availability: "https://schema.org/InStock" }),
             itemCondition: "https://schema.org/NewCondition",
-            seller: { "@type": "Organization", name: siteConfig.name },
+            seller: { "@id": ORG_ID },
           },
         }
       : {}),
-    // a rating is only sent when real, published reviews exist
-    ...(reviewCount > 0 && Number(seo.averageRating) > 0
-      ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Number(seo.averageRating).toFixed(1), reviewCount } }
+    ...(reviews.length
+      ? {
+          aggregateRating: { "@type": "AggregateRating", ratingValue: average.toFixed(1), reviewCount: reviews.length, bestRating: 5, worstRating: 1 },
+          // the newest reviews with a named author, as listed on the page (the name a guest typed is
+          // stored as the review's title, as the review list shows it)
+          review: reviews
+            .map((r) => ({ r, author: reviewerName(r) }))
+            .filter((x): x is { r: (typeof reviews)[number]; author: string } => !!x.author)
+            .slice(0, 5)
+            .map(({ r, author }) => ({
+              "@type": "Review",
+              author: { "@type": "Person", name: author },
+              datePublished: new Date(r.createdAt).toISOString().slice(0, 10),
+              reviewRating: { "@type": "Rating", ratingValue: Number(r.rating), bestRating: 5, worstRating: 1 },
+              ...(r.comment?.trim() ? { reviewBody: r.comment.trim() } : {}),
+            })),
+        }
       : {}),
   };
 }
@@ -132,13 +185,14 @@ export default async function ProductPage({ params }: Props) {
   if (!found) return notFound();
   const product = localizeProduct(found, locale);
   const { preOrder } = await getStorefrontSettings();
+  const url = absoluteUrl(`/product/${slug}`, hasBanglaText(found) ? locale : "en");
 
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productStructuredData(product, slug, locale, preOrder.leadDays)).replace(/</g, "\\u003c"),
+          __html: ldJson(productStructuredData(product, url, locale, preOrder.leadDays)),
         }}
       />
       <ProductDetailPage product={product} locale={locale} />

@@ -19,21 +19,6 @@ export default function CartLayout({ children }: { children: React.ReactNode }) 
     <>
       {children}
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "ShoppingCart",
-            mainEntity: {
-              "@type": "Organization",
-              name: "Khushbuwaala",
-              url: "https://khushbuwaala.com",
-              description: "Premium perfume oils and attar collection in Bangladesh",
-            },
-          }),
-        }}
-      />
     </>
   );
 }

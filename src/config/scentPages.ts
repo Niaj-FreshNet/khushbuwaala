@@ -58,7 +58,7 @@ export const FAMILY_PAGES: Record<string, ScentCopy> = {
     name: "Sweet",
     heading: "Sweet perfumes",
     intro: "Vanilla, honey and caramel warmth. Sweet scents feel comforting and tend to last; a little goes a long way in the evening.",
-    description: "Sweet perfume oils with vanilla, honey and caramel. Warm, comforting scents, many of them long-lasting.",
+    description: "Sweet perfume oils with vanilla, honey and caramel. Warm, comforting scents.",
   },
   gourmand: {
     name: "Gourmand",
@@ -82,7 +82,7 @@ export const FAMILY_PAGES: Record<string, ScentCopy> = {
     name: "Amber",
     heading: "Amber perfumes",
     intro: "Golden, warm and slightly sweet. Amber gives a perfume depth and a long, comfortable trail on clothes.",
-    description: "Amber perfume oils and attars with golden, warm depth. Long-lasting scents for evenings and cooler days.",
+    description: "Amber perfume oils and attars with golden, warm depth. Scents for evenings and cooler days.",
   },
   oriental: {
     name: "Oriental",
@@ -99,7 +99,7 @@ export const FAMILY_PAGES: Record<string, ScentCopy> = {
   woody: {
     name: "Woody",
     heading: "Woody perfumes",
-    intro: "Sandalwood, cedar and oud. Woody scents are steady and grown-up, and they are the base of most long-lasting perfumes.",
+    intro: "Sandalwood, cedar and oud. Woody scents are steady and grown-up, and they sit at the base of many perfumes.",
     description: "Woody perfume oils and attars with sandalwood, cedar and oud. Deep, steady scents that last.",
   },
   earthy: {
@@ -139,13 +139,13 @@ export const NOTE_PAGES: Record<string, ScentCopy> = {
     name: "Musk",
     heading: "Musk perfumes & attars",
     intro: "Clean white musk, warm amber musk and deep black musk. Soft on the skin and long on clothes.",
-    description: "Musk perfume oils and attars: white musk, amber musk and black musk. Soft, warm and long-lasting.",
+    description: "Musk perfume oils and attars: white musk, amber musk and black musk. Soft and warm.",
   },
   amber: {
     name: "Amber",
     heading: "Amber perfumes & attars",
     intro: "Perfumes with a warm, golden amber note that gives depth and a comfortable, lasting trail.",
-    description: "Perfume oils and attars with amber: warm, golden and long-lasting.",
+    description: "Perfume oils and attars with amber: warm and golden.",
   },
   vanilla: {
     name: "Vanilla",
@@ -157,12 +157,12 @@ export const NOTE_PAGES: Record<string, ScentCopy> = {
     name: "Sandalwood",
     heading: "Sandalwood perfumes & attars",
     intro: "Smooth, creamy wood with a calm, almost milky warmth. Sandalwood is gentle, lasting and never loud.",
-    description: "Sandalwood perfume oils and attars: smooth, creamy, calm wood. Gentle and long-lasting.",
+    description: "Sandalwood perfume oils and attars: smooth, creamy, calm wood. Gentle and calm.",
   },
   jasmine: {
     name: "Jasmine",
     heading: "Jasmine perfumes & attars",
-    intro: "Jasmine, including beli, is sweet, heady and unmistakable. A familiar scent here, in a form that lasts all day.",
+    intro: "Jasmine, including beli, is sweet, heady and unmistakable. A familiar scent in Bangladesh, here as perfume oil.",
     description: "Jasmine perfume oils and attars: sweet, heady white flowers that last.",
   },
   saffron: {
@@ -175,7 +175,7 @@ export const NOTE_PAGES: Record<string, ScentCopy> = {
     name: "Patchouli",
     heading: "Patchouli perfumes",
     intro: "Earthy, slightly sweet and deep. Patchouli gives a perfume weight and staying power.",
-    description: "Perfume oils with patchouli: earthy, deep and long-lasting.",
+    description: "Perfume oils with patchouli: earthy and deep.",
   },
   vetiver: {
     name: "Vetiver",

@@ -21,7 +21,7 @@ export function CategoryCard({ CategoryName, CategoryImage, CategoryLink, locale
     >
       <Image
         src={CategoryImage || "/placeholder.png"}
-        alt=""
+        alt={CategoryName} // the link has its own label; this names the picture for image search
         fill
         sizes="(max-width: 640px) 33vw, 17vw"
         className="object-cover transition-transform duration-500 ease-out motion-reduce:transition-none sm:group-hover:scale-105"

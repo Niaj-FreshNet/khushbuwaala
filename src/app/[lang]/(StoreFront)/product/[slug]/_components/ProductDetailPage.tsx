@@ -14,6 +14,12 @@ import TrackVariantChange from "./TrackVariantChange";
 import type { Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/server";
 import type { Messages } from "@/i18n/messages/en";
+import Link from "@/i18n/client";
+import { fill } from "@/i18n/format";
+import { fetchBlogsForProduct } from "@/lib/blog";
+import { breadcrumbLd, faqLd, ldJson } from "@/lib/structuredData";
+import { productFaqs, productImageAlt } from "@/lib/productSeo";
+import { inspiredByName, isInspired } from "@/lib/inspired";
 
 interface IProductResponseProps {
     product: IProductResponse;
@@ -83,17 +89,25 @@ const generateBreadcrumbs = (product: IProduct, locale: Locale, categoryName?: s
 };
 
 // ✅ SERVER COMPONENT - No "use client"
-export default function ProductDetailPage({ product, locale }: IProductResponseProps) {
+export default async function ProductDetailPage({ product, locale }: IProductResponseProps) {
     const t = getDict(locale);
     const mappedProduct: IProduct = { ...mapProductResponseToProduct(product), nameBn: product.bn?.name ?? null };
     const categoryName = product.category?.categoryName;
     const profile = (product as IProductResponse & { profile?: ProductProfile }).profile;
     const breadcrumbItems = generateBreadcrumbs(mappedProduct, locale, categoryName);
+    // questions the owner wrote for this product (admin), and blog posts that mention it
+    const faqs = productFaqs(product, locale);
+    const faqData = faqLd(faqs);
+    const posts = (await fetchBlogsForProduct(product.slug)).slice(0, 4);
+    const photoName = isInspired(product) ? inspiredByName(product.name) : product.name;
+    const imageAlt = productImageAlt(product, locale) ?? fill(t.product.gallery.alt, { name: photoName });
     // const categoryInfo = getCategoryInfo(mappedProduct.categoryId);
 
     return (
         <>
-            {/* Breadcrumbs */}
+            {/* Breadcrumbs (the trail for search engines is written here, on the server) */}
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbLd(breadcrumbItems, locale)) }} />
+            {faqData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(faqData) }} />}
             <div className="bg-white">
                 <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 pt-1.5 sm:pt-2.5 pb-0.5 sm:pb-1.5">
                     <Breadcrumbs items={breadcrumbItems} />
@@ -117,6 +131,8 @@ export default function ProductDetailPage({ product, locale }: IProductResponseP
                                     <div className="relative w-full max-w-[520px] lg:max-w-none lg:sticky lg:top-[calc(var(--kw-nav-offset,4rem)+1rem)] lg:transition-[top] lg:duration-500 lg:ease-out motion-reduce:transition-none">
                                         <ProductGallery
                                             product={product}
+                                            imageAlt={imageAlt}
+                                            photoName={photoName}
                                             corner={
                                                 <WishlistButton
                                                     product={{ id: product.id, name: product.name, slug: product.slug, primaryImage: product.primaryImage, minPrice: product.minPrice, brand: product.brand }}
@@ -145,6 +161,37 @@ export default function ProductDetailPage({ product, locale }: IProductResponseP
                                         <div id="product-accordion">
                                             <ProductAccordion product={mappedProduct} />
                                         </div>
+
+                                        {faqs.length > 0 && (
+                                            <section className="mt-6">
+                                                <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-2">
+                                                    {fill(t.product.faqHeading, { name: product.name })}
+                                                </h2>
+                                                <dl className="rounded-2xl border border-gray-200 divide-y divide-gray-100">
+                                                    {faqs.map((f) => (
+                                                        <div key={f.question} className="px-4 py-3">
+                                                            <dt className="text-sm font-semibold text-gray-900">{f.question}</dt>
+                                                            <dd className="mt-1 text-sm text-gray-700 whitespace-pre-line">{f.answer}</dd>
+                                                        </div>
+                                                    ))}
+                                                </dl>
+                                            </section>
+                                        )}
+
+                                        {posts.length > 0 && (
+                                            <section className="mt-6">
+                                                <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-2">{t.product.fromBlog}</h2>
+                                                <ul className="rounded-2xl border border-gray-200 divide-y divide-gray-100">
+                                                    {posts.map((post) => (
+                                                        <li key={post.slug}>
+                                                            <Link href={`/blog/${post.slug}`} className="block px-4 py-3 text-sm font-medium text-gray-900 hover:text-emerald-700">
+                                                                {(locale === "bn" && post.bn?.title?.trim()) || post.title}
+                                                            </Link>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </section>
+                                        )}
                                     </div>
                                 </div>
                             </div>

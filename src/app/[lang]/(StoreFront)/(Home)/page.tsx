@@ -7,6 +7,7 @@ import { BrandStory } from "@/components/Modules/Home/BrandStory"
 import { HomeReviews } from "@/components/Modules/Home/HomeReviews"
 import { getStorefrontSettings } from "@/lib/storefrontSettings"
 import { absoluteUrl, languageAlternates, ogLocale, pageLang } from "@/i18n/server"
+import { ldJson, storeLd } from "@/lib/structuredData"
 
 type Props = { params: Promise<{ lang: string }> }
 
@@ -20,6 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: t.home.metaTitle,
       description: t.home.ogDescription,
       url: absoluteUrl("/", locale),
+      type: "website",
       ...ogLocale(locale),
       images: [{ url: "/banners/share.jpg", width: 1200, height: 630, alt: t.home.ogAlt }],
     },
@@ -49,9 +51,15 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <div className="w-full mx-auto">
-      <h1 className="sr-only">{t.home.h1}</h1>
+      {/* the Dhaka showroom for search engines (Google Maps and local results) */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(storeLd()) }} />
 
       <CarouselSlider slides={hero} />
+
+      {/* The page's one main heading: visible (it used to be hidden), small and plain under the banners */}
+      <h1 className="mx-auto w-full max-w-7xl 2xl:max-w-384 3xl:max-w-[1800px] px-3 sm:px-4 lg:px-6 2xl:px-8 pt-3 sm:pt-4 text-sm sm:text-base font-semibold text-gray-700">
+        {t.home.h1}
+      </h1>
 
       {/* No loading placeholders here on purpose: the page is built ahead of time and refreshed
           every minute, so a placeholder would only add markup that no visitor ever sees. */}

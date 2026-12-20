@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 import Script from "next/script"
 import "../globals.css"
 import { siteConfig } from "@/config/site"
+import { ldJson, siteGraph } from "@/lib/structuredData"
 import { Providers } from "@/lib/Providers"
 import { isLocale, LOCALES, HTML_LANG } from "@/i18n/config"
 import { LocaleProvider } from "@/i18n/client"
@@ -48,80 +49,6 @@ const marcellus = Marcellus({
 
 const GTM_ID = "GTM-KDFMX5QL"
 
-// SEO: Structured Data for Khushbuwaala Navigation (moved from navbar)
-const navigationStructuredData = {
-  "@context": "https://schema.org",
-  "@type": "SiteNavigationElement",
-  name: "Khushbuwaala Main Navigation",
-  url: "https://khushbuwaala.com",
-  hasPart: [
-    {
-      "@type": "WebPage",
-      name: "Home",
-      url: "https://khushbuwaala.com/",
-      description: "Khushbuwaala homepage with featured perfumes and collections",
-    },
-    {
-      "@type": "WebPage",
-      name: "New Arrivals",
-      url: "https://khushbuwaala.com/new-arrivals",
-      description: "Latest perfume arrivals and new fragrance collections",
-    },
-    {
-      "@type": "WebPage",
-      name: "All Collection",
-      url: "https://khushbuwaala.com/shop",
-      description: "Complete collection of perfumes, attars, and fragrances",
-    },
-    {
-      "@type": "WebPage",
-      name: "For Women",
-      url: "https://khushbuwaala.com/womens-perfume",
-      description: "Exclusive perfume collection designed for women",
-    },
-    {
-      "@type": "WebPage",
-      name: "Gifts and Packages",
-      url: "https://khushbuwaala.com/gifts-and-packages",
-      description: "Perfect gift sets and perfume packages for special occasions",
-    },
-  ],
-}
-
-// SEO: Enhanced Structured Data for Organization (moved from footer)
-// Organization data for search engines. Only what the site itself states: the showroom address
-// (Stores page), the public phone and email, and the social pages linked in the footer.
-// Opening hours are left out until the owner confirms them.
-const organizationStructuredData = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Khushbuwaala",
-  url: "https://khushbuwaala.com",
-  logo: "https://khushbuwaala.com/images/khushbuwaala.webp",
-  description: "Perfume oils, Arabian attars and oud from Dhaka, Bangladesh. Khushbuwaala since 2020.",
-  foundingDate: "2020",
-  contactPoint: {
-    "@type": "ContactPoint",
-    telephone: "+8801777152588",
-    contactType: "customer service",
-    email: "khushbuwaala@gmail.com",
-    areaServed: "BD",
-    availableLanguage: ["English", "Bengali"],
-  },
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Shop-G/138, Eastern Banabithi Shopping Complex, South Banasree",
-    addressLocality: "Khilgaon, Dhaka",
-    postalCode: "1219",
-    addressCountry: "BD",
-  },
-  sameAs: [
-    "https://facebook.com/khushbuwaala",
-    "https://www.instagram.com/khushbuwaala_perfumes",
-    "https://www.youtube.com/@khushbuwaala_perfumes",
-  ],
-}
-
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }))
 }
@@ -147,7 +74,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     openGraph: {
       title: t.meta.ogTitle,
       description: t.meta.siteDescription,
-      url: siteConfig.url,
+      // no url here: a page without its own would share the home page's address in previews
       siteName: siteConfig.name,
       images: [
         {
@@ -223,40 +150,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           />
         </noscript>
 
-        {/* SEO: Structured Data for Website */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebSite",
-              name: siteConfig.name,
-              url: siteConfig.url,
-              description: siteConfig.description,
-              potentialAction: {
-                "@type": "SearchAction",
-                target: `${siteConfig.url}/shop?q={search_term_string}`,
-                "query-input": "required name=search_term_string",
-              },
-            }),
-          }}
-        />
-
-        {/* SEO: Structured Data for Navigation */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(navigationStructuredData),
-          }}
-        />
-
-        {/* SEO: Enhanced Structured Data for Organization */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationStructuredData),
-          }}
-        />
+        {/* Search engines: the website and the business behind it (one graph, see lib/structuredData) */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(siteGraph(lang)) }} />
 
         <LocaleProvider locale={lang}>
           <Providers>{children}</Providers>

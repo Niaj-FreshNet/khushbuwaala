@@ -140,6 +140,13 @@ const AccordionItem = ({
       </div>
     </button>
 
+    {/* A closed section stays in the page, hidden, so its text (description, reviews) is in the HTML
+        search engines read; opening it shows the same content with the usual animation. */}
+    {!isOpen && (
+      <div hidden>
+        <div className="px-4 pb-4 pt-1 sm:px-5 sm:pb-5 border-t border-gray-100">{children}</div>
+      </div>
+    )}
     <AnimatePresence initial={false}>
       {isOpen && (
         <motion.div
@@ -186,7 +193,11 @@ export default function ProductAccordion({
     skip: !product?.id,
   });
 
-  const reviews: ExtendedReview[] = Array.isArray(data?.data) ? data.data : [];
+  // The product page arrives with its published reviews, so they are shown (and in the HTML) at once;
+  // the list is asked again in the browser to pick up a review written a moment ago.
+  const initialReviews = (product?.reviews ?? []).filter((rev) => rev.isPublished !== false) as ExtendedReview[];
+  const reviews: ExtendedReview[] = Array.isArray(data?.data) ? data.data : initialReviews;
+  const showLoading = loadingReviews && initialReviews.length === 0;
   const [createReview] = useCreateReviewMutation();
 
   const toggleSection = (section: string) => {
@@ -591,7 +602,7 @@ export default function ProductAccordion({
 
           {/* Customer Reviews List */}
           <div className="space-y-1.5">
-            {loadingReviews ? (
+            {showLoading ? (
               <p className="text-center py-5 text-xs sm:text-sm text-gray-500">{r.loading}</p>
             ) : reviews.length === 0 ? (
               <div className="p-5 text-center rounded-xl bg-gray-50 border border-dashed border-gray-200">

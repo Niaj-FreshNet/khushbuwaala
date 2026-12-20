@@ -4,8 +4,7 @@ export const siteConfig = {
   url: "https://khushbuwaala.com",
   // One place for the shop's contact numbers (international format, no "+", for wa.me links)
   contact: { phone: "+8801777152588", whatsapp: "8801777152588" },
-  description:
-    "Discover Khushbuwaala's exquisite collection of premium perfumes, oriental attars, and natural fragrances. Authentic quality with fast delivery across Bangladesh.",
+  description: "Perfume oils, Arabian attars and oud from Khushbuwaala in Dhaka. Cash on delivery across Bangladesh.",
   keywords: "perfume, attar, fragrance, Khushbuwaala, oriental perfume, natural attar, Bangladesh perfume",
   authors: [{ name: "Khushbuwaala" }],
   creator: "Khushbuwaala",

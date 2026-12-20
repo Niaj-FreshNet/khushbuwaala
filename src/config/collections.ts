@@ -34,7 +34,7 @@ export const collections = {
       "Mukhallat, amber and bakhoor-style blends in the Arabian and Indian tradition: warm, rich and made to be noticed.",
     title: "Arabian & Oriental Attar",
     description:
-      "Arabian and oriental attars: mukhallat, amber and bakhoor-style blends. Alcohol-free and long-lasting, from Khushbuwaala.",
+      "Arabian and oriental attars: mukhallat, amber and bakhoor-style blends. Alcohol-free, in several sizes, from Khushbuwaala.",
     locked: { category: ["oriental-attar"] },
   },
   "floral-attar": {
@@ -49,10 +49,10 @@ export const collections = {
   "musk-attar": {
     basePath: "/musk-attar",
     heading: "Musk attar",
-    intro: "Clean white musks, kasturi grades and musk blends with rose or amber. Soft, close and long-lasting.",
+    intro: "Clean white musks, kasturi grades and musk blends with rose or amber. Soft and close to the skin.",
     title: "Musk Attar & Kasturi",
     description:
-      "Musk attars: Musk Tahara, white musk, kasturi grades and musk blends. Alcohol-free and long-lasting, from Khushbuwaala.",
+      "Musk attars: Musk Tahara, white musk, kasturi grades and musk blends. Alcohol-free, in several sizes, from Khushbuwaala.",
     locked: { category: ["musk-attar"] },
   },
   "oud-attar": {

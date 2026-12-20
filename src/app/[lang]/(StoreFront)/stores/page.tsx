@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import Head from "next/head";
+import { breadcrumbLd, ldJson, storeLd } from "@/lib/structuredData";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Clock, Phone } from "lucide-react";
@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import Link from "@/i18n/client";
 
 export const metadata: Metadata = {
-  title: "Store Locator",
+  title: "Showroom in Dhaka (South Banasree)",
   // the page is English only: the Bangla address points to this one
   alternates: { canonical: "https://khushbuwaala.com/stores" },
-  description: "Discover Khushbuwaala Perfumes stores in Dhaka. Visit our flagship showroom at Eastern Banabithi Shopping Complex for authentic fragrances. Locations, hours, and directions.",
+  description: "Visit the Khushbuwaala showroom in Dhaka: Shop G/138, Eastern Banabithi Shopping Complex, South Banasree, Khilgaon. Open every day, 10 AM to 10 PM.",
   openGraph: {
     title: "Store Locator - Khushbuwaala Perfumes Dhaka",
     description: "Find your nearest Khushbuwaala store for premium perfumes. Open daily 10 AM–10 PM.",
@@ -33,23 +33,12 @@ export default function StoresPage() {
 
   return (
     <>
-      <Head>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Store",
-          name: "Khushbuwaala Perfumes",
-          address: {
-            "@type": "PostalAddress",
-            streetAddress: "Shop-G/138, Eastern Banabithi Shopping Complex, South Banasree",
-            addressLocality: "Khilgaon, Dhaka",
-            addressRegion: "Dhaka",
-            postalCode: "1219",
-            addressCountry: "BD",
-          },
-          telephone: "+8801777152588",
-          openingHours: "Mo-Su 10:00-22:00",
-        }) }} />
-      </Head>
+      {/* the showroom for search engines (a <Head> here never reached the page) */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(storeLd()) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbLd([{ name: "Home", href: "/" }, { name: "Store locator", href: "/stores" }], "en")) }}
+      />
       <div className="min-h-screen bg-gray-50 py-12">
         <div className="container mx-auto px-4 max-w-4xl">
           <div className="text-center mb-12">
