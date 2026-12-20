@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { breadcrumbLd, ldJson, storeLd } from "@/lib/structuredData";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,10 +13,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://khushbuwaala.com/stores" },
   description: "Visit the Khushbuwaala showroom in Dhaka: Shop G/138, Eastern Banabithi Shopping Complex, South Banasree, Khilgaon. Open every day, 10 AM to 10 PM.",
   openGraph: {
-    title: "Store Locator - Khushbuwaala Perfumes Dhaka",
-    description: "Find your nearest Khushbuwaala store for premium perfumes. Open daily 10 AM–10 PM.",
+    title: "Khushbuwaala showroom in Dhaka (South Banasree)",
+    description: "Shop G/138, Eastern Banabithi Shopping Complex, South Banasree, Khilgaon, Dhaka. Open every day, 10 AM to 10 PM.",
     url: "https://khushbuwaala.com/stores",
     type: "website",
+    siteName: siteConfig.name,
+    images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: "Khushbuwaala perfume oils and attars" }],
   },
 };
 

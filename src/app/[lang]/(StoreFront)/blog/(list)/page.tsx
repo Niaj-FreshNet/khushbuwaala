@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { ChevronRight } from "lucide-react";
 import Link from "@/i18n/client";
 import BlogCardItem from "@/components/Modules/Blog/BlogCardItem";
@@ -45,7 +46,15 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       ? { canonical: absoluteUrl(path, locale), languages: { en: absoluteUrl(path, "en"), bn: absoluteUrl(path, "bn"), "x-default": absoluteUrl(path, "en") } }
       : { canonical: absoluteUrl(path, "en") },
     robots: hasPosts ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { title, description: t.blog.metaDescription, url: absoluteUrl(path, locale), ...ogLocale(locale) },
+    openGraph: {
+      title,
+      description: t.blog.metaDescription,
+      url: absoluteUrl(path, locale),
+      type: "website",
+      siteName: siteConfig.name,
+      images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: title }],
+      ...ogLocale(locale),
+    },
   };
 }
 

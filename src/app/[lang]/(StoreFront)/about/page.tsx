@@ -11,6 +11,9 @@ export const metadata: Metadata = {
     title: "About Khushbuwaala",
     description: "A fragrance shop from Dhaka, built on 8+ years of working with perfume oils, attars and oud.",
     url: `${siteConfig.url}/about`,
+    type: "website",
+    siteName: siteConfig.name,
+    images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: "Khushbuwaala perfume oils and attars" }],
   },
 };
 
