@@ -114,7 +114,7 @@ How everything was checked: a production build of the storefront (`npm run build
 - **Link previews (Open Graph, Twitter)** checked on home, shop, category, note, product (en and bn), blog list, blog post, Stores, Contact and About. Stores, About and the blog list had no preview picture (a page's own preview settings replace the site default entirely); they now have one. Category pages use their first product's photo.
 - **Google Merchant Center and Meta catalogue feed** (backend `/api/products/google-shopping-feed.xml`): inspired oils titled "Inspired by X – Perfume Oil 6ml" with brand Khushbuwaala and the "not the original brand's product" line first in the description; Google category 479 (Perfume & Cologne) when empty or invalid; product type from the shop category.
 - **IndexNow** (Bing, Yandex, and through Bing, ChatGPT search and Copilot): the backend announces a product or blog post when it is published or changed (English and, when translated, Bangla address), batched every 30 seconds, production only, never blocking a save. Key file in the storefront's `public/`.
-- **AI crawlers**: options written up in MANUAL-TASKS.md for you to decide; nothing changed.
+- **AI crawlers**: all allowed, as the owner chose on 23 December 2026; robots.txt already did this, so nothing changed.
 
 **Observed**
 - Every checked page has og:title, og:description, og:image, og:url, og:locale (en_US or bn_BD) and a large Twitter card.

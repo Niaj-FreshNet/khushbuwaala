@@ -87,19 +87,11 @@ Mysore Bakhoor Attar (19 words); Mukhallat Honey (30); Red Rose (33); Chocolate 
 
 The default "All oud" link now points to `/oud-attar`. If you ever saved the home rows in admin → Home page content, your saved copy may still say `/artificial-oud` (it works through a redirect, but wastes Google's time). Open admin → Home page content, check each row's link, and save.
 
-## 8. Decide: AI crawlers (ChatGPT, Claude, Perplexity, Gemini …)
+## 8. AI crawlers: decided, nothing to do
 
-Today every crawler is allowed (robots.txt says `User-agent: * Allow: /`). I changed nothing here. Your choice:
+On 23 December 2026 you chose to **allow all** AI crawlers (ChatGPT, Claude, Perplexity, Gemini and others). robots.txt already does this, so nothing changed: assistants can read the shop, recommend it and link to it, and AI companies may use the text for training. Private pages stay blocked for everyone.
 
-| Option | What it means | robots.txt change |
-|---|---|---|
-| **A. Allow all (now)** | AI assistants can read the shop, recommend it and link to it, and AI companies may use the text to train models. | none |
-| **B. Answers yes, training no** | Assistants can still read pages when someone asks (and link to you), but the training crawlers are told no. | Block `GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`, `Applebot-Extended`, `meta-externalagent`, `Bytespider`. Keep allowing `OAI-SearchBot`, `ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, `PerplexityBot`, `Perplexity-User`. |
-| **C. Block all AI** | The shop disappears from AI answers. | Block all of the above. |
-
-Notes: blocking `Google-Extended` does **not** change Google Search or AI Overviews (those use the normal Googlebot). The names above are the ones each company publishes; they change from time to time, so check before applying. A rule in robots.txt is a request that well-known companies follow, not a lock.
-
-**My suggestion: A**, or B if you do not want your texts used for training. For a small shop, being recommended by assistants is worth more than what training use costs you. Tell me A, B or C and I add it (one small change in `src/app/robots.ts`).
+If you change your mind, the rule goes in `src/app/robots.ts`. Blocking only the training crawlers would still let assistants answer customers.
 
 ## 9. Regular upkeep (what keeps the SEO working)
 
