@@ -1,30 +1,26 @@
 # What you need to do yourself (SEO, 20 December 2026)
 
-The code changes are ready on the `seo` branch of the storefront, backend and admin. Nothing is live until you deploy. Everything below needs your accounts, your decisions or your knowledge of the products, so I could not do it.
+Backend, shop and admin are live since 23 December 2026. Everything below needs your accounts, your decisions or your knowledge of the products, so I could not do it.
 
 The list is in the order I would do it.
 
 ---
 
-## 1. Deploy (in this order)
+## 1. Deploy: done (23 December 2026)
 
-1. **Backend** (branch `seo`). Run `npx prisma generate` as part of the build, as usual. No `db push` is needed: the new SEO fields live inside existing products and categories.
-2. **Storefront** (branch `seo`), soon after the backend. It needs the backend's new sitemap fields and the category text route.
-3. **Admin** (branch `seo`). The new "Google extras" and "Page text" boxes only save once the backend is live.
+Nothing to do. IndexNow (Bing and Yandex notices) is on; `INDEXNOW_ENABLED=0` in the backend `.env` switches it off.
 
-**IndexNow (Bing) starts by itself** once the backend runs in production: every time you publish or change a product or blog post, it tells Bing and Yandex. It proves the site is yours with the key file `https://khushbuwaala.com/af18278e53eb8d8554abf796b0637489.txt`, which arrives with the storefront. If the backend goes live hours before the storefront, the first few notices are refused and only logged; nothing breaks. To switch it off, put `INDEXNOW_ENABLED=0` in the backend `.env`.
+## Do these first
 
-After deploying, open these and check they look right:
-- https://khushbuwaala.com/sitemap.xml (about 311 addresses)
-- https://khushbuwaala.com/robots.txt
-- https://khushbuwaala.com/product/dior-sauvage (the title says "Inspired by Dior Sauvage")
-- https://khushbuwaala.com/af18278e53eb8d8554abf796b0637489.txt (shows the key)
-- `https://<your backend address>/api/products/google-shopping-feed.xml` (product titles of inspired oils start with "Inspired by", brand Khushbuwaala)
+1. **Google flagged Dior Sauvage as "Counterfeit"** (Merchant Center, 8 sizes, 23 December, right after it read the new feed). The likely trigger is the new "Inspired by Dior Sauvage" title. Its photo also has "DIOR SAUVAGE" in large letters and on the label. The other 59 inspired oils carry the same kind of wording, so more may be flagged, and repeated flags can cost the whole Merchant Center account. Decide: take the inspired oils out of the Google product list (the shop itself does not change), or keep them and accept the risk. Do not go back to the bare brand name: that is less honest and no safer.
+2. **Verify the Google Business Profile.** It says "Verification required" and shows House 13, Road 10, D Block, Banasree. The website says Shop G/138, Eastern Banabithi Shopping Complex. Correct the address, then press Get verified.
+3. **Photos.** Yusuf Bhai Wulong Cha, Yusuf Bhai Pour Homme and Mukhallat Ahmar have no photo, so Google refuses their 19 sizes. Istanbul Rose's main photo no longer exists on Cloudinary (4 sizes refused): upload it again.
+4. **Hawas Ice** was refused as an "alcoholic beverage", which is a mistake. If it is still listed, open it in Merchant Center → Products → Needs attention and ask for a review.
 
 ## 2. Google Search Console (about 20 minutes, then once a week)
 
-1. Go to https://search.google.com/search-console and add the property **khushbuwaala.com** as a *Domain* property if you have not already. Google asks you to add a TXT record at Hostever: that is a DNS change, so do it yourself or skip it and use a *URL prefix* property `https://khushbuwaala.com/` with the HTML tag or Google Analytics method.
-2. **Sitemaps** → add `https://khushbuwaala.com/sitemap.xml` → Submit.
+1. Done: the site is verified, the new sitemap was sent on 23 December (Google read all 311 pages), and Google is re-checking the 10 "Not found" addresses.
+2. Nothing to do for the sitemap: Google re-reads it by itself.
 3. **URL inspection** → paste `https://khushbuwaala.com/` → *Request indexing*. Do the same for `/oud-attar`, `/inspired-perfume-oil`, `/musk-attar` and two or three best-selling products.
 4. After deploy, open **Enhancements / Shopping** reports (Product snippets, Merchant listings, Breadcrumbs, FAQ) over the next two weeks. Errors there mean something to fix; warnings such as "missing review" are normal for products with no reviews.
 5. Once a week: **Performance → Search results**. Click a page, then *Queries*, and compare with SEO-KEYWORDS.md. If a page is found for a term another page owns, tell me or adjust the titles.
@@ -48,8 +44,8 @@ Bing also feeds ChatGPT search and Copilot, so this matters more than its share 
 
 ## 5. Google Merchant Center (free product listings)
 
-1. Go to https://merchants.google.com, create or open the account for khushbuwaala.com and link it to Search Console.
-2. **Products → Feeds → Add primary feed → Scheduled fetch**, address `https://<your backend address>/api/products/google-shopping-feed.xml`, daily. Country Bangladesh, language English, currency BDT.
+1. Done: the account exists and is working (987 of 1,021 items approved on 23 December).
+2. Done: it reads the shop's feed every day.
 3. **Shipping**: set your real delivery charges and times (Dhaka 1 to 2 days, outside Dhaka 2 to 3 days, and the charges from your delivery policy). Google needs these; the feed does not carry them.
 4. **Returns**: set the exchange and refund rules from your policy pages (7 days for exchange).
 5. Turn on **free listings** (Growth → Manage programs).

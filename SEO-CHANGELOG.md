@@ -150,12 +150,20 @@ Google calls 2.5 s good, so there is more to gain. Real visitor figures appear i
 
 **Known, not changed:** the product form's material and scent-family lists have the same limit (10 of 12 and 10 of 70 shown).
 
+## Live (23 December 2026)
+
+- Deployed: backend 3f42a94, shop fe50527 then 6868d52, admin fd85b17.
+- **Four old addresses Google still asked for** now redirect (301-type) to the product: /product/dunescape-by-armaf, /product/endless-by-ahmed-al-maghribi, /product/shiyaaka-sky-by-khadlaj and /inspired-perfume-oil/<product>.
+- **Real main heading (h1)** on the five policy pages and order tracking.
+- Checked on the live shop: 311 sitemap addresses, add to cart, cart and checkout page (no order placed), tracking events for product view, add to cart and cart view. The checkout event fires on the checkout button and was not pressed.
+- **Problem found:** after reading the new feed Google marked Dior Sauvage (8 sizes) "Counterfeit". See MANUAL-TASKS.md.
+
 ## Safety checks (all phases)
 
-- **No address changed.** No redirect was needed. Old `/artificial-oud` and `/natural-attar-oil` addresses keep their existing redirects.
+- **No address changed.** Four redirects were added for addresses that had already stopped working. Old `/artificial-oud` and `/natural-attar-oil` addresses keep their existing redirects.
 - **Cart, checkout, order tracking, GTM and pixel events**: no file in checkout, order, tracking or analytics code was changed. In the final build `/cart`, `/checkout`, `/bn/checkout` and `/track-order` answer 200 with the GTM container; cart and checkout are `noindex`. The only cart change is the removal of an invalid structured-data block.
 - No hidden text for search engines only, no keyword lists, no doorway pages. Closed product tabs are hidden sections that visitors open with one tap (the same text they see).
-- Hosting, DNS and the live database were not touched.
+- Hosting and DNS settings and the live database were not touched.
 
 ## Trade-offs to know
 
