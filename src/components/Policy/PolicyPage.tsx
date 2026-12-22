@@ -3,7 +3,7 @@
 import type { ReactNode } from "react"
 import Link from "@/i18n/client"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { parsePolicyText, type Block, type Inline } from "@/lib/policyText"
 import { formatPolicyDate, POLICY_LAYOUT, type PolicyPageData } from "@/lib/policyPages"
 import type { PolicySlug } from "@/lib/policyPages.defaults"
@@ -105,9 +105,9 @@ export default function PolicyPage({ slug, page }: { slug: PolicySlug; page: Pol
       <div className="container mx-auto max-w-4xl px-4">
         <Card className="border-gray-100 shadow-sm">
           <CardHeader className="text-center">
-            <CardTitle role="heading" aria-level={1} className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
               {content.title}
-            </CardTitle>
+            </h1>
             {content.badge ? <Badge variant="secondary" className="mt-2">{content.badge}</Badge> : null}
             {updated ? <p className="mt-2 text-sm text-gray-500">{updated}</p> : null}
           </CardHeader>

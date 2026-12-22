@@ -46,6 +46,11 @@ const nextConfig: NextConfig = {
       { source: "/artificialOud/:slug", destination: "/product/:slug", permanent: true },
       { source: "/inspiredPerfumeOil/:slug", destination: "/product/:slug", permanent: true },
       { source: "/naturalAttar/:slug", destination: "/product/:slug", permanent: true },
+      // Same report, 2026-12-23: products whose address was changed in the admin, and an old address pattern
+      { source: "/product/dunescape-by-armaf", destination: "/product/armaf-dunescape", permanent: true },
+      { source: "/product/endless-by-ahmed-al-maghribi", destination: "/product/endless", permanent: true },
+      { source: "/product/shiyaaka-sky-by-khadlaj", destination: "/product/shiyaaka-sky", permanent: true },
+      { source: "/inspired-perfume-oil/:slug", destination: "/product/:slug", permanent: true },
       // The scent guide's first preview addresses (renamed 2026-12-05 to "Khushbuwaala"); the preview key carries over.
       { source: "/khushbuwaali/at-home", destination: "/try-at-home", permanent: false },
       { source: "/khushbuwaali", destination: "/ai", permanent: true },

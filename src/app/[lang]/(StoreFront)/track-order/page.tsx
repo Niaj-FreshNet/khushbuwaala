@@ -606,16 +606,26 @@ function TrackOrderContent() {
   );
 }
 
+// Shown while the page loads, and the part search engines read: the page's name and what it is for.
+function TrackOrderLoading() {
+  const k = useT().track;
+  return (
+    <StoreContainer>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 text-center">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 leading-tight">{k.title}</h1>
+          <p className="text-xs text-gray-500">{k.subtitle}</p>
+        </div>
+        <div className="w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+      </div>
+    </StoreContainer>
+  );
+}
+
 export default function TrackOrderPage() {
   return (
     <Suspense
-      fallback={
-        <StoreContainer>
-          <div className="min-h-screen flex items-center justify-center">
-            <div className="w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin" />
-          </div>
-        </StoreContainer>
-      }
+      fallback={<TrackOrderLoading />}
     >
       <TrackOrderContent />
     </Suspense>
