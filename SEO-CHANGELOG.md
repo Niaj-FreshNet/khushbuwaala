@@ -87,7 +87,7 @@ How everything was checked: a production build of the storefront (`npm run build
 - No "Loading..." on any checked page.
 
 **Not done**
-- The admin boxes were checked by typecheck, lint and production build, not clicked through in a browser (that needs an admin login). Try them once after deploy: save a question on one product and see it on the shop within five minutes.
+- The admin boxes were clicked through on a local copy on 23 December (see Second pass). After deploy, save one question on one product and see it on the shop within five minutes.
 - 53 inspired oils still have descriptions that do not say "inspired by" in the owner's own words; the page adds the line, but the text itself is yours to fix (list in MANUAL-TASKS.md).
 
 ## Phase 4: content
@@ -123,6 +123,32 @@ How everything was checked: a production build of the storefront (`npm run build
 
 **Not done**
 - Product previews are type "website": Next.js has no "product" preview type. Facebook and Instagram product data come from the catalogue feed instead.
+
+## Second pass (23 December 2026)
+
+**Faster pages.** Every English page downloaded a 188 KB Bangla font just for the Taka sign, the "বাংলা" button and one word in the search hint. Those now come from a 4 KB font. A page with real Bangla text on it (a review, for example) still loads the full font. The blog cover is also asked for first.
+
+Main picture time on a simulated slow phone, old code against new on the same computer, trackers blocked, middle of 2 runs:
+
+| Page | Before | After |
+|---|---|---|
+| Category (/oud-attar) | 5.5 s | 4.1 s |
+| Product (measured before the last two small changes) | 6.0 s | 5.1 s |
+| Blog post | 4.7 s | 3.6 s |
+| Home (measured before the last two small changes) | 5.7 s | 6.0 s (no gain: it shows a Bangla review, so it needs the full font) |
+
+Google calls 2.5 s good, so there is more to gain. Real visitor figures appear in Search Console after deploy.
+
+**42 Bangla product pages for Google instead of 5.** 42 products have their main description written in Bangla. Their /bn pages were wrongly treated as untranslated; they are now in the sitemap and paired with the English page (backend and storefront use the same rule).
+
+**Admin faults found by clicking through the new boxes** (local copy, fake data, nothing saved to the shop):
+- The admin loaded only 10 of the 16 categories, so "Inspired perfume oil" and five others were missing from the product form and the Categories page. Fixed. This fault is on the live admin until you deploy.
+- "Suggest" wrote a title without "inspired by" when the category was not known. It now asks for the category instead.
+- Checked and working: photo text, questions, half-filled questions refused, HTML removed, category page text in both languages, phone width.
+
+**Checked again:** backend 286 of 286 tests; typecheck and lint in all three; storefront and admin production builds; 18 addresses in raw HTML, all structured data valid, sitemap 311 addresses.
+
+**Known, not changed:** the product form's material and scent-family lists have the same limit (10 of 12 and 10 of 70 shown).
 
 ## Safety checks (all phases)
 

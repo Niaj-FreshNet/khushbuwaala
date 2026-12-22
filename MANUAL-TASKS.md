@@ -15,7 +15,7 @@ The list is in the order I would do it.
 **IndexNow (Bing) starts by itself** once the backend runs in production: every time you publish or change a product or blog post, it tells Bing and Yandex. It proves the site is yours with the key file `https://khushbuwaala.com/af18278e53eb8d8554abf796b0637489.txt`, which arrives with the storefront. If the backend goes live hours before the storefront, the first few notices are refused and only logged; nothing breaks. To switch it off, put `INDEXNOW_ENABLED=0` in the backend `.env`.
 
 After deploying, open these and check they look right:
-- https://khushbuwaala.com/sitemap.xml (about 270 addresses)
+- https://khushbuwaala.com/sitemap.xml (about 311 addresses)
 - https://khushbuwaala.com/robots.txt
 - https://khushbuwaala.com/product/dior-sauvage (the title says "Inspired by Dior Sauvage")
 - https://khushbuwaala.com/af18278e53eb8d8554abf796b0637489.txt (shows the key)
@@ -59,9 +59,19 @@ Bing also feeds ChatGPT search and Copilot, so this matters more than its share 
 
 ## 6. Product data only you can fill (admin → Products)
 
+**Start with `SEO-PRODUCT-DATA.csv`** (opens in Excel; made 23 December 2026 from the live shop). It lists 268 things to correct, product by product, with a suggested first sentence for inspired oils. Do them in this order:
+
+1. **19 products whose notes are guesses** ("depending on variant", "in some versions", "N/A"). Finish these in Scent Review first: every description builds on them.
+2. **34 inspired oils whose Brand box names another house.** The shop already shows Khushbuwaala; the box should say it too.
+3. **53 inspired descriptions without "inspired by".** The page already adds the line under the name; the sheet has a sentence to paste.
+4. **99 products with no Bangla text anywhere.** I did not draft these: too many of the notes are not checked yet.
+5. **42 products whose main description is in Bangla.** Their Bangla pages now count for Google. The English page still shows Bangla: move the text to the Bangla box and write an English one.
+
+The counts below are from 20 December; where they differ, the sheet is right.
+
 These are the biggest remaining SEO gains. I did not write any of it, because the rules say no invented notes, lasting times or claims.
 
-**a. Bangla descriptions: 134 of 139 products have none.** Each one you write adds a real Bangla product page to Google (Bangla searches like "উদ আতর দাম" then land on a Bangla page). Admin → product → *Bangla (বাংলা)* box. "Draft Bangla with AI" helps; read it before saving. Start with your best sellers.
+**a. Bangla descriptions: 99 of 141 products have none** (42 more have it in the main box). Each one you write adds a real Bangla product page to Google (Bangla searches like "উদ আতর দাম" then land on a Bangla page). Admin → product → *Bangla (বাংলা)* box. "Draft Bangla with AI" helps; read it before saving. Start with your best sellers.
 
 **b. Inspired oils whose own description never says "inspired by" (53).** The page now adds an "Inspired by … not the original brand's product" line, title and description automatically, but the description you wrote still reads as if it were the perfume itself. Add one opening sentence like "Inspired by Dior Sauvage." to each:
 Axe Signature; Escape; Black Afgano; Red African; Madawi; Fantasy Purple; Resala Arabian Oud; Tam Dao; Beli Noir; Ultra Male; Rose Exposed; Vampire Blood; Escada Moon; Blueberry Musk; Baccarat Rouge; Miss Dior; Bombshell; Tobacco Vanilla; Dior Sauvage; Cool Water; Marshmallow; Red Rose; Nisane Hacivate; Paris Hilton; Polo Blue; Good Girl; Issey Miyake; Hawas Fire; Gucci; Dunhill Desire; Hawas Ice; CLOUD; Sabaya; Tommy Hilfiger For Men; Gucci Flora; Givency; CK One; Juicy Apple; Infinity Sweet; One Man Show; Scandal Jean Paul Gaultier; Chocolate vanilla; YSL; Prada Candy; Creed Aventus; Pink Chiffon; Noir Extreme; Bvlgari Man; Bleu De Chanel; Sea Musk; One Million; Safari Blend; Zombie Blood.

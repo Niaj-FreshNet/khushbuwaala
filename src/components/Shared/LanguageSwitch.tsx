@@ -34,7 +34,8 @@ export function LanguageSwitch({ className }: { className?: string }) {
         className,
       )}
     >
-      <span className="inline-flex h-5.5 items-center rounded-md border border-gray-300 px-1.5 text-[11px] font-semibold leading-none text-gray-700 transition-colors group-hover:border-emerald-600 group-hover:text-emerald-700 lg:h-6 lg:px-2 lg:text-xs">
+      {/* its own tiny font (globals.css): the full Bengali font is not downloaded for this one word */}
+      <span className="font-[Inter,Kw_Bangla_Label,sans-serif] inline-flex h-5.5 items-center rounded-md border border-gray-300 px-1.5 text-[11px] font-semibold leading-none text-gray-700 transition-colors group-hover:border-emerald-600 group-hover:text-emerald-700 lg:h-6 lg:px-2 lg:text-xs">
         {to === "bn" ? "বাংলা" : "EN"}
       </span>
     </button>

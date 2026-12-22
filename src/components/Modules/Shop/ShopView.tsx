@@ -191,7 +191,7 @@ export function ShopView({ basePath, listName, state, locked = {}, result }: Pro
               onChange={(e) => setSearchText(e.target.value)}
               placeholder={s.searchPlaceholder}
               aria-label={s.searchAria}
-              className="h-10 w-full rounded-lg border border-stone-300 bg-white pl-9 pr-9 text-base! text-stone-900 placeholder:text-stone-400 focus:border-emerald-700 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              className="h-10 w-full rounded-lg border border-stone-300 bg-white pl-9 pr-9 text-base! text-stone-900 placeholder:font-[Inter,Kw_Bangla_Label,sans-serif] placeholder:text-stone-400 focus:border-emerald-700 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {searchText && (
               <button

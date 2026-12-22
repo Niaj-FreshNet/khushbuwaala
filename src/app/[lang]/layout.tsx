@@ -24,8 +24,8 @@ const notoSerifBengali = Noto_Serif_Bengali({
   subsets: ["bengali"],
   variable: "--font-noto-serif-bengali",
   display: "swap",
-  // not preloaded: on English pages it only draws the Taka sign, so it must not compete with the
-  // main picture and the text font for the first bytes on a slow phone connection
+  // not preloaded: downloaded only where Bangla text is on an English page (a review, a product
+  // described in Bangla). The Taka sign has its own small font ("Kw Taka" in globals.css)
   preload: false,
 })
 

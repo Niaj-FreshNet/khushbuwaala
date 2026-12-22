@@ -147,7 +147,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
 
             {post.imageUrl && (
               <div className="relative mb-8 aspect-[1200/630] w-full overflow-hidden rounded-2xl bg-neutral-100">
-                <Image src={post.imageUrl} alt={post.imageAltText || text.title} fill priority sizes="(max-width: 1024px) 100vw, 840px" className="object-cover" />
+                <Image src={post.imageUrl} alt={post.imageAltText || text.title} fill priority fetchPriority="high" sizes="(max-width: 1024px) 100vw, 840px" className="object-cover" />
               </div>
             )}
 

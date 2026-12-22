@@ -151,7 +151,7 @@ export default function SearchDrawer({ visible, onClose }: SearchDrawerProps) {
               onChange={(e) => setText(e.target.value)}
               placeholder={w.placeholder}
               aria-label={w.title}
-              className="h-11 w-full rounded-lg border border-stone-300 bg-white pl-10 pr-10 text-base! text-stone-900 placeholder:text-stone-400 focus:border-emerald-700 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              className="h-11 w-full rounded-lg border border-stone-300 bg-white pl-10 pr-10 text-base! text-stone-900 placeholder:font-[Inter,Kw_Bangla_Label,sans-serif] placeholder:text-stone-400 focus:border-emerald-700 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {text && (
               <button

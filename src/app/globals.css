@@ -3,6 +3,23 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The Taka sign, the word on the language button ("বাংলা") and the one in the search hint ("গোলাপ"), cut out of Noto Serif Bengali (OFL).
+   Without it every English page downloads the whole Bengali font (188 KB) for one sign.
+   "Kw Taka" draws only the sign, so real Bangla text still comes from the full font. */
+@font-face {
+  font-family: "Kw Taka";
+  src: url("./fonts/kw-bangla-mini.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+09F3;
+}
+@font-face {
+  font-family: "Kw Bangla Label";
+  src: url("./fonts/kw-bangla-mini.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -11,7 +28,7 @@
      The stand-ins are the phone's own Arial / Times; when they sat in front of the Bengali font
      the Taka sign came from whichever of them the phone had, so it differed between phones.
      The names are written out because the generated variables always put a stand-in second. */
-  --font-sans: "Inter", "Noto Serif Bengali", "Inter Fallback", system-ui, sans-serif;
+  --font-sans: "Inter", "Kw Taka", "Noto Serif Bengali", "Inter Fallback", system-ui, sans-serif;
 
   /* Dedicated Bengali Serif Class */
   --font-bangla: "Noto Serif Bengali", "Inter", "Noto Serif Bengali Fallback", serif;
@@ -1013,11 +1030,11 @@
    The names are written out for the same reason as --font-sans above. */
 html[lang="bn"] body,
 html[lang="bn"] .font-sans {
-  font-family: "Inter", "Hind Siliguri", "Noto Serif Bengali", "Inter Fallback", system-ui, sans-serif;
+  font-family: "Inter", "Hind Siliguri", "Kw Taka", "Noto Serif Bengali", "Inter Fallback", system-ui, sans-serif;
 }
 /* Titles on the home banners: a classic Roman face, with the Bangla serif for Bangla letters. */
 .kw-display {
-  font-family: "Marcellus", "Noto Serif Bengali", "Marcellus Fallback", Georgia, serif;
+  font-family: "Marcellus", "Kw Taka", "Noto Serif Bengali", "Marcellus Fallback", Georgia, serif;
   font-weight: 400;
 }
 html[lang="bn"] .kw-display {
